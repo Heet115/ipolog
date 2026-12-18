@@ -27,7 +27,7 @@ export function SettlementStatusBanner({
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 rounded-none border p-3 text-xs sm:flex-row sm:items-center sm:justify-between",
+        "flex flex-col gap-3 rounded-xl border p-3.5 text-xs sm:flex-row sm:items-center sm:justify-between",
         settlementStatus === "settled"
           ? "border-success/40 bg-success/10"
           : "border-warning/40 bg-warning/10"
@@ -36,7 +36,7 @@ export function SettlementStatusBanner({
       <div className="flex min-w-0 items-center gap-2.5">
         <div
           className={cn(
-            "flex size-8 shrink-0 items-center justify-center rounded-none border",
+            "flex size-9 shrink-0 items-center justify-center rounded-xl border",
             settlementStatus === "settled"
               ? "border-success/50 bg-success/20 text-success"
               : "border-warning/50 bg-warning/20 text-warning-foreground"
@@ -53,7 +53,7 @@ export function SettlementStatusBanner({
             <span className="font-bold text-foreground">Payment Status:</span>
             <Badge
               variant={settlementStatus === "settled" ? "success" : "warning"}
-              className="rounded-none px-1.5 py-0 font-mono text-[10px] font-bold tracking-wider uppercase"
+              className="rounded-full px-2 py-0 font-mono text-[10px] font-semibold tracking-wider uppercase"
             >
               {settlementStatus === "settled"
                 ? "Settled / Payment Received"
@@ -78,7 +78,7 @@ export function SettlementStatusBanner({
         variant={settlementStatus === "settled" ? "outline" : "default"}
         disabled={updatingSettlement}
         onClick={onToggleSettlement}
-        className="h-8 shrink-0 rounded-none text-xs font-semibold"
+        className="h-8 shrink-0 rounded-lg text-xs font-semibold"
       >
         {settlementStatus === "settled" ? (
           <>

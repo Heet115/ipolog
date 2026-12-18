@@ -29,7 +29,10 @@ function AlertDialogOverlay({
   return (
     <AlertDialogPrimitive.Backdrop
       data-slot="alert-dialog-overlay"
-      className={cn("fixed inset-0 z-50 bg-black/50", className)}
+      className={cn(
+        "fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px]",
+        className
+      )}
       {...props}
     />
   )
@@ -45,7 +48,7 @@ function AlertDialogContent({
       <AlertDialogPrimitive.Popup
         data-slot="alert-dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 flex w-full max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-none border border-border bg-background p-6 text-xs text-foreground shadow-2xl outline-none sm:max-w-md",
+          "fixed top-1/2 left-1/2 z-50 flex w-full max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overscroll-contain rounded-xl border border-border bg-background p-6 text-sm text-foreground shadow-2xl outline-none sm:max-w-md",
           className
         )}
         {...props}
@@ -91,7 +94,7 @@ function AlertDialogTitle({
     <AlertDialogPrimitive.Title
       data-slot="alert-dialog-title"
       className={cn(
-        "truncate font-heading text-sm font-bold text-foreground",
+        "truncate font-heading text-base font-semibold tracking-tight text-foreground",
         className
       )}
       {...props}
@@ -107,7 +110,7 @@ function AlertDialogDescription({
     <AlertDialogPrimitive.Description
       data-slot="alert-dialog-description"
       className={cn(
-        "text-xs leading-relaxed break-words text-muted-foreground",
+        "text-sm leading-relaxed break-words text-muted-foreground",
         className
       )}
       {...props}

@@ -39,7 +39,7 @@ export function CheckAllotmentItem({
   return (
     <div
       className={cn(
-        "flex shrink-0 flex-col gap-2.5 rounded-none border p-3 transition-all sm:flex-row sm:items-center sm:justify-between",
+        "flex shrink-0 flex-col gap-2.5 rounded-xl border p-3.5 transition-colors sm:flex-row sm:items-center sm:justify-between",
         isAllotted
           ? "border-success/40 bg-success/5"
           : isNotAllotted
@@ -186,7 +186,7 @@ export function CheckAllotmentItem({
           }
           onClick={() => onUpdateStatus(app.id, "allotted")}
           className={cn(
-            "h-7 gap-1 rounded-none text-xs font-semibold",
+            "h-8 gap-1 rounded-lg text-xs font-semibold",
             isAllotted
               ? "border-transparent bg-success text-success-foreground hover:bg-success/90"
               : "text-muted-foreground hover:text-foreground"

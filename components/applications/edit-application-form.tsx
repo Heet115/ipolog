@@ -193,13 +193,13 @@ export function EditApplicationForm({
             </Field>
 
             <div className="flex flex-col justify-start">
-              <div className="rounded-none border bg-muted/40 p-2 text-xs">
-                <span className="block text-[10px] text-muted-foreground">
+              <div className="rounded-xl border border-border/70 bg-muted/40 p-2.5 text-xs">
+                <span className="block text-[11px] text-muted-foreground">
                   Applied Amount ({CATEGORY_CONFIG[category].shortLabel}):
                 </span>
-                <span className="font-mono font-bold text-foreground">
+                <span className="font-mono font-bold text-foreground tabular-nums">
                   {formatCurrency(amountApplied)}{" "}
-                  <span className="text-[10px] font-normal text-muted-foreground">
+                  <span className="text-[11px] font-normal text-muted-foreground">
                     ({sharesApplied} shares)
                   </span>
                 </span>
@@ -309,7 +309,7 @@ export function EditApplicationForm({
             variant="outline"
             size="sm"
             onClick={() => setConfirmDeleteOpen(true)}
-            className="rounded-none border-destructive/30 text-xs text-destructive hover:bg-destructive/10"
+            className="rounded-lg border-destructive/30 text-xs text-destructive hover:bg-destructive/10"
             disabled={loading || deleting}
           >
             <Trash2 data-icon="inline-start" />
@@ -323,7 +323,7 @@ export function EditApplicationForm({
               onClick={onCancel}
               disabled={loading || deleting}
               size="sm"
-              className="rounded-none text-xs"
+              className="rounded-lg text-xs"
             >
               Cancel
             </Button>
@@ -331,10 +331,10 @@ export function EditApplicationForm({
               type="submit"
               disabled={loading || deleting}
               size="sm"
-              className="rounded-none text-xs"
+              className="rounded-lg text-xs"
             >
               {loading && <Spinner data-icon="inline-start" />}
-              {loading ? "Saving..." : "Save Changes"}
+              {loading ? "Saving…" : "Save Changes"}
             </Button>
           </div>
         </DialogFooter>
@@ -342,7 +342,7 @@ export function EditApplicationForm({
 
       {/* Delete Application Confirmation Dialog */}
       <AlertDialog open={confirmDeleteOpen} onOpenChange={setConfirmDeleteOpen}>
-        <AlertDialogContent>
+        <AlertDialogContent className="rounded-2xl">
           <AlertDialogHeader>
             <AlertDialogTitle>Remove Application?</AlertDialogTitle>
             <AlertDialogDescription>
@@ -354,7 +354,7 @@ export function EditApplicationForm({
           <AlertDialogFooter>
             <AlertDialogCancel
               disabled={deleting}
-              className="rounded-none text-xs"
+              className="rounded-lg text-xs"
             >
               Cancel
             </AlertDialogCancel>
@@ -362,9 +362,9 @@ export function EditApplicationForm({
               variant="destructive"
               onClick={handleDelete}
               disabled={deleting}
-              className="rounded-none text-xs"
+              className="rounded-lg text-xs"
             >
-              {deleting ? "Deleting..." : "Delete Application"}
+              {deleting ? "Deleting…" : "Delete Application"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

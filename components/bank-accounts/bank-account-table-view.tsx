@@ -20,6 +20,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table"
+import { BankAccountCard } from "@/components/bank-accounts/bank-account-card"
 import { formatCurrency } from "@/lib/utils/ipo"
 import type { BankMoneySummary } from "@/lib/calculations/financials"
 import type { BankAccount } from "@/types"
@@ -289,6 +290,25 @@ export function BankAccountTableView({
       keyExtractor={(bank) => bank.id}
       pageSize={12}
       bordered={true}
+      renderMobileCard={(bank) => {
+        const summary = bankSummaryMap.get(bank.id) || {
+          totalApplied: 0,
+          blockedAmount: 0,
+          investedAmount: 0,
+          activeApplicationsCount: 0,
+          totalApplicationsCount: 0,
+          relatedIpos: [],
+        }
+        return (
+          <BankAccountCard
+            bank={bank}
+            summary={summary}
+            onEdit={() => onEdit(bank)}
+            onToggleArchive={() => onToggleArchive(bank)}
+            onDelete={() => onDelete(bank)}
+          />
+        )
+      }}
     />
   )
 }

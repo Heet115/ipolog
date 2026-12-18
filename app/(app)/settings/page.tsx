@@ -11,15 +11,15 @@ export default function SettingsPage() {
   const { user, updateDisplayName, changePassword } = useAuth()
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4 md:p-6">
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
       {/* Page Header */}
       <div className="flex flex-col gap-1">
-        <h1 className="font-heading text-xl font-semibold tracking-tight text-foreground">
+        <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
           Account Settings
         </h1>
-        <p className="text-xs text-muted-foreground">
-          Manage your personal profile, display name, and login security
-          credentials.
+        <p className="text-sm text-muted-foreground">
+          Manage your profile details, security credentials, and workspace
+          session metadata.
         </p>
       </div>
 

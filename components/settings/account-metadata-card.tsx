@@ -1,7 +1,6 @@
 "use client"
 
-import * as React from "react"
-import { ShieldCheck, Check, Copy, Calendar, Clock } from "lucide-react"
+import { ShieldCheck, Calendar, Clock } from "lucide-react"
 import {
   Card,
   CardContent,
@@ -9,8 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { toast } from "@/components/ui/toast"
+import { CopyActionButton } from "@/components/ui/copy-action-button"
 import type { User } from "firebase/auth"
 
 interface AccountMetadataCardProps {
@@ -31,25 +29,11 @@ function formatDate(isoString?: string | null) {
 }
 
 export function AccountMetadataCard({ user }: AccountMetadataCardProps) {
-  const [copiedUid, setCopiedUid] = React.useState(false)
-
   const isGoogleProvider =
     user?.providerData.some((p) => p.providerId === "google.com") ?? false
 
-  const handleCopyUid = () => {
-    if (!user?.uid) return
-    navigator.clipboard.writeText(user.uid)
-    setCopiedUid(true)
-    toast.add({
-      title: "Copied to clipboard",
-      description: "User ID copied successfully.",
-      type: "success",
-    })
-    setTimeout(() => setCopiedUid(false), 2000)
-  }
-
   return (
-    <Card size="sm">
+    <Card size="sm" className="rounded-xl">
       <CardHeader>
         <CardTitle>Account Details</CardTitle>
         <CardDescription>
@@ -58,60 +42,65 @@ export function AccountMetadataCard({ user }: AccountMetadataCardProps) {
       </CardHeader>
       <CardContent>
         <div className="grid gap-3 text-xs sm:grid-cols-2">
-          <div className="flex flex-col gap-1 rounded-none border border-border/70 p-2.5">
-            <span className="text-[11px] text-muted-foreground">
+          <div className="flex flex-col gap-1.5 rounded-xl border border-border/80 bg-muted/20 p-3">
+            <span className="text-[11px] font-medium text-muted-foreground">
               Account UID
             </span>
             <div className="flex items-center justify-between gap-2">
-              <span className="truncate font-mono text-[11px] text-foreground">
+              <span className="truncate font-mono text-xs text-foreground">
                 {user?.uid || "N/A"}
               </span>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-xs"
-                onClick={handleCopyUid}
-                title="Copy UID"
-                aria-label="Copy UID"
-              >
-                {copiedUid ? (
-                  <Check className="size-3 text-success" />
-                ) : (
-                  <Copy className="size-3 text-muted-foreground" />
-                )}
-              </Button>
+              {user?.uid && (
+                <CopyActionButton
+                  value={user.uid}
+                  label="Copy account UID"
+                  successMessage="User ID copied to clipboard"
+                  className="size-7 rounded-lg border-0 bg-transparent hover:bg-muted"
+                />
+              )}
             </div>
           </div>
 
-          <div className="flex flex-col gap-1 rounded-none border border-border/70 p-2.5">
-            <span className="text-[11px] text-muted-foreground">
+          <div className="flex flex-col gap-1.5 rounded-xl border border-border/80 bg-muted/20 p-3">
+            <span className="text-[11px] font-medium text-muted-foreground">
               Auth Provider
             </span>
-            <div className="flex items-center gap-1.5 pt-0.5">
-              <ShieldCheck className="size-3.5 text-muted-foreground" />
+            <div className="flex items-center gap-2 pt-0.5">
+              <ShieldCheck
+                className="size-4 text-muted-foreground"
+                aria-hidden="true"
+              />
               <span className="font-medium text-foreground">
                 {isGoogleProvider ? "Google (OAuth)" : "Email & Password"}
               </span>
             </div>
           </div>
 
-          <div className="flex flex-col gap-1 rounded-none border border-border/70 p-2.5">
-            <span className="text-[11px] text-muted-foreground">Joined On</span>
-            <div className="flex items-center gap-1.5 pt-0.5">
-              <Calendar className="size-3.5 text-muted-foreground" />
-              <span className="font-mono text-[11px] text-foreground">
+          <div className="flex flex-col gap-1.5 rounded-xl border border-border/80 bg-muted/20 p-3">
+            <span className="text-[11px] font-medium text-muted-foreground">
+              Joined On
+            </span>
+            <div className="flex items-center gap-2 pt-0.5">
+              <Calendar
+                className="size-4 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <span className="font-mono text-xs text-foreground">
                 {formatDate(user?.metadata.creationTime)}
               </span>
             </div>
           </div>
 
-          <div className="flex flex-col gap-1 rounded-none border border-border/70 p-2.5">
-            <span className="text-[11px] text-muted-foreground">
+          <div className="flex flex-col gap-1.5 rounded-xl border border-border/80 bg-muted/20 p-3">
+            <span className="text-[11px] font-medium text-muted-foreground">
               Last Sign In
             </span>
-            <div className="flex items-center gap-1.5 pt-0.5">
-              <Clock className="size-3.5 text-muted-foreground" />
-              <span className="font-mono text-[11px] text-foreground">
+            <div className="flex items-center gap-2 pt-0.5">
+              <Clock
+                className="size-4 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <span className="font-mono text-xs text-foreground">
                 {formatDate(user?.metadata.lastSignInTime)}
               </span>
             </div>

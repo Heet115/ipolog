@@ -3,11 +3,11 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Download } from "lucide-react"
-
+import { DownloadCloud, Search } from "lucide-react"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { Separator } from "@/components/ui/separator"
 import { Button } from "@/components/ui/button"
+import { Kbd } from "@/components/ui/kbd"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -18,87 +18,112 @@ import {
 } from "@/components/ui/breadcrumb"
 import { ThemeToggle } from "@/components/shared/theme-toggle"
 import { usePageTitleContext } from "@/components/shared/page-title-context"
+import { useCommandPalette } from "@/components/shared/command-palette"
+
+const ROUTE_LABELS: Record<string, string> = {
+  dashboard: "Dashboard",
+  ipos: "IPOs & Issues",
+  applications: "All Applications",
+  accounts: "Demat Accounts",
+  "bank-accounts": "Bank Accounts",
+  settlements: "Settlements",
+  settings: "Settings",
+}
 
 export function Header() {
   const pathname = usePathname()
-  const { customTitle } = usePageTitleContext() ?? {}
+  const pageTitleCtx = usePageTitleContext()
+  const { openCommandPalette } = useCommandPalette()
 
-  const isIpoDetail = pathname.startsWith("/ipos/") && pathname !== "/ipos"
+  const segments = pathname.split("/").filter(Boolean)
 
-  const getPageTitle = () => {
-    if (isIpoDetail) return customTitle || "IPO Details"
-    if (pathname === "/dashboard") return "Dashboard"
-    if (pathname === "/ipos") return "My IPOs"
-    if (pathname === "/applications") return "Applications Ledger"
-    if (pathname === "/settlements") return "Settlement Center"
-    if (pathname === "/accounts") return "Application Accounts"
-    if (pathname === "/bank-accounts") return "Bank Accounts"
-    if (pathname === "/settings") return "Settings"
-    return customTitle || "Overview"
-  }
+  const breadcrumbs = segments.map((segment, index) => {
+    const href = "/" + segments.slice(0, index + 1).join("/")
+    const isLast = index === segments.length - 1
+    let label = ROUTE_LABELS[segment] || segment
+
+    if (isLast && pageTitleCtx?.customTitle) {
+      label = pageTitleCtx.customTitle
+    }
+
+    return { href, label, isLast }
+  })
 
   return (
-    <header className="sticky top-0 z-30 flex h-(--header-height,3.5rem) shrink-0 items-center justify-between gap-3 border-b border-border/70 bg-background/90 px-4 backdrop-blur-md transition-[width,height] ease-linear sm:px-6">
-      {/* Left: Sidebar Trigger, Separator & Breadcrumbs */}
-      <div className="flex min-w-0 items-center gap-2.5">
-        <SidebarTrigger className="-ml-1 text-muted-foreground hover:text-foreground" />
-        <Separator orientation="vertical" className="mr-1 h-4 bg-border/80" />
-        <Breadcrumb>
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border/70 bg-background/85 px-3 backdrop-blur-md transition-[width,height] ease-linear sm:px-6">
+      <div className="flex min-w-0 items-center gap-2">
+        <SidebarTrigger className="size-8 rounded-lg" />
+        <Separator orientation="vertical" className="mr-1 h-4" />
+
+        <Breadcrumb className="min-w-0">
           <BreadcrumbList>
-            <BreadcrumbItem className="hidden sm:inline-flex">
-              <BreadcrumbLink
-                className="font-medium text-muted-foreground transition-colors hover:text-foreground"
-                render={<Link href="/dashboard" />}
-              >
-                IPOLOG
-              </BreadcrumbLink>
-            </BreadcrumbItem>
-
-            <BreadcrumbSeparator className="hidden sm:inline-flex" />
-
-            {isIpoDetail ? (
-              <>
-                <BreadcrumbItem>
-                  <BreadcrumbLink
-                    className="font-medium text-muted-foreground transition-colors hover:text-foreground"
-                    render={<Link href="/ipos" />}
-                  >
-                    My IPOs
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem className="min-w-0">
-                  <BreadcrumbPage
-                    className="max-w-[150px] truncate font-semibold text-foreground sm:max-w-[260px] md:max-w-[360px]"
-                    title={getPageTitle()}
-                  >
-                    {getPageTitle()}
-                  </BreadcrumbPage>
-                </BreadcrumbItem>
-              </>
-            ) : (
+            {breadcrumbs.length === 0 ? (
               <BreadcrumbItem>
-                <BreadcrumbPage className="font-semibold text-foreground">
-                  {getPageTitle()}
+                <BreadcrumbPage className="font-heading text-sm font-semibold">
+                  Dashboard
                 </BreadcrumbPage>
               </BreadcrumbItem>
+            ) : (
+              breadcrumbs.map((crumb, index) => (
+                <React.Fragment key={crumb.href}>
+                  {index > 0 && <BreadcrumbSeparator />}
+                  <BreadcrumbItem className="min-w-0">
+                    {crumb.isLast ? (
+                      <BreadcrumbPage className="max-w-[180px] truncate font-heading text-sm font-semibold sm:max-w-xs">
+                        {crumb.label}
+                      </BreadcrumbPage>
+                    ) : (
+                      <BreadcrumbLink
+                        render={<Link href={crumb.href} />}
+                        className="text-sm text-muted-foreground hover:text-foreground"
+                      >
+                        {crumb.label}
+                      </BreadcrumbLink>
+                    )}
+                  </BreadcrumbItem>
+                </React.Fragment>
+              ))
             )}
           </BreadcrumbList>
         </Breadcrumb>
       </div>
 
-      {/* Right Controls: Quick Import IPO & Theme Toggle */}
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         <Button
+          type="button"
+          variant="outline"
           size="sm"
-          className="font-semibold shadow-xs"
-          aria-label="Import IPO"
-          nativeButton={false}
-          render={<Link href="/ipos?import=true" />}
+          onClick={openCommandPalette}
+          aria-label="Open quick search"
+          className="hidden h-9 gap-2 rounded-lg border-border/80 px-2.5 text-muted-foreground hover:text-foreground sm:inline-flex"
         >
-          <Download data-icon="inline-start" />
+          <Search className="size-3.5" aria-hidden="true" />
+          <span className="text-xs font-medium">Search</span>
+          <Kbd>⌘K</Kbd>
+        </Button>
+
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          onClick={openCommandPalette}
+          aria-label="Open quick search"
+          className="size-9 rounded-lg border-border/80 text-muted-foreground hover:text-foreground sm:hidden"
+        >
+          <Search className="size-4" aria-hidden="true" />
+        </Button>
+
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-9 gap-1.5 rounded-lg border-border/80"
+          render={<Link href="/ipos?import=true" />}
+          nativeButton={false}
+        >
+          <DownloadCloud className="size-3.5 text-primary" data-icon="inline-start" aria-hidden="true" />
           <span className="hidden sm:inline">Import IPO</span>
         </Button>
+
         <ThemeToggle />
       </div>
     </header>

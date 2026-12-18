@@ -17,17 +17,20 @@ export function DashboardAsbaAlert({
   if (exceededWarnings.length === 0) return null
 
   return (
-    <div className="flex flex-col gap-3 rounded-none border border-destructive/30 bg-destructive/10 p-4 text-xs text-foreground shadow-xs">
+    <div
+      role="alert"
+      className="flex flex-col gap-3 rounded-xl border border-destructive/30 bg-destructive/8 p-4 text-sm text-foreground"
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 font-semibold text-destructive">
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-none bg-destructive/20 text-destructive">
-            <AlertTriangle className="size-4" />
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-destructive/15 text-destructive">
+            <AlertTriangle className="size-4.5" aria-hidden="true" />
           </div>
           <div>
-            <p className="text-sm font-bold text-destructive">
+            <p className="text-sm font-semibold text-destructive">
               ASBA Capital Limit Warning
             </p>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs font-normal text-muted-foreground">
               Blocked UPI mandates exceed available balance in{" "}
               {exceededWarnings.length} bank account
               {exceededWarnings.length > 1 ? "s" : ""}. Please replenish funds
@@ -36,11 +39,11 @@ export function DashboardAsbaAlert({
           </div>
         </div>
         <Button
-          size="xs"
+          size="sm"
           variant="outline"
           nativeButton={false}
           render={<Link href="/bank-accounts" />}
-          className="text-xs"
+          className="rounded-lg"
         >
           Manage Bank Accounts
           <ArrowRight data-icon="inline-end" />
@@ -50,17 +53,17 @@ export function DashboardAsbaAlert({
         {exceededWarnings.map((w) => (
           <div
             key={w.bankId}
-            className="flex flex-col gap-1 rounded-none border border-destructive/20 bg-background/80 p-3 shadow-2xs"
+            className="flex flex-col gap-1 rounded-lg border border-destructive/20 bg-background/90 p-3 shadow-2xs"
           >
-            <div className="flex items-center justify-between text-xs">
+            <div className="flex items-center justify-between gap-2 text-xs">
               <span className="font-semibold text-foreground">
                 {w.nickname || w.bankName} {w.last4 ? `(••${w.last4})` : ""}
               </span>
-              <Badge variant="destructive" className="font-mono text-[9px]">
+              <Badge variant="destructive" className="font-mono text-[10px]">
                 +{formatCurrency(w.exceededAmount)} Over
               </Badge>
             </div>
-            <div className="flex items-center justify-between font-mono text-[11px] text-muted-foreground">
+            <div className="flex items-center justify-between font-mono text-xs text-muted-foreground tabular-nums">
               <span>
                 Blocked:{" "}
                 <strong className="text-destructive">

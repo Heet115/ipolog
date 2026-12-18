@@ -1,4 +1,4 @@
-import * as React from "react"
+import { ThemeToggle } from "@/components/shared/theme-toggle"
 
 export default function AuthLayout({
   children,
@@ -6,29 +6,31 @@ export default function AuthLayout({
   children: React.ReactNode
 }) {
   return (
-    <div className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden bg-background p-4 sm:p-6 md:p-8">
-      {/* Ambient gradient mesh */}
+    <div className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-background px-4 py-10 sm:px-6">
+      {/* Subtle Ocean Teal atmospheric glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-48 left-1/2 -z-10 h-[600px] w-[900px] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl dark:bg-primary/15"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-48 left-1/2 -z-10 h-[500px] w-[700px] -translate-x-1/2 rounded-full bg-chart-2/8 blur-3xl dark:bg-chart-2/10"
-      />
-
-      {/* Main card viewport */}
-      <div className="animate-fade-in relative z-10 w-full max-w-md">
-        {children}
+        className="pointer-events-none fixed inset-0 overflow-hidden"
+      >
+        <div className="absolute -top-36 left-1/2 h-[420px] w-[760px] -translate-x-1/2 rounded-full bg-primary/10 blur-[120px] dark:bg-primary/15" />
+        <div className="absolute right-0 -bottom-40 h-80 w-80 rounded-full bg-success/8 blur-[110px]" />
       </div>
 
-      {/* Subtle branding footer */}
-      <footer className="mt-8 text-center text-xs text-muted-foreground">
-        <p className="font-medium tracking-wide">
-          <span className="font-bold text-foreground">IPOLOG</span> &bull;
-          Indian IPO Portfolio & Multi-Account Manager
-        </p>
-      </footer>
+      <div className="fixed top-4 right-4 z-20">
+        <ThemeToggle />
+      </div>
+
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="relative z-10 flex w-full max-w-[440px] flex-col items-center gap-6 outline-none"
+      >
+        {children}
+
+        <footer className="text-center text-xs text-muted-foreground">
+          <p>IPOLOG · Multi-Account IPO Portfolio &amp; Settlement Ledger</p>
+        </footer>
+      </main>
     </div>
   )
 }

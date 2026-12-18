@@ -137,15 +137,15 @@ export default function IpoDetailPage() {
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
-            <Button
-              size="sm"
-              variant="outline"
-              className="rounded-none"
-              nativeButton={false}
-              render={<Link href="/ipos" />}
-            >
-              Back to My IPOs
-            </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                className="rounded-lg"
+                nativeButton={false}
+                render={<Link href="/ipos" />}
+              >
+                Back to My IPOs
+              </Button>
           </EmptyContent>
         </Empty>
       </div>
@@ -175,10 +175,10 @@ export default function IpoDetailPage() {
       />
 
       {/* 3. Applications Workspace Card */}
-      <Card className="rounded-none border border-border/70">
-        <CardHeader className="flex flex-col gap-2 border-b border-border/60 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <Card className="rounded-xl border border-border/80 shadow-xs">
+        <CardHeader className="flex flex-col gap-3 border-b border-border/60 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div>
-            <CardTitle className="text-sm font-bold">
+            <CardTitle className="font-heading text-base font-semibold">
               Applications ({applications.length})
             </CardTitle>
             <CardDescription className="text-xs">
@@ -189,8 +189,8 @@ export default function IpoDetailPage() {
             {hasAllottedApps && (
               <Button
                 variant="outline"
-                size="xs"
-                className="h-7 text-xs"
+                size="sm"
+                className="h-8 rounded-lg text-xs"
                 onClick={() => setBulkSaleOpen(true)}
               >
                 <TrendingUp data-icon="inline-start" />
@@ -200,8 +200,8 @@ export default function IpoDetailPage() {
             {applications.length > 0 && (
               <Button
                 variant="outline"
-                size="xs"
-                className="h-7 text-xs"
+                size="sm"
+                className="h-8 rounded-lg text-xs"
                 onClick={() => setCheckAllotmentOpen(true)}
               >
                 <ExternalLink data-icon="inline-start" />
@@ -211,8 +211,8 @@ export default function IpoDetailPage() {
             {applications.length > 0 && (
               <Button
                 variant="outline"
-                size="xs"
-                className="h-7 text-xs"
+                size="sm"
+                className="h-8 rounded-lg text-xs"
                 onClick={() => setAllotmentOpen(true)}
               >
                 <RefreshCw data-icon="inline-start" />
@@ -220,8 +220,8 @@ export default function IpoDetailPage() {
               </Button>
             )}
             <Button
-              size="xs"
-              className="h-7 text-xs"
+              size="sm"
+              className="h-8 rounded-lg text-xs font-semibold"
               onClick={() => setBulkAddOpen(true)}
             >
               <Plus data-icon="inline-start" />

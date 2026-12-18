@@ -1,61 +1,66 @@
 "use client"
 
 import * as React from "react"
+import { useEffect } from "react"
 import { useRouter } from "next/navigation"
+import { TrendingUp } from "lucide-react"
 import { useAuth } from "@/lib/firebase/auth-context"
-import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar"
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/shared/app-sidebar"
 import { Header } from "@/components/shared/header"
 import { AutoRefreshProvider } from "@/components/shared/auto-refresh-provider"
 import { PageTitleProvider } from "@/components/shared/page-title-context"
+import {
+  CommandPalette,
+  CommandPaletteProvider,
+} from "@/components/shared/command-palette"
+import { MobileBottomNav } from "@/components/shared/mobile-bottom-nav"
 import { Spinner } from "@/components/ui/spinner"
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth()
   const router = useRouter()
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (!loading && !user) {
       router.replace("/login")
     }
   }, [user, loading, router])
 
-  if (loading) {
+  if (loading || !user) {
     return (
-      <div className="flex min-h-svh items-center justify-center bg-background">
-        <Spinner className="size-6 text-muted-foreground" />
+      <div
+        role="status"
+        aria-live="polite"
+        className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-background"
+      >
+        <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <TrendingUp className="size-5" aria-hidden="true" />
+        </div>
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Spinner className="size-4" />
+          <span>Loading your workspace…</span>
+        </div>
       </div>
     )
-  }
-
-  if (!user) {
-    return null
   }
 
   return (
     <AutoRefreshProvider>
       <PageTitleProvider>
-        <SidebarProvider
-          defaultOpen={true}
-          style={
-            {
-              "--sidebar-width": "calc(var(--spacing) * 64)",
-              "--header-height": "calc(var(--spacing) * 14)",
-            } as React.CSSProperties
-          }
-        >
-          <AppSidebar variant="inset" />
-          <SidebarInset
-            id="main-content"
-            tabIndex={-1}
-            className="outline-none"
-          >
-            <Header />
-            <div className="flex flex-1 flex-col gap-4 p-4 sm:p-6 lg:gap-6 lg:p-8">
-              {children}
-            </div>
-          </SidebarInset>
-        </SidebarProvider>
+        <CommandPaletteProvider>
+          <SidebarProvider>
+            <AppSidebar variant="inset" />
+            <SidebarInset id="main-content" tabIndex={-1}>
+              <Header />
+              <div className="flex flex-1 flex-col gap-5 p-4 pb-24 sm:p-6 sm:pb-24 md:pb-8 lg:gap-6 lg:p-8">
+                {children}
+              </div>
+              <MobileBottomNav />
+            </SidebarInset>
+            <CommandPalette />
+          </SidebarProvider>
+        </CommandPaletteProvider>
       </PageTitleProvider>
     </AutoRefreshProvider>
   )

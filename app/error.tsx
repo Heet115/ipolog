@@ -25,26 +25,27 @@ export default function Error({
 
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4 text-center">
-      <div className="flex size-12 items-center justify-center border border-destructive/30 bg-destructive/10 text-destructive">
-        <AlertTriangle className="size-6" />
+      <div className="flex size-12 items-center justify-center rounded-2xl border border-destructive/30 bg-destructive/10 text-destructive">
+        <AlertTriangle className="size-6" aria-hidden="true" />
       </div>
       <div className="flex max-w-md flex-col gap-1.5">
-        <h2 className="font-heading text-lg font-bold tracking-tight">
+        <h2 className="font-heading text-xl font-bold tracking-tight">
           Something went wrong
         </h2>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           An unexpected error occurred while rendering this page.
         </p>
       </div>
-      <div className="flex items-center gap-2">
-        <Button size="sm" className="rounded-none" onClick={handleRetry}>
-          <RefreshCw data-icon="inline-start" className="size-3.5" />
+      <div className="flex items-center gap-2.5">
+        <Button size="sm" className="rounded-lg" onClick={handleRetry}>
+          <RefreshCw data-icon="inline-start" className="size-3.5" aria-hidden="true" />
           Try again
         </Button>
         <Button
           variant="outline"
           size="sm"
-          className="rounded-none"
+          className="rounded-lg"
+          nativeButton={false}
           render={<Link href="/dashboard" />}
         >
           Go to Dashboard

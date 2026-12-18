@@ -1,4 +1,4 @@
-import { Geist_Mono, Inter } from "next/font/google"
+import { Geist_Mono, Inter, Plus_Jakarta_Sans } from "next/font/google"
 import type { Metadata, Viewport } from "next"
 
 import "./globals.css"
@@ -6,6 +6,12 @@ import { ThemeProvider } from "@/components/theme-provider"
 import { AuthProvider } from "@/lib/firebase/auth-context"
 import { Toaster } from "@/components/ui/toast"
 import { cn } from "@/lib/utils"
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-heading",
+  weight: ["500", "600", "700", "800"],
+})
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
 
@@ -17,15 +23,17 @@ const fontMono = Geist_Mono({
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
+    { media: "(prefers-color-scheme: light)", color: "#f8fafc" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b1118" },
   ],
 }
 
 export const metadata: Metadata = {
-  title: "IPO Log",
-  description: "Track your IPO applications, allotments, and profits",
+  title: "IPOLOG — IPO Portfolio & Multi-Account Manager",
+  description:
+    "Track Indian IPO applications, multi-account bids, ASBA capital limits, allotments, and partner profit settlements.",
   icons: {
     icon: [
       { url: "/favicon.ico" },
@@ -50,15 +58,16 @@ export default function RootLayout({
       suppressHydrationWarning
       className={cn(
         "antialiased",
+        plusJakartaSans.variable,
+        inter.variable,
         fontMono.variable,
-        "font-sans",
-        inter.variable
+        "font-sans"
       )}
     >
       <body>
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-none focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground focus:shadow-lg"
         >
           Skip to main content
         </a>

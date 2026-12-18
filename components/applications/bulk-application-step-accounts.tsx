@@ -96,8 +96,8 @@ export function BulkApplicationStepAccounts({
     <div className="flex flex-col gap-4">
       {/* All Accounts Already Applied Notice */}
       {allAccountsAlreadyApplied && (
-        <Alert className="rounded-none border-primary/50 bg-primary/5 text-xs">
-          <Info className="size-4 text-primary" />
+        <Alert className="rounded-xl border-primary/40 bg-primary/8 text-xs">
+          <Info className="size-4 text-primary" aria-hidden="true" />
           <AlertDescription className="flex items-center justify-between gap-2">
             <span>
               <strong>
@@ -114,7 +114,7 @@ export function BulkApplicationStepAccounts({
               variant="outline"
               size="xs"
               onClick={onCancel}
-              className="rounded-none text-xs"
+              className="rounded-lg text-xs"
             >
               Close
             </Button>
@@ -124,7 +124,7 @@ export function BulkApplicationStepAccounts({
 
       {/* Applied Accounts Status Bar */}
       {appliedAccountIds.size > 0 && !allAccountsAlreadyApplied && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-none border border-border/70 bg-muted/20 px-3 py-2 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/80 bg-muted/25 px-3.5 py-2.5 text-xs">
           <div className="flex items-center gap-1.5 text-muted-foreground">
             <span className="font-semibold text-foreground">
               {appliedAccountIds.size} of {activeAccounts.length}
@@ -158,8 +158,11 @@ export function BulkApplicationStepAccounts({
 
       {/* Duplicate PAN Warning Alert */}
       {hasDuplicatePanIssues && (
-        <Alert className="rounded-none border-amber-500/50 bg-amber-500/10 text-xs text-amber-900 dark:text-amber-200">
-          <AlertTriangle className="size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+        <Alert className="rounded-xl border-warning/40 bg-warning/10 text-xs text-foreground">
+          <AlertTriangle
+            className="size-4 shrink-0 text-warning-foreground"
+            aria-hidden="true"
+          />
           <AlertDescription className="flex flex-col gap-1">
             <span className="font-bold">
               Duplicate PAN Detected — Potential Exchange Disqualification:
@@ -191,7 +194,7 @@ export function BulkApplicationStepAccounts({
       )}
 
       {/* Category & Quick Actions Bar */}
-      <div className="flex flex-col gap-2 rounded-none border bg-muted/30 p-2.5">
+      <div className="flex flex-col gap-2.5 rounded-xl border border-border/80 bg-muted/35 p-3">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-1.5 font-semibold text-foreground">
             <span>Default Quota:</span>
@@ -305,20 +308,20 @@ export function BulkApplicationStepAccounts({
                   <label
                     key={account.id}
                     className={cn(
-                      "flex min-w-0 cursor-pointer items-center justify-between gap-2 rounded-none border p-2.5 text-xs transition-all",
+                      "flex min-w-0 cursor-pointer items-center justify-between gap-2 rounded-xl border p-3 text-xs transition-colors",
                       alreadyApplied &&
                         "cursor-not-allowed border-dashed bg-muted/20 opacity-50",
                       !alreadyApplied &&
                         isDuplicatePanSelected &&
-                        "border-amber-500 bg-amber-500/10 ring-1 ring-amber-500",
+                        "border-warning bg-warning/10 ring-1 ring-warning",
                       !alreadyApplied &&
                         !isDuplicatePanSelected &&
                         isSelected &&
-                        "border-primary bg-primary/5 ring-1 ring-primary",
+                        "border-primary bg-primary/8 ring-1 ring-primary",
                       !alreadyApplied &&
                         !isSelected &&
                         panWarning &&
-                        "border-amber-500/40 bg-amber-500/5 hover:border-amber-500/70",
+                        "border-warning/40 bg-warning/5 hover:border-warning/70",
                       !alreadyApplied &&
                         !isSelected &&
                         !panWarning &&
@@ -448,20 +451,20 @@ export function BulkApplicationStepAccounts({
                   <label
                     key={account.id}
                     className={cn(
-                      "flex min-w-0 cursor-pointer items-center justify-between gap-2 rounded-none border p-2.5 text-xs transition-all",
+                      "flex min-w-0 cursor-pointer items-center justify-between gap-2 rounded-xl border p-3 text-xs transition-colors",
                       alreadyApplied &&
                         "cursor-not-allowed border-dashed bg-muted/20 opacity-50",
                       !alreadyApplied &&
                         isDuplicatePanSelected &&
-                        "border-amber-500 bg-amber-500/10 ring-1 ring-amber-500",
+                        "border-warning bg-warning/10 ring-1 ring-warning",
                       !alreadyApplied &&
                         !isDuplicatePanSelected &&
                         isSelected &&
-                        "border-primary bg-primary/5 ring-1 ring-primary",
+                        "border-primary bg-primary/8 ring-1 ring-primary",
                       !alreadyApplied &&
                         !isSelected &&
                         panWarning &&
-                        "border-amber-500/40 bg-amber-500/5 hover:border-amber-500/70",
+                        "border-warning/40 bg-warning/5 hover:border-warning/70",
                       !alreadyApplied &&
                         !isSelected &&
                         !panWarning &&
@@ -563,7 +566,7 @@ export function BulkApplicationStepAccounts({
           variant="outline"
           onClick={onCancel}
           size="sm"
-          className="rounded-none text-xs"
+          className="rounded-lg text-xs"
         >
           Cancel
         </Button>
@@ -572,9 +575,9 @@ export function BulkApplicationStepAccounts({
           onClick={onProceedToStep2}
           disabled={selectedAccountIds.length === 0}
           size="sm"
-          className="rounded-none text-xs"
+          className="rounded-lg text-xs"
         >
-          Next: Assign Banks, Quota & Lots
+          Next: Assign Banks, Quota &amp; Lots
           <ArrowRight data-icon="inline-end" />
         </Button>
       </DialogFooter>

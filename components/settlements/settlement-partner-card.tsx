@@ -65,53 +65,44 @@ export function SettlementPartnerCard({
   return (
     <Card
       className={cn(
-        "relative flex flex-col rounded-none border shadow-xs transition-all",
+        "relative flex flex-col rounded-xl border shadow-xs transition-[border-color,box-shadow]",
         isFullySettled
-          ? "border-border/60 bg-card/60"
-          : "border-warning/40 bg-card hover:border-warning/70"
+          ? "border-border/80 bg-card/80"
+          : "border-warning/40 bg-card hover:border-warning/65"
       )}
     >
-      <CardContent className="flex flex-col gap-4 p-4.5">
+      <CardContent className="flex flex-col gap-4 p-5">
         {/* Top Bar: Partner Details & Headline Amounts */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
-            <Avatar className="size-9 rounded-none border border-border">
-              <AvatarFallback className="rounded-none bg-primary/10 text-xs font-bold text-primary">
+            <Avatar className="size-10 rounded-xl border border-border">
+              <AvatarFallback className="rounded-xl bg-primary/10 text-xs font-bold text-primary">
                 {initials}
               </AvatarFallback>
             </Avatar>
 
             <div className="flex flex-col gap-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-heading text-sm font-bold text-foreground">
+                <span className="font-heading text-base font-semibold text-foreground">
                   {account.name}
                 </span>
                 <Badge
                   variant="secondary"
-                  className="rounded-none px-1.5 py-0 font-mono text-[9px] uppercase"
+                  className="font-mono text-[10px] uppercase"
                 >
                   Partner
                 </Badge>
                 {account.profitSharePercent ? (
-                  <Badge
-                    variant="outline"
-                    className="rounded-none px-1.5 py-0 font-mono text-[9px]"
-                  >
+                  <Badge variant="outline" className="font-mono text-[10px]">
                     {account.profitSharePercent}% Share
                   </Badge>
                 ) : null}
                 {isFullySettled ? (
-                  <Badge
-                    variant="success"
-                    className="rounded-none px-1.5 py-0 text-[10px]"
-                  >
-                    Fully Settled ✓
+                  <Badge variant="success" className="text-[11px]">
+                    Fully Settled
                   </Badge>
                 ) : (
-                  <Badge
-                    variant="warning"
-                    className="rounded-none px-1.5 py-0 text-[10px]"
-                  >
+                  <Badge variant="warning" className="text-[11px]">
                     {unsettledCount} IPO{unsettledCount === 1 ? "" : "s"}{" "}
                     Pending
                   </Badge>
@@ -172,10 +163,10 @@ export function SettlementPartnerCard({
                 variant="outline"
                 size="sm"
                 onClick={() => onOpenWhatsAppDialog(account.id)}
-                className="h-8 gap-1.5 rounded-none text-xs font-medium"
+                className="h-8 gap-1.5 rounded-lg text-xs font-medium"
                 title="Generate WhatsApp statement"
               >
-                <MessageSquare className="size-3.5 text-success" />
+                <MessageSquare className="size-3.5 text-success" aria-hidden="true" />
                 <span>WhatsApp</span>
               </Button>
 
@@ -185,12 +176,12 @@ export function SettlementPartnerCard({
                   size="sm"
                   onClick={() => onSettleAll(account.id, appItems)}
                   disabled={isActionLoading}
-                  className="h-8 gap-1.5 rounded-none text-xs"
+                  className="h-8 gap-1.5 rounded-lg text-xs"
                 >
-                  <CheckCircle2 className="size-3.5" />
+                  <CheckCircle2 className="size-3.5" aria-hidden="true" />
                   <span>
                     {isActionLoading
-                      ? "Settling..."
+                      ? "Settling…"
                       : `Settle All (${unsettledCount})`}
                   </span>
                 </Button>
@@ -236,7 +227,7 @@ export function SettlementPartnerCard({
               <span>Allotment Breakdown ({appItems.length} IPOs)</span>
             </div>
 
-            <div className="overflow-x-auto border border-border/70">
+            <div className="overflow-x-auto rounded-xl border border-border/80 bg-background/60">
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-border/70 bg-muted/30 text-[11px] font-semibold text-muted-foreground uppercase">
                   <tr>

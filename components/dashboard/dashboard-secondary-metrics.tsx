@@ -1,8 +1,16 @@
 "use client"
 
 import Link from "next/link"
-import { Wallet, Users, Receipt, Landmark, ArrowUpRight } from "lucide-react"
+import {
+  Wallet,
+  Users,
+  Receipt,
+  Landmark,
+  ArrowUpRight,
+  CheckCircle2,
+} from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
+import { Progress } from "@/components/ui/progress"
 import { formatCurrency } from "@/lib/utils/ipo"
 import type {
   DashboardMetrics,
@@ -24,22 +32,24 @@ export function DashboardSecondaryMetrics({
   asbaUtilization,
   totalAsbaLimit,
 }: DashboardSecondaryMetricsProps) {
+  const clampedUtilization = Math.max(0, Math.min(100, asbaUtilization))
+
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {/* Pending Receivables */}
-      <Card className="rounded-none border border-border/70 shadow-xs transition-all hover:border-border hover:shadow-sm">
+      <Card className="rounded-xl border border-border/80 shadow-xs transition-[border-color,box-shadow] hover:border-border hover:shadow-sm">
         <CardContent className="flex flex-col justify-between gap-3 p-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               Pending Receivables
             </span>
-            <div className="flex size-7 items-center justify-center rounded-none bg-muted text-muted-foreground">
-              <Wallet className="size-3.5" />
+            <div className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+              <Wallet className="size-4" aria-hidden="true" />
             </div>
           </div>
           <div>
             <p
-              className={`font-mono text-xl font-bold ${
+              className={`font-mono text-xl font-bold tabular-nums ${
                 receivables.totalPendingReceivables > 0
                   ? "text-warning-foreground"
                   : "text-foreground"
@@ -54,13 +64,15 @@ export function DashboardSecondaryMetrics({
                   className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
                 >
                   <span>
-                    {receivables.pendingAccountsCount} accounts to settle
+                    {receivables.pendingAccountsCount} account
+                    {receivables.pendingAccountsCount === 1 ? "" : "s"} to settle
                   </span>
-                  <ArrowUpRight className="size-3" />
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
                 </Link>
               ) : (
-                <span className="text-muted-foreground">
-                  All sales settled ✓
+                <span className="inline-flex items-center gap-1 text-success">
+                  <CheckCircle2 className="size-3.5" aria-hidden="true" />
+                  All sales settled
                 </span>
               )}
             </div>
@@ -68,44 +80,45 @@ export function DashboardSecondaryMetrics({
         </CardContent>
       </Card>
 
-      {/* Profit Shared */}
-      <Card className="rounded-none border border-border/70 shadow-xs transition-all hover:border-border hover:shadow-sm">
+      {/* Profit Distributed */}
+      <Card className="rounded-xl border border-border/80 shadow-xs transition-[border-color,box-shadow] hover:border-border hover:shadow-sm">
         <CardContent className="flex flex-col justify-between gap-3 p-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               Profit Distributed
             </span>
-            <div className="flex size-7 items-center justify-center rounded-none bg-muted text-muted-foreground">
-              <Users className="size-3.5" />
+            <div className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+              <Users className="size-4" aria-hidden="true" />
             </div>
           </div>
           <div>
-            <p className="font-mono text-xl font-bold text-foreground">
+            <p className="font-mono text-xl font-bold text-foreground tabular-nums">
               {formatCurrency(metrics.totalProfitShared)}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              To {partnerAccountsCount} partner accounts
+              Shared with {partnerAccountsCount} partner account
+              {partnerAccountsCount === 1 ? "" : "s"}
             </p>
           </div>
         </CardContent>
       </Card>
 
-      {/* Total Capital Deployed (Lifetime) */}
-      <Card className="rounded-none border border-border/70 shadow-xs transition-all hover:border-border hover:shadow-sm">
+      {/* Total Capital Deployed */}
+      <Card className="rounded-xl border border-border/80 shadow-xs transition-[border-color,box-shadow] hover:border-border hover:shadow-sm">
         <CardContent className="flex flex-col justify-between gap-3 p-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
-              Total Capital Deployed
+              Lifetime Invested
             </span>
-            <div className="flex size-7 items-center justify-center rounded-none bg-muted text-muted-foreground">
-              <Receipt className="size-3.5" />
+            <div className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+              <Receipt className="size-4" aria-hidden="true" />
             </div>
           </div>
           <div>
-            <p className="font-mono text-xl font-bold text-foreground">
+            <p className="font-mono text-xl font-bold text-foreground tabular-nums">
               {formatCurrency(metrics.lifetimeInvested)}
             </p>
-            <p className="mt-1 text-xs text-muted-foreground">
+            <p className="mt-1 text-xs text-muted-foreground tabular-nums">
               Across {metrics.allottedApplications + metrics.soldApplications}{" "}
               lifetime allotments
             </p>
@@ -113,39 +126,38 @@ export function DashboardSecondaryMetrics({
         </CardContent>
       </Card>
 
-      {/* Total ASBA Capacity */}
-      <Card className="rounded-none border border-border/70 shadow-xs transition-all hover:border-border hover:shadow-sm">
+      {/* ASBA Capacity */}
+      <Card className="rounded-xl border border-border/80 shadow-xs transition-[border-color,box-shadow] hover:border-border hover:shadow-sm">
         <CardContent className="flex flex-col justify-between gap-3 p-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
-              Bank ASBA Utilization
+              ASBA Utilization
             </span>
-            <div className="flex size-7 items-center justify-center rounded-none bg-muted text-muted-foreground">
-              <Landmark className="size-3.5" />
+            <div className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+              <Landmark className="size-4" aria-hidden="true" />
             </div>
           </div>
-          <div>
-            <div className="flex items-baseline justify-between">
-              <p className="font-mono text-xl font-bold text-foreground">
+          <div className="flex flex-col gap-2">
+            <div className="flex items-baseline justify-between gap-2">
+              <p className="font-mono text-xl font-bold text-foreground tabular-nums">
                 {asbaUtilization}%
               </p>
-              <span className="font-mono text-xs text-muted-foreground">
+              <span className="truncate font-mono text-xs text-muted-foreground tabular-nums">
                 {formatCurrency(metrics.totalBlocked)} /{" "}
                 {formatCurrency(totalAsbaLimit)}
               </span>
             </div>
-            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-none bg-muted">
-              <div
-                className={`h-full rounded-none transition-all ${
-                  asbaUtilization > 100
-                    ? "bg-destructive"
-                    : asbaUtilization >= 80
-                      ? "bg-warning"
-                      : "bg-primary"
-                }`}
-                style={{ width: `${Math.min(100, asbaUtilization)}%` }}
-              />
-            </div>
+            <Progress
+              value={clampedUtilization}
+              aria-label={`ASBA bank utilization ${asbaUtilization}%`}
+              className={
+                asbaUtilization > 100
+                  ? "[&_[data-slot=progress-indicator]]:bg-destructive"
+                  : asbaUtilization >= 80
+                    ? "[&_[data-slot=progress-indicator]]:bg-warning"
+                    : ""
+              }
+            />
           </div>
         </CardContent>
       </Card>

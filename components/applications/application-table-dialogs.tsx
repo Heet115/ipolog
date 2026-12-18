@@ -24,10 +24,12 @@ import {
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { FieldLabel } from "@/components/ui/field"
 import { formatCurrency } from "@/lib/utils/ipo"
 import { getBankDisplayName } from "@/lib/utils/bank-helpers"
 import type { Application, ApplicationAccount, BankAccount } from "@/types"
@@ -89,14 +91,14 @@ export function ApplicationTableDialogs({
         open={bulkDeleteOpen}
         onOpenChange={(open) => !open && onCloseBulkDelete()}
       >
-        <AlertDialogContent className="rounded-none sm:max-w-md">
+        <AlertDialogContent className="rounded-2xl sm:max-w-md">
           <AlertDialogHeader className="border-b border-border/60 pb-3">
-            <div className="flex items-center gap-2.5">
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-none bg-destructive/10 text-destructive">
-                <Trash2 className="size-4" />
+            <div className="flex items-center gap-3">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
+                <Trash2 className="size-4" aria-hidden="true" />
               </div>
               <div>
-                <AlertDialogTitle className="text-base font-bold">
+                <AlertDialogTitle className="font-heading text-base font-semibold">
                   Delete {selectedCount} Application
                   {selectedCount > 1 ? "s" : ""}?
                 </AlertDialogTitle>
@@ -109,25 +111,25 @@ export function ApplicationTableDialogs({
           </AlertDialogHeader>
 
           <div className="flex flex-col gap-2 py-3 text-xs">
-            <div className="grid grid-cols-2 gap-2 border border-border/60 bg-muted/20 p-2.5">
+            <div className="grid grid-cols-2 gap-3 rounded-xl bg-muted/35 p-3">
               <div>
-                <span className="block text-[10px] text-muted-foreground uppercase">
+                <span className="block text-[11px] font-medium text-muted-foreground uppercase">
                   Total Lots
                 </span>
-                <span className="font-mono font-bold text-foreground">
+                <span className="font-mono font-semibold text-foreground tabular-nums">
                   {selectedLots} Lots
                 </span>
               </div>
               <div>
-                <span className="block text-[10px] text-muted-foreground uppercase">
+                <span className="block text-[11px] font-medium text-muted-foreground uppercase">
                   Total Capital Applied
                 </span>
-                <span className="font-mono font-bold text-foreground">
+                <span className="font-mono font-semibold text-foreground tabular-nums">
                   {formatCurrency(selectedAmount)}
                 </span>
               </div>
             </div>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Associated profit metrics and blocked funds calculations will be
               updated immediately.
             </p>
@@ -137,7 +139,7 @@ export function ApplicationTableDialogs({
             <AlertDialogCancel
               disabled={bulkDeleting}
               size="sm"
-              className="rounded-none text-xs"
+              className="rounded-lg text-xs"
             >
               Cancel
             </AlertDialogCancel>
@@ -146,12 +148,12 @@ export function ApplicationTableDialogs({
               onClick={onConfirmBulkDelete}
               disabled={bulkDeleting}
               size="sm"
-              className="rounded-none text-xs"
+              className="rounded-lg text-xs"
             >
               {bulkDeleting ? (
                 <>
                   <Spinner className="size-3.5" />
-                  Deleting...
+                  Deleting…
                 </>
               ) : (
                 `Delete ${selectedCount} Applications`
@@ -166,14 +168,14 @@ export function ApplicationTableDialogs({
         open={bankDialogOpen}
         onOpenChange={(open) => !open && onCloseBankDialog()}
       >
-        <DialogContent className="rounded-none sm:max-w-md">
+        <DialogContent className="rounded-2xl sm:max-w-md">
           <DialogHeader className="border-b border-border/60 pb-3">
-            <div className="flex items-center gap-2.5">
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-none bg-primary/10 text-primary">
-                <Landmark className="size-4" />
+            <div className="flex items-center gap-3">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <Landmark className="size-4" aria-hidden="true" />
               </div>
               <div>
-                <DialogTitle className="text-base font-bold">
+                <DialogTitle className="font-heading text-base font-semibold">
                   Change Funding Bank
                 </DialogTitle>
                 <DialogDescription className="text-xs">
@@ -185,39 +187,36 @@ export function ApplicationTableDialogs({
           </DialogHeader>
 
           <div className="flex flex-col gap-4 py-2">
-            <div className="grid grid-cols-2 gap-2 border border-border/60 bg-muted/20 p-2.5 text-xs">
+            <div className="grid grid-cols-2 gap-3 rounded-xl bg-muted/35 p-3 text-xs">
               <div>
-                <span className="block text-[10px] text-muted-foreground uppercase">
+                <span className="block text-[11px] font-medium text-muted-foreground uppercase">
                   Applications
                 </span>
-                <span className="font-mono font-bold text-foreground">
+                <span className="font-mono font-semibold text-foreground tabular-nums">
                   {selectedCount} Apps ({selectedLots} Lots)
                 </span>
               </div>
               <div>
-                <span className="block text-[10px] text-muted-foreground uppercase">
+                <span className="block text-[11px] font-medium text-muted-foreground uppercase">
                   Total Blocked Amount
                 </span>
-                <span className="font-mono font-bold text-foreground">
+                <span className="font-mono font-semibold text-foreground tabular-nums">
                   {formatCurrency(selectedAmount)}
                 </span>
               </div>
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="target-bank"
-                className="text-xs font-semibold text-foreground"
-              >
+              <FieldLabel htmlFor="target-bank">
                 Select New Bank Account
-              </label>
+              </FieldLabel>
               <Select
                 value={targetBankId}
                 onValueChange={(val) => val && onTargetBankIdChange(val)}
               >
                 <SelectTrigger
                   id="target-bank"
-                  className="h-9 w-full bg-background text-xs"
+                  className="h-9 w-full bg-background text-sm"
                 >
                   <SelectValue placeholder="Choose a bank account">
                     {(val) => {
@@ -229,22 +228,26 @@ export function ApplicationTableDialogs({
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  {activeBankAccounts.map((b) => (
-                    <SelectItem
-                      key={b.id}
-                      value={b.id}
-                      label={getBankDisplayName(b)}
-                    >
-                      <div className="flex w-full items-center justify-between gap-3">
-                        <span className="font-medium">
-                          {getBankDisplayName(b)}
-                        </span>
-                        <span className="font-mono text-[10px] text-muted-foreground">
-                          ASBA Limit: {b.asbaLimit}
-                        </span>
-                      </div>
-                    </SelectItem>
-                  ))}
+                  <SelectGroup>
+                    {activeBankAccounts.map((b) => (
+                      <SelectItem
+                        key={b.id}
+                        value={b.id}
+                        label={getBankDisplayName(b)}
+                      >
+                        <div className="flex w-full items-center justify-between gap-3">
+                          <span className="font-medium">
+                            {getBankDisplayName(b)}
+                          </span>
+                          <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                            {b.asbaLimit
+                              ? `Limit: ${formatCurrency(b.asbaLimit)}`
+                              : "No ASBA limit"}
+                          </span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
                 </SelectContent>
               </Select>
             </div>
@@ -256,7 +259,7 @@ export function ApplicationTableDialogs({
               size="sm"
               onClick={onCloseBankDialog}
               disabled={updatingBank}
-              className="rounded-none text-xs"
+              className="rounded-lg text-xs"
             >
               Cancel
             </Button>
@@ -264,12 +267,12 @@ export function ApplicationTableDialogs({
               size="sm"
               onClick={onConfirmBankChange}
               disabled={updatingBank || !targetBankId}
-              className="rounded-none text-xs"
+              className="rounded-lg text-xs"
             >
               {updatingBank ? (
                 <>
                   <Spinner className="size-3.5" />
-                  Updating...
+                  Updating…
                 </>
               ) : (
                 "Update Bank Account"
@@ -284,14 +287,14 @@ export function ApplicationTableDialogs({
         open={Boolean(appToDelete)}
         onOpenChange={(open) => !open && onCloseSingleDelete()}
       >
-        <AlertDialogContent className="rounded-none sm:max-w-md">
+        <AlertDialogContent className="rounded-2xl sm:max-w-md">
           <AlertDialogHeader className="border-b border-border/60 pb-3">
-            <div className="flex items-center gap-2.5">
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-none bg-destructive/10 text-destructive">
-                <Trash2 className="size-4" />
+            <div className="flex items-center gap-3">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
+                <Trash2 className="size-4" aria-hidden="true" />
               </div>
               <div>
-                <AlertDialogTitle className="text-base font-bold">
+                <AlertDialogTitle className="font-heading text-base font-semibold">
                   Remove Application?
                 </AlertDialogTitle>
                 <AlertDialogDescription className="text-xs">
@@ -309,7 +312,7 @@ export function ApplicationTableDialogs({
             <AlertDialogCancel
               disabled={deleting}
               size="sm"
-              className="rounded-none text-xs"
+              className="rounded-lg text-xs"
             >
               Cancel
             </AlertDialogCancel>
@@ -318,9 +321,9 @@ export function ApplicationTableDialogs({
               onClick={onConfirmSingleDelete}
               disabled={deleting}
               size="sm"
-              className="rounded-none text-xs"
+              className="rounded-lg text-xs"
             >
-              {deleting ? "Removing..." : "Remove Application"}
+              {deleting ? "Removing…" : "Remove Application"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

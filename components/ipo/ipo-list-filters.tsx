@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button"
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -67,194 +68,121 @@ export function IpoListFilters({
   totalFiltered,
   onReset,
 }: IpoListFiltersProps) {
-  const isFiltered = search || typeFilter !== "all" || statusFilter !== "all"
+  const isFiltered = Boolean(
+    search || typeFilter !== "all" || statusFilter !== "all"
+  )
+
+  const statusTabs: Array<{
+    id: StatusFilter
+    label: string
+    count: number
+    dotClass?: string
+  }> = [
+    { id: "all", label: "All", count: statusCounts.all },
+    {
+      id: "open",
+      label: "Open",
+      count: statusCounts.open,
+      dotClass: statusCounts.open > 0 ? "bg-success" : "bg-muted-foreground",
+    },
+    { id: "upcoming", label: "Upcoming", count: statusCounts.upcoming },
+    {
+      id: "allotment_pending",
+      label: "Allotment",
+      count: statusCounts.allotment,
+    },
+    { id: "listed", label: "Listed", count: statusCounts.listed },
+  ]
+
+  if (statusCounts.archived > 0) {
+    statusTabs.push({
+      id: "archived",
+      label: "Archived",
+      count: statusCounts.archived,
+    })
+  }
 
   return (
-    <div className="flex flex-col gap-3">
-      {/* Tier 1: Horizontal Scrollable Status Tabs */}
-      <div className="-mx-4 no-scrollbar flex items-center gap-1.5 overflow-x-auto border-b border-border/60 px-4 pb-2 sm:mx-0 sm:px-0">
-        <button
-          type="button"
-          onClick={() => onStatusFilterChange("all")}
-          className={cn(
-            "flex shrink-0 items-center gap-1.5 px-3 py-1.5 text-xs font-semibold tracking-wider uppercase transition-colors",
-            statusFilter === "all"
-              ? "bg-foreground text-background"
-              : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
-          )}
-        >
-          <span>All</span>
-          <span
-            className={cn(
-              "py-0.2 px-1.5 font-mono text-[10px]",
-              statusFilter === "all"
-                ? "bg-background/25 font-bold text-background"
-                : "bg-muted text-muted-foreground"
-            )}
-          >
-            {statusCounts.all}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onStatusFilterChange("open")}
-          className={cn(
-            "flex shrink-0 items-center gap-1.5 px-3 py-1.5 text-xs font-semibold tracking-wider uppercase transition-colors",
-            statusFilter === "open"
-              ? "bg-foreground text-background"
-              : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
-          )}
-        >
-          <span
-            className={cn(
-              "size-1.5 shrink-0",
-              statusCounts.open > 0
-                ? "animate-pulse bg-success"
-                : "bg-muted-foreground"
-            )}
-          />
-          <span>Open</span>
-          <span
-            className={cn(
-              "py-0.2 px-1.5 font-mono text-[10px]",
-              statusFilter === "open"
-                ? "bg-background/25 font-bold text-background"
-                : "bg-muted text-muted-foreground"
-            )}
-          >
-            {statusCounts.open}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onStatusFilterChange("upcoming")}
-          className={cn(
-            "flex shrink-0 items-center gap-1.5 px-3 py-1.5 text-xs font-semibold tracking-wider uppercase transition-colors",
-            statusFilter === "upcoming"
-              ? "bg-foreground text-background"
-              : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
-          )}
-        >
-          <span>Upcoming</span>
-          <span
-            className={cn(
-              "py-0.2 px-1.5 font-mono text-[10px]",
-              statusFilter === "upcoming"
-                ? "bg-background/25 font-bold text-background"
-                : "bg-muted text-muted-foreground"
-            )}
-          >
-            {statusCounts.upcoming}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onStatusFilterChange("allotment_pending")}
-          className={cn(
-            "flex shrink-0 items-center gap-1.5 px-3 py-1.5 text-xs font-semibold tracking-wider uppercase transition-colors",
-            statusFilter === "allotment_pending"
-              ? "bg-foreground text-background"
-              : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
-          )}
-        >
-          <span>Allotment</span>
-          <span
-            className={cn(
-              "py-0.2 px-1.5 font-mono text-[10px]",
-              statusFilter === "allotment_pending"
-                ? "bg-background/25 font-bold text-background"
-                : "bg-muted text-muted-foreground"
-            )}
-          >
-            {statusCounts.allotment}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onStatusFilterChange("listed")}
-          className={cn(
-            "flex shrink-0 items-center gap-1.5 px-3 py-1.5 text-xs font-semibold tracking-wider uppercase transition-colors",
-            statusFilter === "listed"
-              ? "bg-foreground text-background"
-              : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
-          )}
-        >
-          <span>Listed</span>
-          <span
-            className={cn(
-              "py-0.2 px-1.5 font-mono text-[10px]",
-              statusFilter === "listed"
-                ? "bg-background/25 font-bold text-background"
-                : "bg-muted text-muted-foreground"
-            )}
-          >
-            {statusCounts.listed}
-          </span>
-        </button>
-
-        {statusCounts.archived > 0 && (
-          <button
-            type="button"
-            onClick={() => onStatusFilterChange("archived")}
-            className={cn(
-              "flex shrink-0 items-center gap-1.5 px-3 py-1.5 text-xs font-semibold tracking-wider uppercase transition-colors",
-              statusFilter === "archived"
-                ? "bg-foreground text-background"
-                : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
-            )}
-          >
-            <span>Archived</span>
-            <span
+    <div className="flex flex-col gap-3.5">
+      {/* Status Filter Pills */}
+      <div
+        role="group"
+        aria-label="Filter IPOs by status"
+        className="-mx-4 no-scrollbar flex items-center gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0"
+      >
+        {statusTabs.map((tab) => {
+          const active = statusFilter === tab.id
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onStatusFilterChange(tab.id)}
               className={cn(
-                "py-0.2 px-1.5 font-mono text-[10px]",
-                statusFilter === "archived"
-                  ? "bg-background/25 font-bold text-background"
-                  : "bg-muted text-muted-foreground"
+                "inline-flex min-h-9 shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40",
+                active
+                  ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                  : "border-border bg-card text-muted-foreground hover:bg-muted/60 hover:text-foreground"
               )}
             >
-              {statusCounts.archived}
-            </span>
-          </button>
-        )}
+              {tab.dotClass && (
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "size-2 shrink-0 rounded-full",
+                    active ? "bg-primary-foreground" : tab.dotClass
+                  )}
+                />
+              )}
+              <span>{tab.label}</span>
+              <span
+                className={cn(
+                  "rounded-full px-1.5 py-0.5 font-mono text-[11px] leading-none tabular-nums",
+                  active
+                    ? "bg-primary-foreground/20 font-semibold text-primary-foreground"
+                    : "bg-muted text-muted-foreground"
+                )}
+              >
+                {tab.count}
+              </span>
+            </button>
+          )
+        })}
       </div>
 
-      {/* Tier 2: Search, Type Filter, Sort & View Modes */}
+      {/* Search, Type, Sort & View Toggle */}
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-        {/* Left: Search + Type Select + Reset */}
         <div className="flex flex-1 flex-wrap items-center gap-2">
-          {/* Search Input */}
-          <div className="w-full sm:w-60 md:w-72">
-            <InputGroup className="h-8">
+          <div className="w-full sm:w-64 md:w-72">
+            <InputGroup className="h-9">
               <InputGroupAddon align="inline-start">
-                <Search className="size-3.5 text-muted-foreground" />
+                <Search
+                  className="size-4 text-muted-foreground"
+                  aria-hidden="true"
+                />
               </InputGroupAddon>
               <InputGroupInput
-                placeholder="Search IPO, company, notes..."
+                placeholder="Search IPO, company, notes…"
                 aria-label="Search IPOs"
                 value={search}
                 onChange={(e) => onSearchChange(e.target.value)}
-                className="text-xs"
+                className="text-sm"
               />
               {search && (
                 <InputGroupAddon align="inline-end">
                   <button
                     type="button"
                     onClick={() => onSearchChange("")}
-                    className="text-muted-foreground hover:text-foreground"
+                    className="flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     aria-label="Clear search"
                   >
-                    <X className="size-3" />
+                    <X className="size-3.5" aria-hidden="true" />
                   </button>
                 </InputGroupAddon>
               )}
             </InputGroup>
           </div>
 
-          {/* Type Filter Select */}
           <Select
             value={typeFilter}
             onValueChange={(val) =>
@@ -262,10 +190,13 @@ export function IpoListFilters({
             }
           >
             <SelectTrigger
-              className="h-8 w-[130px] gap-1.5 rounded-none border border-border bg-background px-2.5 text-xs font-medium"
-              aria-label="Filter by Type"
+              className="h-9 w-[140px] gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-medium"
+              aria-label="Filter by IPO type"
             >
-              <Layers className="size-3 shrink-0 text-muted-foreground" />
+              <Layers
+                className="size-3.5 shrink-0 text-muted-foreground"
+                aria-hidden="true"
+              />
               <SelectValue placeholder="All Types">
                 {(val) =>
                   val === "mainboard"
@@ -276,85 +207,95 @@ export function IpoListFilters({
                 }
               </SelectValue>
             </SelectTrigger>
-            <SelectContent className="w-[130px]">
-              <SelectItem value="all">All Types</SelectItem>
-              <SelectItem value="mainboard">Mainboard</SelectItem>
-              <SelectItem value="sme">SME</SelectItem>
+            <SelectContent className="w-[140px]">
+              <SelectGroup>
+                <SelectItem value="all">All Types</SelectItem>
+                <SelectItem value="mainboard">Mainboard</SelectItem>
+                <SelectItem value="sme">SME</SelectItem>
+              </SelectGroup>
             </SelectContent>
           </Select>
 
-          {/* Reset Filters (shown when active) */}
           {isFiltered && (
             <Button
+              type="button"
               variant="ghost"
               size="sm"
               onClick={onReset}
-              className="h-8 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
+              className="h-9 gap-1 rounded-lg px-2.5 text-xs text-muted-foreground hover:text-foreground"
             >
-              <X className="size-3" />
+              <X className="size-3.5" aria-hidden="true" />
               <span>Reset</span>
             </Button>
           )}
         </div>
 
-        {/* Right: Count + Sort Dropdown + View Toggle */}
         <div className="flex shrink-0 items-center gap-2 self-end sm:self-auto">
-          <span className="hidden font-mono text-[11px] text-muted-foreground lg:inline">
+          <span className="hidden font-mono text-xs text-muted-foreground tabular-nums lg:inline">
             {totalFiltered} {totalFiltered === 1 ? "IPO" : "IPOs"}
           </span>
 
-          {/* Sort Selector */}
           <Select
             value={sortBy}
             onValueChange={(val) => val && onSortByChange(val as IpoSortOption)}
           >
             <SelectTrigger
-              className="h-8 w-[165px] gap-1.5 rounded-none border border-border bg-background px-2.5 text-xs font-medium"
+              className="h-9 w-[172px] gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-medium"
               aria-label="Sort IPOs"
             >
-              <ArrowUpDown className="size-3 shrink-0 text-muted-foreground" />
+              <ArrowUpDown
+                className="size-3.5 shrink-0 text-muted-foreground"
+                aria-hidden="true"
+              />
               <SelectValue placeholder="Sort by">
                 {(val) => IPO_SORT_LABELS[val as IpoSortOption] || "Sort"}
               </SelectValue>
             </SelectTrigger>
-            <SelectContent className="w-[175px]">
-              {Object.entries(IPO_SORT_LABELS).map(([key, label]) => (
-                <SelectItem key={key} value={key}>
-                  {label}
-                </SelectItem>
-              ))}
+            <SelectContent className="w-[185px]">
+              <SelectGroup>
+                {Object.entries(IPO_SORT_LABELS).map(([key, label]) => (
+                  <SelectItem key={key} value={key}>
+                    {label}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
             </SelectContent>
           </Select>
 
-          {/* View Mode Toggle */}
-          <div className="flex h-8 items-center rounded-none border border-border bg-background p-0.5">
+          <div
+            role="group"
+            aria-label="View layout"
+            className="flex h-9 items-center rounded-lg border border-border bg-muted/40 p-0.5"
+          >
             <button
               type="button"
               onClick={() => onViewModeChange("grid")}
               aria-label="Grid view"
               aria-pressed={viewMode === "grid"}
-              className={`flex items-center gap-1 px-2 py-1 text-xs font-semibold transition-all ${
-                viewMode === "grid"
-                  ? "bg-foreground text-background"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
               title="Grid View"
+              className={cn(
+                "flex h-full items-center justify-center rounded-md px-2.5 text-xs font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40",
+                viewMode === "grid"
+                  ? "bg-card text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
             >
-              <LayoutGrid className="size-3.5" />
+              <LayoutGrid className="size-3.5" aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={() => onViewModeChange("table")}
               aria-label="Table view"
               aria-pressed={viewMode === "table"}
-              className={`flex items-center gap-1 px-2 py-1 text-xs font-semibold transition-all ${
-                viewMode === "table"
-                  ? "bg-foreground text-background"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
               title="Table View"
+              className={cn(
+                "flex h-full items-center justify-center rounded-md px-2.5 text-xs font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40",
+                viewMode === "table"
+                  ? "bg-card text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
             >
-              <TableIcon className="size-3.5" />
+              <TableIcon className="size-3.5" aria-hidden="true" />
             </button>
           </div>
         </div>

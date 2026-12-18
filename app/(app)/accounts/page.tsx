@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
+import { Suspense, useState, useEffect, useCallback } from "react"
+import { useSearchParams } from "next/navigation"
 import { Plus, Users, AlertTriangle, RefreshCw } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
@@ -21,6 +22,19 @@ import { getApplications } from "@/lib/firebase/applications"
 import { getIpos } from "@/lib/firebase/ipos"
 import type { ApplicationAccount, Application, Ipo } from "@/types"
 import { usePageTitle } from "@/hooks/use-page-title"
+
+function AddAccountQueryTrigger({ onTrigger }: { onTrigger: () => void }) {
+  const searchParams = useSearchParams()
+  const shouldAdd = searchParams.get("add") === "true"
+
+  useEffect(() => {
+    if (shouldAdd) {
+      onTrigger()
+    }
+  }, [shouldAdd, onTrigger])
+
+  return null
+}
 
 export default function AccountsPage() {
   usePageTitle("Application Accounts")
@@ -91,10 +105,10 @@ export default function AccountsPage() {
     }
   }, [user, fetchTrigger])
 
-  const handleAddClick = () => {
+  const handleAddClick = useCallback(() => {
     setAccountToEdit(null)
     setDialogOpen(true)
-  }
+  }, [])
 
   const handleEditClick = (account: ApplicationAccount) => {
     setAccountToEdit(account)
@@ -103,17 +117,22 @@ export default function AccountsPage() {
 
   return (
     <div className="flex flex-col gap-6">
+      <Suspense fallback={null}>
+        <AddAccountQueryTrigger onTrigger={handleAddClick} />
+      </Suspense>
+
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-foreground">
-            Application Accounts
+          <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            Demat &amp; Application Accounts
           </h1>
-          <p className="text-xs text-muted-foreground">
-            Manage your account labels and configure profit-sharing percentages
+          <p className="text-sm text-muted-foreground">
+            Manage PANs, demat IDs, display order, and partner profit-sharing
+            percentages
           </p>
         </div>
-        <Button size="sm" onClick={handleAddClick}>
+        <Button size="sm" onClick={handleAddClick} className="h-9 rounded-lg">
           <Plus data-icon="inline-start" />
           Add Account
         </Button>

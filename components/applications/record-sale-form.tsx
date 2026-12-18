@@ -73,16 +73,16 @@ export function RecordSaleForm({
       )}
 
       {/* Account Info Header */}
-      <div className="flex items-center justify-between rounded-none border bg-muted/40 p-3 text-xs">
+      <div className="flex items-center justify-between rounded-xl border border-border/70 bg-muted/40 p-3.5 text-xs">
         <div>
           <span className="block text-muted-foreground">Account</span>
-          <span className="font-bold text-foreground">
+          <span className="font-semibold text-foreground">
             {account?.name || "Account"}
           </span>
         </div>
         <div className="text-right">
           <span className="block text-muted-foreground">Allotted</span>
-          <span className="font-bold text-foreground">
+          <span className="font-mono font-semibold text-foreground tabular-nums">
             {maxShares} shares
             {application.allottedLots && application.allottedLots > 0
               ? ` (${application.allottedLots} lot${application.allottedLots > 1 ? "s" : ""})`
@@ -165,14 +165,14 @@ export function RecordSaleForm({
 
       {/* Live Profit Split Preview Card */}
       {numSalePrice > 0 && numSharesSold > 0 && (
-        <div className="flex flex-col gap-2 rounded-none border border-success/30 bg-success/5 p-3">
+        <div className="flex flex-col gap-2 rounded-xl border border-success/30 bg-success/5 p-3.5">
           <div className="flex items-center justify-between border-b border-success/20 pb-2 text-xs">
-            <span className="flex items-center gap-1 font-semibold text-foreground">
-              <TrendingUp className="text-success" />
+            <span className="flex items-center gap-1.5 font-semibold text-foreground">
+              <TrendingUp className="size-4 text-success" aria-hidden="true" />
               Sale Value: {formatCurrency(numSalePrice * numSharesSold)}
             </span>
             <span
-              className={`font-bold ${
+              className={`font-mono font-bold tabular-nums ${
                 grossProfit > 0
                   ? "text-success"
                   : grossProfit < 0
@@ -180,17 +180,18 @@ export function RecordSaleForm({
                     : "text-foreground"
               }`}
             >
-              Gross: {formatCurrency(grossProfit)}
+              Gross: {grossProfit > 0 ? "+" : ""}
+              {formatCurrency(grossProfit)}
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 text-xs">
-            <div className="flex flex-col gap-0.5 rounded-none border bg-card/60 p-2">
-              <span className="text-[10px] text-muted-foreground">
+          <div className="grid grid-cols-2 gap-2.5 text-xs">
+            <div className="flex flex-col gap-0.5 rounded-lg border border-border/70 bg-card/80 p-2.5">
+              <span className="text-[11px] text-muted-foreground">
                 Your Net Profit
               </span>
               <span
-                className={`text-sm font-bold ${
+                className={`font-mono text-sm font-bold tabular-nums ${
                   yourProfit > 0
                     ? "text-success"
                     : yourProfit < 0
@@ -198,15 +199,16 @@ export function RecordSaleForm({
                       : "text-foreground"
                 }`}
               >
+                {yourProfit > 0 ? "+" : ""}
                 {formatCurrency(yourProfit)}
               </span>
             </div>
 
-            <div className="flex flex-col gap-0.5 rounded-none border bg-card/60 p-2">
-              <span className="text-[10px] text-muted-foreground">
+            <div className="flex flex-col gap-0.5 rounded-lg border border-border/70 bg-card/80 p-2.5">
+              <span className="text-[11px] text-muted-foreground">
                 Profit Shared ({isMyAccount ? "0%" : `${profitSharePct}%`})
               </span>
-              <span className="text-sm font-bold text-warning-foreground">
+              <span className="font-mono text-sm font-bold text-warning-foreground tabular-nums">
                 {formatCurrency(profitShared)}
               </span>
             </div>
@@ -246,7 +248,7 @@ export function RecordSaleForm({
           onClick={onCancel}
           disabled={loading}
           size="sm"
-          className="rounded-none text-xs"
+          className="rounded-lg text-xs"
         >
           Cancel
         </Button>
@@ -254,11 +256,11 @@ export function RecordSaleForm({
           type="submit"
           disabled={loading}
           size="sm"
-          className="rounded-none text-xs"
+          className="rounded-lg text-xs"
         >
           {loading && <Spinner data-icon="inline-start" />}
           {loading ? (
-            "Recording Sale..."
+            "Recording Sale…"
           ) : (
             <>
               <Check data-icon="inline-start" />

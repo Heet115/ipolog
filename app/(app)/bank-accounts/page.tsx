@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
+import { Suspense, useState, useEffect, useCallback } from "react"
+import { useSearchParams } from "next/navigation"
 import { Plus, Landmark, AlertTriangle, RefreshCw } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
@@ -21,6 +22,19 @@ import { getBankAccounts } from "@/lib/firebase/bank-accounts"
 import { getApplications } from "@/lib/firebase/applications"
 import { getIpos } from "@/lib/firebase/ipos"
 import type { BankAccount, Application, Ipo } from "@/types"
+
+function AddBankQueryTrigger({ onTrigger }: { onTrigger: () => void }) {
+  const searchParams = useSearchParams()
+  const shouldAdd = searchParams.get("add") === "true"
+
+  useEffect(() => {
+    if (shouldAdd) {
+      onTrigger()
+    }
+  }, [shouldAdd, onTrigger])
+
+  return null
+}
 
 export default function BankAccountsPage() {
   usePageTitle("Bank Accounts")
@@ -90,10 +104,10 @@ export default function BankAccountsPage() {
     }
   }, [user, fetchTrigger])
 
-  const handleAddClick = () => {
+  const handleAddClick = useCallback(() => {
     setBankAccountToEdit(null)
     setDialogOpen(true)
-  }
+  }, [])
 
   const handleEditClick = (bank: BankAccount) => {
     setBankAccountToEdit(bank)
@@ -102,16 +116,21 @@ export default function BankAccountsPage() {
 
   return (
     <div className="flex flex-col gap-6">
+      <Suspense fallback={null}>
+        <AddBankQueryTrigger onTrigger={handleAddClick} />
+      </Suspense>
+
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-foreground">Bank Accounts</h1>
-          <p className="text-xs text-muted-foreground">
-            Manage the bank accounts you use for IPO application payments and
-            refunds
+          <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            Bank Accounts
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Manage ASBA capital limits, UPI mandate IDs, and funding accounts
           </p>
         </div>
-        <Button size="sm" onClick={handleAddClick}>
+        <Button size="sm" onClick={handleAddClick} className="h-9 rounded-lg">
           <Plus data-icon="inline-start" />
           Add Bank Account
         </Button>

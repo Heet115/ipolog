@@ -15,8 +15,8 @@ export function ApplicationStatusBadge({
 }: ApplicationStatusBadgeProps) {
   const sizeClasses =
     size === "sm"
-      ? "rounded-none px-1.5 py-0 font-mono text-[10px] font-bold tracking-wider uppercase"
-      : "px-2 py-0.5 text-xs font-medium"
+      ? "rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wide uppercase"
+      : "rounded-full px-2.5 py-0.5 text-xs font-medium"
 
   switch (status) {
     case "allotted":

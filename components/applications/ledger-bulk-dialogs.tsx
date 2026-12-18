@@ -40,10 +40,12 @@ import {
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { FieldLabel } from "@/components/ui/field"
 import { formatCurrency } from "@/lib/utils/ipo"
 import { getBankDisplayName } from "@/lib/utils/bank-helpers"
 import { EditApplicationDialog } from "@/components/applications/edit-application-dialog"
@@ -141,21 +143,21 @@ export function LedgerBulkDialogs({
     <>
       {/* Sticky Floating Bulk Actions Bar */}
       {selectedIds.length > 0 && (
-        <div className="fixed bottom-6 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-none border border-border bg-background/95 px-4 py-2.5 shadow-xl backdrop-blur-md sm:gap-4">
-          <div className="flex items-center gap-2">
+        <div className="fixed bottom-24 left-1/2 z-40 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-3 rounded-2xl border border-border/90 bg-card/95 px-4 py-2.5 shadow-xl backdrop-blur-md sm:gap-4 md:bottom-6">
+          <div className="flex items-center gap-2.5">
             <Badge
               variant="default"
-              className="rounded-none px-2 py-0.5 font-mono text-[11px] font-bold"
+              className="rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums"
             >
               {selectedIds.length}
             </Badge>
             <div className="flex flex-col text-xs">
-              <span className="font-bold text-foreground">
+              <span className="font-semibold text-foreground">
                 {selectedIds.length} application
                 {selectedIds.length > 1 ? "s" : ""} selected
               </span>
-              <span className="font-mono text-[10px] text-muted-foreground">
-                {selectedLots} lots • {formatCurrency(selectedAmount)}
+              <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                {selectedLots} lots · {formatCurrency(selectedAmount)}
               </span>
             </div>
           </div>
@@ -165,19 +167,19 @@ export function LedgerBulkDialogs({
           {/* Quick Status Changers */}
           <DropdownMenu>
             <DropdownMenuTrigger
-              className="flex h-8 items-center gap-1.5 rounded-none border border-border bg-background px-2.5 text-xs font-semibold hover:bg-muted/40"
+              className="flex h-8 items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 text-xs font-semibold hover:bg-muted/40"
               disabled={updatingStatus}
             >
               {updatingStatus ? (
                 <Spinner className="size-3.5" />
               ) : (
-                <CheckCheck className="size-3.5" />
+                <CheckCheck className="size-3.5" aria-hidden="true" />
               )}
               <span>Status</span>
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="end"
-              className="w-44 rounded-none text-xs"
+              className="w-44 rounded-xl text-xs"
             >
               <DropdownMenuGroup>
                 <DropdownMenuItem
@@ -196,7 +198,7 @@ export function LedgerBulkDialogs({
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() => onBulkStatusChange("pending")}
-                  className="gap-2 text-warning"
+                  className="gap-2 text-warning-foreground"
                 >
                   <RotateCcw className="size-3.5" />
                   Revert to Pending
@@ -213,9 +215,9 @@ export function LedgerBulkDialogs({
               onBankDialogOpenChange(true)
             }}
             disabled={activeBankAccounts.length === 0}
-            className="h-8 gap-1.5 rounded-none text-xs font-semibold"
+            className="h-8 gap-1.5 rounded-lg text-xs font-semibold"
           >
-            <Landmark className="size-3.5" />
+            <Landmark className="size-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">Change</span> Bank
           </Button>
 
@@ -223,9 +225,9 @@ export function LedgerBulkDialogs({
             variant="outline"
             size="xs"
             onClick={() => onBulkDeleteOpenChange(true)}
-            className="h-8 gap-1.5 rounded-none border-destructive/40 text-xs font-semibold text-destructive hover:bg-destructive/10"
+            className="h-8 gap-1.5 rounded-lg border-destructive/40 text-xs font-semibold text-destructive hover:bg-destructive/10"
           >
-            <Trash2 className="size-3.5" />
+            <Trash2 className="size-3.5" aria-hidden="true" />
             Delete ({selectedIds.length})
           </Button>
 
@@ -235,23 +237,23 @@ export function LedgerBulkDialogs({
             onClick={onClearSelection}
             title="Deselect all"
             aria-label="Deselect all"
-            className="size-8 rounded-none text-muted-foreground hover:text-foreground"
+            className="size-8 rounded-lg text-muted-foreground hover:text-foreground"
           >
-            <X className="size-3.5" />
+            <X className="size-3.5" aria-hidden="true" />
           </Button>
         </div>
       )}
 
       {/* Bulk Delete Alert Dialog */}
       <AlertDialog open={bulkDeleteOpen} onOpenChange={onBulkDeleteOpenChange}>
-        <AlertDialogContent className="rounded-none sm:max-w-md">
+        <AlertDialogContent className="rounded-2xl sm:max-w-md">
           <AlertDialogHeader className="border-b border-border/60 pb-3">
-            <div className="flex items-center gap-2.5">
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-none bg-destructive/10 text-destructive">
-                <Trash2 className="size-4" />
+            <div className="flex items-center gap-3">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
+                <Trash2 className="size-4" aria-hidden="true" />
               </div>
               <div>
-                <AlertDialogTitle className="text-base font-bold">
+                <AlertDialogTitle className="font-heading text-base font-semibold">
                   Delete {selectedIds.length} Application
                   {selectedIds.length === 1 ? "" : "s"}?
                 </AlertDialogTitle>
@@ -268,7 +270,7 @@ export function LedgerBulkDialogs({
             <AlertDialogCancel
               disabled={bulkDeleting}
               size="sm"
-              className="rounded-none text-xs"
+              className="rounded-lg text-xs"
             >
               Cancel
             </AlertDialogCancel>
@@ -277,12 +279,12 @@ export function LedgerBulkDialogs({
               onClick={onBulkDelete}
               disabled={bulkDeleting}
               size="sm"
-              className="rounded-none text-xs"
+              className="rounded-lg text-xs"
             >
               {bulkDeleting ? (
                 <>
                   <Spinner className="size-3.5" />
-                  Deleting...
+                  Deleting…
                 </>
               ) : (
                 `Permanently Delete (${selectedIds.length})`
@@ -294,14 +296,14 @@ export function LedgerBulkDialogs({
 
       {/* Bulk Change Bank Modal Dialog */}
       <Dialog open={bankDialogOpen} onOpenChange={onBankDialogOpenChange}>
-        <DialogContent className="rounded-none sm:max-w-md">
+        <DialogContent className="rounded-2xl sm:max-w-md">
           <DialogHeader className="border-b border-border/60 pb-3">
-            <div className="flex items-center gap-2.5">
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-none bg-primary/10 text-primary">
-                <Landmark className="size-4" />
+            <div className="flex items-center gap-3">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <Landmark className="size-4" aria-hidden="true" />
               </div>
               <div>
-                <DialogTitle className="text-base font-bold">
+                <DialogTitle className="font-heading text-base font-semibold">
                   Change Bank Account
                 </DialogTitle>
                 <DialogDescription className="text-xs">
@@ -317,39 +319,36 @@ export function LedgerBulkDialogs({
           </DialogHeader>
 
           <div className="flex flex-col gap-4 py-3">
-            <div className="grid grid-cols-2 gap-2 border border-border/60 bg-muted/30 p-2.5 text-xs">
+            <div className="grid grid-cols-2 gap-3 rounded-xl bg-muted/35 p-3 text-xs">
               <div>
-                <span className="block text-[10px] text-muted-foreground uppercase">
+                <span className="block text-[11px] font-medium text-muted-foreground uppercase">
                   Selected Applications
                 </span>
-                <span className="font-mono font-bold text-foreground">
+                <span className="font-mono font-semibold text-foreground tabular-nums">
                   {selectedIds.length} Apps ({selectedLots} Lots)
                 </span>
               </div>
               <div>
-                <span className="block text-[10px] text-muted-foreground uppercase">
+                <span className="block text-[11px] font-medium text-muted-foreground uppercase">
                   Total Blocked Amount
                 </span>
-                <span className="font-mono font-bold text-foreground">
+                <span className="font-mono font-semibold text-foreground tabular-nums">
                   {formatCurrency(selectedAmount)}
                 </span>
               </div>
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="target-bank"
-                className="text-xs font-semibold text-foreground"
-              >
+              <FieldLabel htmlFor="target-bank">
                 Select New Bank Account
-              </label>
+              </FieldLabel>
               <Select
                 value={targetBankId}
                 onValueChange={(val) => val && onTargetBankIdChange(val)}
               >
                 <SelectTrigger
                   id="target-bank"
-                  className="h-9 w-full rounded-none bg-background text-xs"
+                  className="h-9 w-full rounded-lg bg-background text-sm"
                 >
                   <SelectValue placeholder="Choose a bank account">
                     {(val) => {
@@ -360,23 +359,27 @@ export function LedgerBulkDialogs({
                     }}
                   </SelectValue>
                 </SelectTrigger>
-                <SelectContent className="rounded-none">
-                  {activeBankAccounts.map((b) => (
-                    <SelectItem
-                      key={b.id}
-                      value={b.id}
-                      label={getBankDisplayName(b)}
-                    >
-                      <div className="flex w-full items-center justify-between gap-3">
-                        <span className="font-medium">
-                          {getBankDisplayName(b)}
-                        </span>
-                        <span className="font-mono text-[10px] text-muted-foreground">
-                          ASBA Limit: {b.asbaLimit}
-                        </span>
-                      </div>
-                    </SelectItem>
-                  ))}
+                <SelectContent>
+                  <SelectGroup>
+                    {activeBankAccounts.map((b) => (
+                      <SelectItem
+                        key={b.id}
+                        value={b.id}
+                        label={getBankDisplayName(b)}
+                      >
+                        <div className="flex w-full items-center justify-between gap-3">
+                          <span className="font-medium">
+                            {getBankDisplayName(b)}
+                          </span>
+                          <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                            {b.asbaLimit
+                              ? `Limit: ${formatCurrency(b.asbaLimit)}`
+                              : "No ASBA limit"}
+                          </span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
                 </SelectContent>
               </Select>
             </div>
@@ -388,7 +391,7 @@ export function LedgerBulkDialogs({
               size="sm"
               onClick={() => onBankDialogOpenChange(false)}
               disabled={updatingBank}
-              className="rounded-none text-xs"
+              className="rounded-lg text-xs"
             >
               Cancel
             </Button>
@@ -396,12 +399,12 @@ export function LedgerBulkDialogs({
               size="sm"
               onClick={onBulkChangeBank}
               disabled={updatingBank || !targetBankId}
-              className="rounded-none text-xs"
+              className="rounded-lg text-xs"
             >
               {updatingBank ? (
                 <>
                   <Spinner className="size-3.5" />
-                  Updating...
+                  Updating…
                 </>
               ) : (
                 "Update Bank Account"
@@ -416,14 +419,14 @@ export function LedgerBulkDialogs({
         open={Boolean(appToDelete)}
         onOpenChange={(open) => !open && onAppToDeleteChange(null)}
       >
-        <AlertDialogContent className="rounded-none sm:max-w-md">
+        <AlertDialogContent className="rounded-2xl sm:max-w-md">
           <AlertDialogHeader className="border-b border-border/60 pb-3">
-            <div className="flex items-center gap-2.5">
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-none bg-destructive/10 text-destructive">
-                <Trash2 className="size-4" />
+            <div className="flex items-center gap-3">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
+                <Trash2 className="size-4" aria-hidden="true" />
               </div>
               <div>
-                <AlertDialogTitle className="text-base font-bold">
+                <AlertDialogTitle className="font-heading text-base font-semibold">
                   Remove Application?
                 </AlertDialogTitle>
                 <AlertDialogDescription className="text-xs">
@@ -445,7 +448,7 @@ export function LedgerBulkDialogs({
             <AlertDialogCancel
               disabled={deleting}
               size="sm"
-              className="rounded-none text-xs"
+              className="rounded-lg text-xs"
             >
               Cancel
             </AlertDialogCancel>
@@ -454,9 +457,9 @@ export function LedgerBulkDialogs({
               onClick={onDeleteSingle}
               disabled={deleting}
               size="sm"
-              className="rounded-none text-xs"
+              className="rounded-lg text-xs"
             >
-              {deleting ? "Removing..." : "Remove Application"}
+              {deleting ? "Removing…" : "Remove Application"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

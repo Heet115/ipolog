@@ -10,6 +10,8 @@ import {
   Trash2,
   Calendar,
   ExternalLink,
+  TrendingUp,
+  TrendingDown,
 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -22,6 +24,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table"
+import { IpoCard } from "@/components/ipo/ipo-card"
 import { getIpoStatus, formatCurrency, formatDate } from "@/lib/utils/ipo"
 import type { Ipo } from "@/types"
 
@@ -42,205 +45,204 @@ export function IpoTableView({
 }: IpoTableViewProps) {
   const columns = useMemo<DataTableColumn<Ipo>[]>(
     () => [
-    {
-      id: "name",
-      header: "IPO / Company",
-      sortable: true,
-      sortFn: (a, b) => a.name.localeCompare(b.name),
-      cell: (ipo) => (
-        <div className="flex max-w-[240px] min-w-0 flex-col gap-0.5">
-          <Link
-            href={`/ipos/${ipo.id}`}
-            className="block truncate text-xs font-bold text-foreground hover:underline"
-            title={ipo.name}
-          >
-            {ipo.name}
-          </Link>
-          {ipo.companyName && (
-            <span
-              className="truncate text-[10px] text-muted-foreground"
-              title={ipo.companyName}
+      {
+        id: "name",
+        header: "IPO / Company",
+        sortable: true,
+        sortFn: (a, b) => a.name.localeCompare(b.name),
+        cell: (ipo) => (
+          <div className="flex max-w-[240px] min-w-0 flex-col gap-0.5">
+            <Link
+              href={`/ipos/${ipo.id}`}
+              className="block truncate font-medium text-foreground hover:text-primary hover:underline"
+              title={ipo.name}
             >
-              {ipo.companyName}
-            </span>
-          )}
-        </div>
-      ),
-    },
-    {
-      id: "type",
-      header: "Type",
-      align: "center",
-      sortable: true,
-      sortFn: (a, b) => a.type.localeCompare(b.type),
-      cell: (ipo) => (
-        <Badge
-          variant={ipo.type === "sme" ? "default" : "secondary"}
-          className="px-1.5 py-0 font-mono text-[9px] uppercase"
-        >
-          {ipo.type}
-        </Badge>
-      ),
-    },
-    {
-      id: "price",
-      header: "Price",
-      align: "right",
-      sortable: true,
-      sortFn: (a, b) => a.issuePrice - b.issuePrice,
-      cell: (ipo) => (
-        <span className="font-mono text-xs font-bold text-foreground">
-          {formatCurrency(ipo.issuePrice)}
-        </span>
-      ),
-    },
-    {
-      id: "lot",
-      header: "Lot / 1-Lot Mandate",
-      align: "right",
-      sortable: true,
-      sortFn: (a, b) => a.lotSize * a.issuePrice - b.lotSize * b.issuePrice,
-      cell: (ipo) => (
-        <div className="flex flex-col items-end gap-0.5">
-          <span className="font-mono text-xs font-semibold text-foreground">
-            {formatCurrency(ipo.lotSize * ipo.issuePrice)}
-          </span>
-          <span className="font-mono text-[10px] text-muted-foreground">
-            {ipo.lotSize} shares
-          </span>
-        </div>
-      ),
-    },
-    {
-      id: "dates",
-      header: "Issue Dates",
-      cell: (ipo) => (
-        <div className="flex items-center gap-1 font-mono text-xs text-muted-foreground">
-          <Calendar className="size-3 shrink-0" />
-          <span>
-            {formatDate(ipo.openDate)} – {formatDate(ipo.closeDate)}
-          </span>
-        </div>
-      ),
-    },
-    {
-      id: "status",
-      header: "Status",
-      align: "center",
-      cell: (ipo) => {
-        const { label, variant } = getIpoStatus(ipo)
-        return (
-          <Badge variant={variant} className="px-1.5 py-0 text-[10px]">
-            {label}
-          </Badge>
-        )
-      },
-    },
-    {
-      id: "apps",
-      header: "Apps",
-      align: "center",
-      sortable: true,
-      sortFn: (a, b) =>
-        (appCountMap.get(a.id) || 0) - (appCountMap.get(b.id) || 0),
-      cell: (ipo) => {
-        const count = appCountMap.get(ipo.id) || 0
-        return (
-          <span className="font-mono text-xs font-semibold text-foreground">
-            {count}
-          </span>
-        )
-      },
-    },
-    {
-      id: "cmp",
-      header: "Market / Gain",
-      align: "right",
-      cell: (ipo) => {
-        const cmp = ipo.currentPrice || ipo.listingPrice
-        if (!cmp)
-          return <span className="text-xs text-muted-foreground">—</span>
-        const gainPct =
-          ipo.issuePrice > 0
-            ? ((cmp - ipo.issuePrice) / ipo.issuePrice) * 100
-            : null
-        const isPos = gainPct !== null && gainPct >= 0
-        return (
-          <div className="flex flex-col items-end gap-0.5">
-            <span className="font-mono text-xs font-bold text-foreground">
-              {formatCurrency(cmp)}
-            </span>
-            {gainPct !== null && (
+              {ipo.name}
+            </Link>
+            {ipo.companyName && (
               <span
-                className={`font-mono text-[10px] font-semibold ${
-                  isPos ? "text-success" : "text-destructive"
-                }`}
+                className="truncate text-xs text-muted-foreground"
+                title={ipo.companyName}
               >
-                {isPos ? "+" : ""}
-                {gainPct.toFixed(1)}%
+                {ipo.companyName}
               </span>
             )}
           </div>
-        )
+        ),
       },
-    },
-    {
-      id: "actions",
-      header: "",
-      align: "right",
-      cell: (ipo) => (
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                className="size-7 text-muted-foreground hover:text-foreground"
-              />
-            }
+      {
+        id: "type",
+        header: "Type",
+        align: "center",
+        sortable: true,
+        sortFn: (a, b) => a.type.localeCompare(b.type),
+        cell: (ipo) => (
+          <Badge
+            variant={ipo.type === "sme" ? "default" : "secondary"}
+            className="font-mono text-[10px] uppercase"
           >
-            <MoreVertical className="size-3.5" />
-            <span className="sr-only">Actions</span>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-44 text-xs">
-            <DropdownMenuGroup>
-              <DropdownMenuItem render={<Link href={`/ipos/${ipo.id}`} />}>
-                <ExternalLink data-icon="inline-start" />
-                View Workspace
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onEdit(ipo)}>
-                <Edit2 data-icon="inline-start" />
-                Edit IPO
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onToggleArchive(ipo)}>
-                {ipo.archived ? (
-                  <>
-                    <ArchiveRestore data-icon="inline-start" />
-                    Restore IPO
-                  </>
-                ) : (
-                  <>
-                    <Archive data-icon="inline-start" />
-                    Archive IPO
-                  </>
-                )}
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuGroup>
-              <DropdownMenuItem
-                variant="destructive"
-                onClick={() => onDelete(ipo)}
-              >
-                <Trash2 data-icon="inline-start" />
-                Delete IPO
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      ),
-    },
-  ],
+            {ipo.type}
+          </Badge>
+        ),
+      },
+      {
+        id: "price",
+        header: "Price",
+        align: "right",
+        sortable: true,
+        sortFn: (a, b) => a.issuePrice - b.issuePrice,
+        cell: (ipo) => (
+          <span className="font-mono font-semibold text-foreground tabular-nums">
+            {formatCurrency(ipo.issuePrice)}
+          </span>
+        ),
+      },
+      {
+        id: "lot",
+        header: "1-Lot Mandate",
+        align: "right",
+        sortable: true,
+        sortFn: (a, b) => a.lotSize * a.issuePrice - b.lotSize * b.issuePrice,
+        cell: (ipo) => (
+          <div className="flex flex-col items-end gap-0.5">
+            <span className="font-mono font-medium text-foreground tabular-nums">
+              {formatCurrency(ipo.lotSize * ipo.issuePrice)}
+            </span>
+            <span className="font-mono text-xs text-muted-foreground tabular-nums">
+              {ipo.lotSize} shares
+            </span>
+          </div>
+        ),
+      },
+      {
+        id: "dates",
+        header: "Issue Dates",
+        cell: (ipo) => (
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <Calendar className="size-3.5 shrink-0" aria-hidden="true" />
+            <span>
+              {formatDate(ipo.openDate)} – {formatDate(ipo.closeDate)}
+            </span>
+          </div>
+        ),
+      },
+      {
+        id: "status",
+        header: "Status",
+        align: "center",
+        cell: (ipo) => {
+          const { label, variant } = getIpoStatus(ipo)
+          return <Badge variant={variant}>{label}</Badge>
+        },
+      },
+      {
+        id: "apps",
+        header: "Apps",
+        align: "center",
+        sortable: true,
+        sortFn: (a, b) =>
+          (appCountMap.get(a.id) || 0) - (appCountMap.get(b.id) || 0),
+        cell: (ipo) => (
+          <span className="font-mono font-semibold text-foreground tabular-nums">
+            {appCountMap.get(ipo.id) || 0}
+          </span>
+        ),
+      },
+      {
+        id: "cmp",
+        header: "Market / Gain",
+        align: "right",
+        cell: (ipo) => {
+          const cmp = ipo.currentPrice || ipo.listingPrice
+          if (!cmp) {
+            return <span className="text-xs text-muted-foreground">—</span>
+          }
+          const gainPct =
+            ipo.issuePrice > 0
+              ? ((cmp - ipo.issuePrice) / ipo.issuePrice) * 100
+              : null
+          const isPos = gainPct !== null && gainPct >= 0
+          return (
+            <div className="flex flex-col items-end gap-0.5 font-mono tabular-nums">
+              <span className="font-semibold text-foreground">
+                {formatCurrency(cmp)}
+              </span>
+              {gainPct !== null && (
+                <span
+                  className={`inline-flex items-center gap-1 text-xs font-semibold ${
+                    isPos ? "text-success" : "text-destructive"
+                  }`}
+                >
+                  {isPos ? (
+                    <TrendingUp className="size-3" aria-hidden="true" />
+                  ) : (
+                    <TrendingDown className="size-3" aria-hidden="true" />
+                  )}
+                  {isPos ? "+" : ""}
+                  {gainPct.toFixed(1)}%
+                </span>
+              )}
+            </div>
+          )
+        },
+      },
+      {
+        id: "actions",
+        header: "",
+        align: "right",
+        cell: (ipo) => (
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  className="text-muted-foreground hover:text-foreground"
+                />
+              }
+            >
+              <MoreVertical className="size-4" aria-hidden="true" />
+              <span className="sr-only">IPO actions</span>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-44">
+              <DropdownMenuGroup>
+                <DropdownMenuItem render={<Link href={`/ipos/${ipo.id}`} />}>
+                  <ExternalLink data-icon="inline-start" />
+                  View Workspace
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onEdit(ipo)}>
+                  <Edit2 data-icon="inline-start" />
+                  Edit IPO
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onToggleArchive(ipo)}>
+                  {ipo.archived ? (
+                    <>
+                      <ArchiveRestore data-icon="inline-start" />
+                      Restore IPO
+                    </>
+                  ) : (
+                    <>
+                      <Archive data-icon="inline-start" />
+                      Archive IPO
+                    </>
+                  )}
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup>
+                <DropdownMenuItem
+                  variant="destructive"
+                  onClick={() => onDelete(ipo)}
+                >
+                  <Trash2 data-icon="inline-start" />
+                  Delete IPO
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ),
+      },
+    ],
     [appCountMap, onEdit, onToggleArchive, onDelete]
   )
 
@@ -251,6 +253,15 @@ export function IpoTableView({
       keyExtractor={(ipo) => ipo.id}
       pageSize={12}
       bordered={true}
+      renderMobileCard={(ipo) => (
+        <IpoCard
+          ipo={ipo}
+          appCount={appCountMap.get(ipo.id) || 0}
+          onEdit={() => onEdit(ipo)}
+          onToggleArchive={() => onToggleArchive(ipo)}
+          onDelete={() => onDelete(ipo)}
+        />
+      )}
     />
   )
 }

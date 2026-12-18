@@ -42,16 +42,16 @@ export function BankAccountDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[88svh] overflow-y-auto sm:max-w-lg md:max-w-xl">
         <DialogHeader className="border-b border-border/60 pb-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-none bg-primary/10 text-primary">
+          <div className="flex items-center gap-3">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
               {bankAccountToEdit ? (
-                <Edit2 className="size-4" />
+                <Edit2 className="size-4" aria-hidden="true" />
               ) : (
-                <Landmark className="size-4" />
+                <Landmark className="size-4" aria-hidden="true" />
               )}
             </div>
             <div>
-              <DialogTitle className="text-base font-bold">
+              <DialogTitle className="font-heading text-base font-semibold">
                 {bankAccountToEdit ? "Edit Bank Account" : "Add Bank Account"}
               </DialogTitle>
               <DialogDescription className="text-xs">
@@ -289,7 +289,7 @@ function BankAccountForm({
           onClick={onCancel}
           disabled={loading}
           size="sm"
-          className="rounded-none text-xs"
+          className="rounded-lg text-xs"
         >
           Cancel
         </Button>
@@ -297,13 +297,13 @@ function BankAccountForm({
           type="submit"
           disabled={loading}
           size="sm"
-          className="rounded-none text-xs"
+          className="rounded-lg text-xs"
         >
           {loading && <Spinner data-icon="inline-start" />}
           {loading
             ? isEditing
-              ? "Updating..."
-              : "Creating..."
+              ? "Updating…"
+              : "Creating…"
             : isEditing
               ? "Save Changes"
               : "Add Bank Account"}

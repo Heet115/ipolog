@@ -76,21 +76,21 @@ export default function SettlementsPage() {
     <div className="flex flex-col gap-6">
       {/* Header */}
       <div className="flex flex-col gap-4 border-b border-border/60 pb-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-col gap-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="font-heading text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+        <div className="flex flex-col gap-1.5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               Settlement Center
             </h1>
             <Badge
               variant="secondary"
-              className="rounded-none px-2 py-0.5 font-mono text-[11px]"
+              className="rounded-full px-2.5 py-0.5 font-mono text-xs"
             >
               Partner Ledgers
             </Badge>
           </div>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Consolidated partner receivables, multi-IPO WhatsApp statements, and
-            1-click settlements
+            one-click settlements
           </p>
         </div>
 
@@ -100,13 +100,14 @@ export default function SettlementsPage() {
             size="sm"
             onClick={handleManualRefresh}
             disabled={refreshing}
-            className="rounded-none text-xs"
+            className="h-9 rounded-lg text-xs"
           >
             <RefreshCw
               className={`size-3.5 ${refreshing ? "animate-spin" : ""}`}
               data-icon="inline-start"
+              aria-hidden="true"
             />
-            {refreshing ? "Refreshing..." : "Refresh"}
+            {refreshing ? "Refreshing…" : "Refresh"}
           </Button>
         </div>
       </div>
@@ -115,18 +116,23 @@ export default function SettlementsPage() {
       {loading ? (
         <SettlementSkeleton />
       ) : fetchError ? (
-        <div className="flex flex-col items-center justify-center gap-3 border border-border/70 p-12 text-center">
-          <AlertTriangle className="size-8 text-destructive" />
+        <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-border/80 bg-card p-12 text-center">
+          <AlertTriangle className="size-8 text-destructive" aria-hidden="true" />
           <div className="flex flex-col gap-1">
-            <h3 className="font-heading text-sm font-semibold text-foreground">
+            <h2 className="font-heading text-base font-semibold text-foreground">
               Failed to load settlements
-            </h3>
+            </h2>
             <p className="text-xs text-muted-foreground">
               An error occurred while loading settlement accounts and
               applications.
             </p>
           </div>
-          <Button variant="outline" size="sm" onClick={handleManualRefresh}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleManualRefresh}
+            className="rounded-lg"
+          >
             Retry
           </Button>
         </div>

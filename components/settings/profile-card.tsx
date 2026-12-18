@@ -96,8 +96,8 @@ export function ProfileCard({ user, updateDisplayName }: ProfileCardProps) {
         <CardContent className="flex flex-col gap-6">
           {/* Avatar & Email preview */}
           <div className="flex items-center gap-4">
-            <Avatar className="size-14 shrink-0 rounded-none border border-border">
-              <AvatarFallback className="rounded-none bg-primary/10 text-base font-bold text-primary">
+            <Avatar className="size-14 shrink-0 rounded-2xl border border-border">
+              <AvatarFallback className="rounded-2xl bg-primary/10 font-heading text-lg font-bold text-primary">
                 {userInitial}
               </AvatarFallback>
             </Avatar>

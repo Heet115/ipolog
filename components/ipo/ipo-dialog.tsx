@@ -32,12 +32,12 @@ export function IpoDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[88svh] overflow-y-auto sm:max-w-xl md:max-w-2xl">
         <DialogHeader className="border-b border-border/60 pb-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-none bg-primary/10 text-primary">
-              <Edit2 className="size-4" />
+          <div className="flex items-center gap-3">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <Edit2 className="size-4" aria-hidden="true" />
             </div>
             <div>
-              <DialogTitle className="text-base font-bold">
+              <DialogTitle className="font-heading text-base font-semibold">
                 Edit IPO Details
               </DialogTitle>
               <DialogDescription className="text-xs">

@@ -22,6 +22,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table"
+import { AccountCard } from "@/components/accounts/account-card"
 import { formatCurrency } from "@/lib/utils/ipo"
 import type { AccountMoneySummary } from "@/lib/calculations/financials"
 import type { ApplicationAccount } from "@/types"
@@ -369,6 +370,41 @@ export function AccountTableView({
       keyExtractor={(acc) => acc.id}
       pageSize={12}
       bordered={true}
+      renderMobileCard={(account) => {
+        const summary = accountSummaryMap.get(account.id) || {
+          totalApplied: 0,
+          totalInvested: 0,
+          totalRealizedYourProfit: 0,
+          totalRealizedProfitShared: 0,
+          totalRealizedGrossProfit: 0,
+          totalApplications: 0,
+          pendingCount: 0,
+          allottedCount: 0,
+          notAllottedCount: 0,
+          soldCount: 0,
+          pendingReceivables: 0,
+          unsettledSoldApplicationsCount: 0,
+        }
+        return (
+          <AccountCard
+            account={account}
+            summary={summary}
+            onEdit={() => onEdit(account)}
+            onToggleArchive={() => onToggleArchive(account)}
+            onDelete={() => onDelete(account)}
+            onSettleAll={
+              account.type === "other" && summary.pendingReceivables > 0
+                ? () => onSettleAll(account)
+                : undefined
+            }
+            onQuickMove={
+              !account.archived && hasMultipleActiveAccounts
+                ? (target) => onQuickMove(account, target)
+                : undefined
+            }
+          />
+        )
+      }}
     />
   )
 }

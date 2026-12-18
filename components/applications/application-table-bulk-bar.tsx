@@ -48,20 +48,20 @@ export function ApplicationTableBulkBar({
   if (selectedCount === 0) return null
 
   return (
-    <div className="fixed bottom-6 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-none border border-border bg-background/95 px-4 py-2.5 shadow-xl backdrop-blur-md sm:gap-4">
-      <div className="flex items-center gap-2">
+    <div className="fixed bottom-24 left-1/2 z-40 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-3 rounded-2xl border border-border/90 bg-card/95 px-4 py-2.5 shadow-xl backdrop-blur-md sm:gap-4 md:bottom-6">
+      <div className="flex items-center gap-2.5">
         <Badge
           variant="default"
-          className="rounded-none px-2 py-0.5 font-mono text-[11px] font-bold"
+          className="rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums"
         >
           {selectedCount}
         </Badge>
         <div className="flex flex-col text-xs">
-          <span className="font-bold text-foreground">
+          <span className="font-semibold text-foreground">
             {selectedCount} application{selectedCount > 1 ? "s" : ""} selected
           </span>
-          <span className="font-mono text-[10px] text-muted-foreground">
-            {selectedLots} lots • {formatCurrency(selectedAmount)}
+          <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+            {selectedLots} lots · {formatCurrency(selectedAmount)}
           </span>
         </div>
       </div>

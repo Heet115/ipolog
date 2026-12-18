@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input"
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -98,22 +99,24 @@ export function AccountListHeader({
               }
             >
               <SelectTrigger
-                className="h-8 gap-1.5 rounded-none border border-border bg-background px-2 text-xs font-semibold"
+                className="h-9 gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-medium"
                 aria-label="Sort Accounts"
               >
-                <ArrowUpDown className="size-3 text-muted-foreground" />
+                <ArrowUpDown className="size-3.5 text-muted-foreground" aria-hidden="true" />
                 <SelectValue placeholder="Sort by">
                   {(val) =>
                     ACCOUNT_SORT_LABELS[val as AccountSortOption] || "Sort"
                   }
                 </SelectValue>
               </SelectTrigger>
-              <SelectContent className="rounded-none">
-                {Object.entries(ACCOUNT_SORT_LABELS).map(([key, label]) => (
-                  <SelectItem key={key} value={key} label={label}>
-                    {label}
-                  </SelectItem>
-                ))}
+              <SelectContent>
+                <SelectGroup>
+                  {Object.entries(ACCOUNT_SORT_LABELS).map(([key, label]) => (
+                    <SelectItem key={key} value={key} label={label}>
+                      {label}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
               </SelectContent>
             </Select>
           </div>
@@ -121,34 +124,38 @@ export function AccountListHeader({
 
         {/* View Mode Toggle — hidden during reorder */}
         {!reorderMode && (
-          <div className="flex h-8 shrink-0 items-center rounded-none border border-border bg-background p-0.5">
+          <div
+            role="group"
+            aria-label="Account view mode"
+            className="flex h-9 shrink-0 items-center rounded-lg border border-border bg-muted/40 p-0.5"
+          >
             <button
               type="button"
               onClick={() => onViewModeChange("grid")}
               aria-label="Grid view"
               aria-pressed={viewMode === "grid"}
-              className={`flex items-center gap-1 px-2 py-1 text-xs font-semibold transition-all ${
+              className={`flex h-full items-center gap-1 rounded-md px-2.5 text-xs font-medium transition-colors ${
                 viewMode === "grid"
-                  ? "bg-foreground text-background"
+                  ? "bg-card text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
               }`}
               title="Grid View"
             >
-              <LayoutGrid className="size-3.5" />
+              <LayoutGrid className="size-3.5" aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={() => onViewModeChange("table")}
               aria-label="Table view"
               aria-pressed={viewMode === "table"}
-              className={`flex items-center gap-1 px-2 py-1 text-xs font-semibold transition-all ${
+              className={`flex h-full items-center gap-1 rounded-md px-2.5 text-xs font-medium transition-colors ${
                 viewMode === "table"
-                  ? "bg-foreground text-background"
+                  ? "bg-card text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
               }`}
               title="Table View"
             >
-              <TableIcon className="size-3.5" />
+              <TableIcon className="size-3.5" aria-hidden="true" />
             </button>
           </div>
         )}

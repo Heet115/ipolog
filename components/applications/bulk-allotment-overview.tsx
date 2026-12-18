@@ -45,7 +45,7 @@ export function BulkAllotmentOverview({
   onSearchChange,
 }: BulkAllotmentOverviewProps) {
   return (
-    <div className="flex flex-col gap-3 rounded-none border bg-muted/30 p-3.5">
+    <div className="flex flex-col gap-3 rounded-xl border border-border/80 bg-muted/30 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-3">
           <span className="flex items-center gap-1 font-semibold text-success">

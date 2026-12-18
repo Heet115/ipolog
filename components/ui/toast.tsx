@@ -68,7 +68,7 @@ function Toast({
       data-slot="toast"
       swipeDirection={swipeDirection}
       className={cn(
-        "group/toast pointer-events-auto absolute top-0 right-0 z-[calc(1000-var(--toast-index))] w-full origin-top rounded-none border shadow-lg will-change-transform outline-none select-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "group/toast pointer-events-auto absolute top-0 right-0 z-[calc(1000-var(--toast-index))] w-full origin-top rounded-xl border shadow-xl backdrop-blur-md will-change-transform outline-none select-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40",
         "[--gap:0.75rem] [--height:var(--toast-frontmost-height,var(--toast-height))]",
         "h-(--height)",
         "before:absolute before:bottom-full before:left-0 before:h-[calc(var(--gap)+1px)] before:w-full before:content-['']",
@@ -100,7 +100,7 @@ function ToastTitle({ className, ...props }: ToastPrimitive.Title.Props) {
     <ToastPrimitive.Title
       data-slot="toast-title"
       className={cn(
-        "text-xs leading-tight font-bold text-foreground",
+        "text-sm leading-tight font-semibold text-foreground",
         className
       )}
       {...props}

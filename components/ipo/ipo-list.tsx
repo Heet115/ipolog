@@ -133,14 +133,14 @@ export function IpoList({
         open={Boolean(ipoToDelete)}
         onOpenChange={(open) => !open && setIpoToDelete(null)}
       >
-        <AlertDialogContent className="rounded-none sm:max-w-md">
+        <AlertDialogContent className="rounded-2xl sm:max-w-md">
           <AlertDialogHeader className="border-b border-border/60 pb-3">
-            <div className="flex items-center gap-2.5">
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-none bg-destructive/10 text-destructive">
-                <Trash2 className="size-4" />
+            <div className="flex items-center gap-3">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
+                <Trash2 className="size-4.5" aria-hidden="true" />
               </div>
               <div>
-                <AlertDialogTitle className="text-base font-bold">
+                <AlertDialogTitle className="font-heading text-base font-semibold">
                   Delete IPO?
                 </AlertDialogTitle>
                 <AlertDialogDescription className="text-xs">
@@ -153,17 +153,20 @@ export function IpoList({
           {Boolean(
             ipoToDelete && (appCountMap.get(ipoToDelete.id) || 0) > 0
           ) && (
-            <div className="rounded-none border border-warning/40 bg-warning/10 p-2.5 text-xs font-medium text-warning-foreground">
-              ⚠️ Warning: This IPO has {appCountMap.get(ipoToDelete!.id)}{" "}
-              recorded application(s). Deleting it will permanently delete all
-              associated applications too.
+            <div
+              role="alert"
+              className="rounded-lg border border-warning/40 bg-warning/10 p-3 text-xs font-medium text-warning-foreground"
+            >
+              This IPO has {appCountMap.get(ipoToDelete!.id)} recorded
+              application(s). Deleting it will permanently remove all
+              associated applications as well.
             </div>
           )}
           <AlertDialogFooter className="border-t border-border/60 pt-3">
             <AlertDialogCancel
               disabled={deleting}
               size="sm"
-              className="rounded-none text-xs"
+              className="rounded-lg text-xs"
             >
               Cancel
             </AlertDialogCancel>
@@ -173,7 +176,7 @@ export function IpoList({
               <Button
                 variant="outline"
                 size="sm"
-                className="rounded-none text-xs"
+                className="rounded-lg text-xs"
                 onClick={async () => {
                   if (ipoToDelete) {
                     await handleToggleArchive(ipoToDelete)
@@ -190,9 +193,9 @@ export function IpoList({
               onClick={handleDelete}
               disabled={deleting}
               size="sm"
-              className="rounded-none text-xs"
+              className="rounded-lg text-xs"
             >
-              {deleting ? "Deleting..." : "Delete IPO & Applications"}
+              {deleting ? "Deleting…" : "Delete IPO & Applications"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

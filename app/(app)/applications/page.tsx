@@ -73,18 +73,16 @@ export default function ApplicationsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6 p-4 sm:p-6">
+    <div className="flex flex-col gap-6">
       {/* Page Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2">
-            <h1 className="font-mono text-xl font-bold tracking-tight text-foreground uppercase sm:text-2xl">
-              Applications Ledger
-            </h1>
-          </div>
-          <p className="text-xs text-muted-foreground sm:text-sm">
-            Cross-IPO portfolio management of all submitted applications,
-            allotment statuses, and investor settlements.
+          <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            Applications Ledger
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Cross-IPO portfolio view of all submitted applications, allotment
+            outcomes, and partner settlements.
           </p>
         </div>
 
@@ -94,10 +92,11 @@ export default function ApplicationsPage() {
             size="sm"
             onClick={handleManualRefresh}
             disabled={loading || refreshing}
-            className="h-8 gap-1.5 rounded-none text-xs font-semibold"
+            className="h-9 gap-1.5 rounded-lg text-xs font-medium"
           >
             <RefreshCw
               className={`size-3.5 ${refreshing ? "animate-spin" : ""}`}
+              aria-hidden="true"
             />
             <span>Refresh</span>
           </Button>
@@ -106,25 +105,25 @@ export default function ApplicationsPage() {
 
       {/* Error State */}
       {fetchError ? (
-        <Card className="rounded-none border-destructive/50 bg-destructive/5">
+        <Card className="rounded-xl border-destructive/40 bg-destructive/8">
           <CardContent className="flex flex-col items-center justify-center gap-3 p-8 text-center">
-            <AlertTriangle className="size-8 text-destructive" />
+            <AlertTriangle className="size-8 text-destructive" aria-hidden="true" />
             <div className="flex flex-col gap-1">
-              <h3 className="text-sm font-bold text-foreground">
+              <h2 className="font-heading text-base font-semibold text-foreground">
                 Failed to Load Applications Ledger
-              </h3>
+              </h2>
               <p className="text-xs text-muted-foreground">
-                Could not retrieve application data from Firestore. Please check
-                your connection and try again.
+                Could not retrieve application data. Please check your
+                connection and try again.
               </p>
             </div>
             <Button
               variant="outline"
               size="sm"
               onClick={reloadData}
-              className="gap-1.5 rounded-none text-xs"
+              className="gap-1.5 rounded-lg bg-background text-xs"
             >
-              <RefreshCw className="size-3.5" />
+              <RefreshCw className="size-3.5" aria-hidden="true" />
               Retry
             </Button>
           </CardContent>

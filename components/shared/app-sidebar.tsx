@@ -2,24 +2,22 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import {
   LayoutDashboard,
-  Layers,
+  Briefcase,
+  FileSpreadsheet,
   Users,
   Landmark,
-  TrendingUp,
+  HandCoins,
+  Settings,
   LogOut,
   ChevronsUpDown,
-  UserCheck,
-  Building2,
-  Settings,
-  FileText,
-  HandCoins,
+  TrendingUp,
+  Search,
+  Loader2,
 } from "lucide-react"
-
-import { cn } from "@/lib/utils"
-
+import { Highlight, HighlightItem } from "@animate-ui/react/primitives/effects/highlight"
 import {
   Sidebar,
   SidebarContent,
@@ -31,9 +29,10 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -53,104 +52,59 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import { Kbd } from "@/components/ui/kbd"
+import { useCommandPalette } from "@/components/shared/command-palette"
 import { useAuth } from "@/lib/firebase/auth-context"
+import { toast } from "@/components/ui/toast"
+import { cn } from "@/lib/utils"
 
-const platformNav = [
-  {
-    title: "Dashboard",
-    url: "/dashboard",
-    icon: LayoutDashboard,
-  },
-  {
-    title: "My IPOs",
-    url: "/ipos",
-    icon: Layers,
-  },
-  {
-    title: "Applications",
-    url: "/applications",
-    icon: FileText,
-  },
-]
-
-const managementNav = [
-  {
-    title: "Accounts",
-    url: "/accounts",
-    icon: Users,
-  },
-  {
-    title: "Bank & ASBA",
-    url: "/bank-accounts",
-    icon: Landmark,
-  },
-  {
-    title: "Settlements",
-    url: "/settlements",
-    icon: HandCoins,
-  },
-]
-
-const secondaryNav = [
-  {
-    title: "Settings",
-    url: "/settings",
-    icon: Settings,
-  },
-]
-
-interface SidebarNavItemProps {
-  item: {
-    title: string
-    url: string
-    icon: React.ComponentType<{ className?: string }>
-  }
-  pathname: string
-  onNavClick: () => void
+interface NavItem {
+  title: string
+  href: string
+  icon: React.ComponentType<{ className?: string }>
 }
 
-function SidebarNavItem({ item, pathname, onNavClick }: SidebarNavItemProps) {
-  const isActive =
-    pathname === item.url ||
-    (item.url !== "/dashboard" &&
-      (pathname.startsWith(item.url + "/") || pathname === item.url))
+const platformNav: NavItem[] = [
+  { title: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { title: "IPOs", href: "/ipos", icon: Briefcase },
+  { title: "Applications", href: "/applications", icon: FileSpreadsheet },
+]
 
-  return (
-    <SidebarMenuItem key={item.url}>
-      <SidebarMenuButton
-        isActive={isActive}
-        tooltip={item.title}
-        className={cn(
-          "relative transition-all duration-150",
-          isActive
-            ? "border-l-2 border-primary bg-sidebar-accent pl-2 font-semibold text-sidebar-accent-foreground shadow-xs group-data-[collapsible=icon]:border-l-0 group-data-[collapsible=icon]:p-2!"
-            : "text-muted-foreground hover:bg-sidebar-accent/50 hover:text-foreground"
-        )}
-        render={<Link href={item.url} onClick={onNavClick} />}
-      >
-        <item.icon
-          className={cn(
-            "size-4 shrink-0 transition-colors",
-            isActive && "text-primary"
-          )}
-        />
-        <span className="truncate">{item.title}</span>
-        {isActive && (
-          <span className="ml-auto size-1.5 rounded-none bg-primary group-data-[collapsible=icon]:hidden" />
-        )}
-      </SidebarMenuButton>
-    </SidebarMenuItem>
+const managementNav: NavItem[] = [
+  { title: "Accounts", href: "/accounts", icon: Users },
+  { title: "Bank Accounts", href: "/bank-accounts", icon: Landmark },
+  { title: "Settlements", href: "/settlements", icon: HandCoins },
+]
+
+const secondaryNav: NavItem[] = [
+  { title: "Settings", href: "/settings", icon: Settings },
+]
+
+function getActiveGroupHref(items: NavItem[], pathname: string): string | null {
+  const match = items.find(
+    (item) => pathname === item.href || pathname.startsWith(`${item.href}/`)
   )
+  return match?.href ?? null
+}
+
+function getInitials(displayName?: string | null, email?: string | null): string {
+  const source = (displayName || email || "U").trim()
+  const parts = source.split(/\s+/).filter(Boolean)
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase()
+  }
+  return source.slice(0, 2).toUpperCase()
 }
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const pathname = usePathname()
+  const router = useRouter()
   const { user, signOut } = useAuth()
   const { isMobile, setOpenMobile } = useSidebar()
-  const [confirmSignOut, setConfirmSignOut] = React.useState(false)
+  const { openCommandPalette } = useCommandPalette()
 
-  const userInitial = user?.email?.charAt(0).toUpperCase() ?? "U"
-  const userName = user?.displayName || user?.email?.split("@")[0] || "Manager"
+  const [logoutOpen, setLogoutOpen] = React.useState(false)
+  const [signingOut, setSigningOut] = React.useState(false)
 
   const handleNavClick = () => {
     if (isMobile) {
@@ -158,97 +112,133 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     }
   }
 
+  const handleOpenSearch = () => {
+    if (isMobile) {
+      setOpenMobile(false)
+    }
+    openCommandPalette()
+  }
+
+  const handleSignOut = async () => {
+    setSigningOut(true)
+    try {
+      await signOut()
+      setLogoutOpen(false)
+      router.replace("/login")
+      toast.add({
+        title: "Signed out",
+        description: "You have been logged out securely.",
+        type: "success",
+      })
+    } catch {
+      toast.add({
+        title: "Sign out failed",
+        description: "Could not sign out. Please try again.",
+        type: "error",
+      })
+    } finally {
+      setSigningOut(false)
+    }
+  }
+
+  const initials = getInitials(user?.displayName, user?.email)
+  const displayName = user?.displayName || user?.email?.split("@")[0] || "Investor"
+
+  const renderNavGroup = (label: string, items: NavItem[]) => {
+    const activeHref = getActiveGroupHref(items, pathname)
+
+    return (
+      <SidebarGroup>
+        <SidebarGroupLabel>{label}</SidebarGroupLabel>
+        <SidebarGroupContent>
+          <Highlight
+            mode="parent"
+            controlledItems
+            value={activeHref}
+            forceUpdateBounds
+            className="rounded-lg bg-primary/10 dark:bg-primary/15"
+          >
+            <SidebarMenu>
+              {items.map((item) => {
+                const Icon = item.icon
+                const isActive = activeHref === item.href
+                return (
+                  <HighlightItem key={item.href} value={item.href}>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton
+                        isActive={isActive}
+                        tooltip={item.title}
+                        onClick={handleNavClick}
+                        className={cn(
+                          isActive &&
+                            "bg-transparent! font-semibold text-primary! [&_svg]:text-primary!"
+                        )}
+                        render={<Link href={item.href} />}
+                      >
+                        <Icon aria-hidden="true" />
+                        <span>{item.title}</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  </HighlightItem>
+                )
+              })}
+            </SidebarMenu>
+          </Highlight>
+        </SidebarGroupContent>
+      </SidebarGroup>
+    )
+  }
+
   return (
     <>
-      <Sidebar collapsible="icon" variant="inset" {...props}>
-        {/* Workspace Brand Switcher */}
-        <SidebarHeader className="p-2">
+      <Sidebar collapsible="icon" {...props}>
+        <SidebarHeader className="gap-2 pt-3">
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton
                 size="lg"
-                render={<Link href="/dashboard" onClick={handleNavClick} />}
-                className="data-open:bg-sidebar-accent data-open:text-sidebar-accent-foreground"
+                onClick={handleNavClick}
                 tooltip="IPOLOG Dashboard"
+                className="hover:bg-sidebar-accent/70"
+                render={<Link href="/dashboard" />}
               >
-                <div className="flex aspect-square size-8 items-center justify-center rounded-none bg-primary text-primary-foreground shadow-xs shadow-primary/25">
-                  <TrendingUp className="size-4" />
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
+                  <TrendingUp className="size-4" aria-hidden="true" />
                 </div>
-                <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-semibold tracking-tight text-foreground">
+                <div className="grid flex-1 text-left leading-tight">
+                  <span className="truncate font-heading text-sm font-bold tracking-tight text-foreground">
                     IPOLOG
                   </span>
-                  <span className="truncate text-xs font-normal text-muted-foreground">
-                    Portfolio Manager
+                  <span className="truncate text-[11px] font-medium text-muted-foreground">
+                    Portfolio Ledger
                   </span>
                 </div>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
+
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                onClick={handleOpenSearch}
+                tooltip="Quick search (⌘K)"
+                className="border border-border/70 bg-background/80 text-muted-foreground shadow-xs hover:bg-background hover:text-foreground group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:shadow-none"
+              >
+                <Search className="size-4 shrink-0" aria-hidden="true" />
+                <span className="flex-1 truncate text-xs">Quick jump…</span>
+                <Kbd className="group-data-[collapsible=icon]:hidden">⌘K</Kbd>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
         </SidebarHeader>
 
-        {/* Navigation Groups */}
         <SidebarContent>
-          {/* Platform Group */}
-          <SidebarGroup>
-            <SidebarGroupLabel className="text-[10px] font-semibold tracking-wider text-muted-foreground/70 uppercase">
-              Platform
-            </SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {platformNav.map((item) => (
-                  <SidebarNavItem
-                    key={item.url}
-                    item={item}
-                    pathname={pathname}
-                    onNavClick={handleNavClick}
-                  />
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-
-          {/* Management Group */}
-          <SidebarGroup>
-            <SidebarGroupLabel className="text-[10px] font-semibold tracking-wider text-muted-foreground/70 uppercase">
-              Management
-            </SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {managementNav.map((item) => (
-                  <SidebarNavItem
-                    key={item.url}
-                    item={item}
-                    pathname={pathname}
-                    onNavClick={handleNavClick}
-                  />
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-
-          {/* Preferences Group (pinned to bottom) */}
-          <SidebarGroup className="mt-auto">
-            <SidebarGroupLabel className="text-[10px] font-semibold tracking-wider text-muted-foreground/70 uppercase">
-              Preferences
-            </SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {secondaryNav.map((item) => (
-                  <SidebarNavItem
-                    key={item.url}
-                    item={item}
-                    pathname={pathname}
-                    onNavClick={handleNavClick}
-                  />
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
+          {renderNavGroup("Platform", platformNav)}
+          {renderNavGroup("Operations", managementNav)}
+          {renderNavGroup("Preferences", secondaryNav)}
         </SidebarContent>
 
-        {/* User Profile Footer */}
-        <SidebarFooter className="p-2">
+        <SidebarFooter className="pb-3">
           <SidebarMenu>
             <SidebarMenuItem>
               <DropdownMenu>
@@ -256,87 +246,90 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                   render={
                     <SidebarMenuButton
                       size="lg"
-                      className="data-open:bg-sidebar-accent data-open:text-sidebar-accent-foreground"
-                      tooltip={userName}
+                      tooltip={displayName}
+                      className="rounded-xl border border-transparent hover:border-border/70 hover:bg-sidebar-accent data-[popup-open]:bg-sidebar-accent"
                     />
                   }
                 >
-                  <Avatar className="size-8 rounded-none border border-sidebar-border">
-                    <AvatarFallback className="rounded-none bg-primary/10 text-xs font-bold text-primary">
-                      {userInitial}
+                  <Avatar className="size-8 rounded-lg border border-border/70">
+                    {user?.photoURL && (
+                      <AvatarImage src={user.photoURL} alt={displayName} />
+                    )}
+                    <AvatarFallback className="rounded-lg bg-primary/12 text-xs font-semibold text-primary">
+                      {initials}
                     </AvatarFallback>
                   </Avatar>
-                  <div className="grid flex-1 text-left text-sm leading-tight">
-                    <span className="truncate font-semibold text-foreground">
-                      {userName}
+                  <div className="grid flex-1 text-left leading-tight">
+                    <span className="truncate text-sm font-medium text-foreground">
+                      {displayName}
                     </span>
                     <span className="truncate text-xs text-muted-foreground">
-                      {user?.email}
+                      {user?.email || ""}
                     </span>
                   </div>
-                  <ChevronsUpDown className="ml-auto size-4 text-muted-foreground" />
+                  <ChevronsUpDown
+                    className="ml-auto size-4 shrink-0 text-muted-foreground"
+                    aria-hidden="true"
+                  />
                 </DropdownMenuTrigger>
 
                 <DropdownMenuContent
-                  className="w-56 rounded-none border border-border p-1 text-xs shadow-lg"
-                  side={isMobile ? "bottom" : "right"}
+                  side={isMobile ? "top" : "right"}
                   align="end"
-                  sideOffset={4}
+                  sideOffset={8}
+                  className="w-60 rounded-xl"
                 >
                   <DropdownMenuGroup>
-                    <DropdownMenuLabel className="p-0 font-normal">
-                      <div className="flex items-center gap-2.5 px-1 py-1.5 text-left text-sm">
-                        <Avatar className="size-8 rounded-none border border-border">
-                          <AvatarFallback className="rounded-none bg-primary/10 text-xs font-bold text-primary">
-                            {userInitial}
+                    <DropdownMenuLabel className="p-2 font-normal">
+                      <div className="flex items-center gap-2.5">
+                        <Avatar className="size-8 rounded-lg border border-border/70">
+                          {user?.photoURL && (
+                            <AvatarImage src={user.photoURL} alt={displayName} />
+                          )}
+                          <AvatarFallback className="rounded-lg bg-primary/12 text-xs font-semibold text-primary">
+                            {initials}
                           </AvatarFallback>
                         </Avatar>
-                        <div className="grid flex-1 text-left leading-tight">
-                          <span className="truncate font-semibold text-foreground">
-                            {userName}
+                        <div className="grid min-w-0 flex-1 text-left leading-tight">
+                          <span className="truncate text-sm font-semibold text-foreground">
+                            {displayName}
                           </span>
                           <span className="truncate text-xs text-muted-foreground">
-                            {user?.email}
+                            {user?.email || ""}
                           </span>
                         </div>
                       </div>
                     </DropdownMenuLabel>
                   </DropdownMenuGroup>
+
                   <DropdownMenuSeparator />
+
                   <DropdownMenuGroup>
                     <DropdownMenuItem
-                      render={
-                        <Link href="/accounts" onClick={handleNavClick} />
-                      }
+                      onClick={() => {
+                        handleNavClick()
+                        router.push("/settings")
+                      }}
                     >
-                      <UserCheck data-icon="inline-start" />
-                      Manage Accounts
+                      <Settings className="size-4" aria-hidden="true" />
+                      <span>Account Settings</span>
                     </DropdownMenuItem>
-                    <DropdownMenuItem
-                      render={
-                        <Link href="/bank-accounts" onClick={handleNavClick} />
-                      }
-                    >
-                      <Building2 data-icon="inline-start" />
-                      Bank ASBA Limits
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      render={
-                        <Link href="/settings" onClick={handleNavClick} />
-                      }
-                    >
-                      <Settings data-icon="inline-start" />
-                      Settings
+                    <DropdownMenuItem onClick={handleOpenSearch}>
+                      <Search className="size-4" aria-hidden="true" />
+                      <span>Command Palette</span>
+                      <Kbd className="ml-auto">⌘K</Kbd>
                     </DropdownMenuItem>
                   </DropdownMenuGroup>
+
                   <DropdownMenuSeparator />
+
                   <DropdownMenuGroup>
                     <DropdownMenuItem
                       variant="destructive"
-                      onClick={() => setConfirmSignOut(true)}
+                      onClick={() => setLogoutOpen(true)}
                     >
-                      <LogOut data-icon="inline-start" />
-                      Sign Out
+                      <LogOut className="size-4" aria-hidden="true" />
+                      <span>Sign Out</span>
                     </DropdownMenuItem>
                   </DropdownMenuGroup>
                 </DropdownMenuContent>
@@ -344,27 +337,27 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarFooter>
+        <SidebarRail />
       </Sidebar>
 
-      {/* Sign Out Confirmation Alert Dialog */}
-      <AlertDialog open={confirmSignOut} onOpenChange={setConfirmSignOut}>
+      <AlertDialog open={logoutOpen} onOpenChange={setLogoutOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Sign out of IPOLOG?</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to sign out of your account? You will need
-              to sign back in to access your portfolios and records.
+              You can sign back in anytime with your email or Google account.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={signingOut}>Cancel</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
-              onClick={() => {
-                setConfirmSignOut(false)
-                signOut()
-              }}
+              onClick={handleSignOut}
+              disabled={signingOut}
             >
+              {signingOut && (
+                <Loader2 className="size-4 animate-spin" data-icon="inline-start" aria-hidden="true" />
+              )}
               Sign Out
             </AlertDialogAction>
           </AlertDialogFooter>

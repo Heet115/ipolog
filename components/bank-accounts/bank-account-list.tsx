@@ -148,14 +148,14 @@ export function BankAccountList({
         open={Boolean(bankToDelete)}
         onOpenChange={(open) => !open && setBankToDelete(null)}
       >
-        <AlertDialogContent className="rounded-none sm:max-w-md">
+        <AlertDialogContent className="rounded-2xl sm:max-w-md">
           <AlertDialogHeader className="border-b border-border/60 pb-3">
-            <div className="flex items-center gap-2.5">
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-none bg-destructive/10 text-destructive">
-                <Trash2 className="size-4" />
+            <div className="flex items-center gap-3">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
+                <Trash2 className="size-4" aria-hidden="true" />
               </div>
               <div>
-                <AlertDialogTitle className="text-base font-bold">
+                <AlertDialogTitle className="font-heading text-base font-semibold">
                   Delete Bank Account?
                 </AlertDialogTitle>
                 <AlertDialogDescription className="text-xs">
@@ -169,15 +169,15 @@ export function BankAccountList({
               bankToDelete &&
               applications.some((a) => a.bankAccountId === bankToDelete.id)
             ) && (
-              <p className="mt-2 rounded-none border border-warning/40 bg-warning/10 p-2.5 text-xs font-medium text-warning-foreground">
-                ⚠️ Warning: This bank account has{" "}
+              <p className="mt-2 rounded-xl border border-warning/40 bg-warning/10 p-3 text-xs font-medium text-warning-foreground">
+                This bank account has{" "}
                 {
                   applications.filter(
                     (a) => a.bankAccountId === bankToDelete?.id
                   ).length
                 }{" "}
                 linked application(s). Deleting it will leave those applications
-                without bank metadata. We strongly recommend archiving instead.
+                without bank metadata. Archiving instead is recommended.
               </p>
             )}
           </AlertDialogHeader>
@@ -185,7 +185,7 @@ export function BankAccountList({
             <AlertDialogCancel
               disabled={deleting}
               size="sm"
-              className="rounded-none text-xs"
+              className="rounded-lg text-xs"
             >
               Cancel
             </AlertDialogCancel>
@@ -196,7 +196,7 @@ export function BankAccountList({
               <Button
                 variant="outline"
                 size="sm"
-                className="rounded-none text-xs"
+                className="rounded-lg text-xs"
                 onClick={async () => {
                   if (bankToDelete) {
                     await handleToggleArchive(bankToDelete)
@@ -213,9 +213,9 @@ export function BankAccountList({
               onClick={handleDelete}
               disabled={deleting}
               size="sm"
-              className="rounded-none text-xs"
+              className="rounded-lg text-xs"
             >
-              {deleting ? "Deleting..." : "Delete Bank Account"}
+              {deleting ? "Deleting…" : "Delete Bank Account"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

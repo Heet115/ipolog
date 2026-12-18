@@ -62,7 +62,7 @@ export function BulkAllotmentTable({
   onSetAllottedShares,
 }: BulkAllotmentTableProps) {
   return (
-    <div className="max-h-[340px] min-w-0 overflow-x-auto overflow-y-auto rounded-none border border-border/80">
+    <div className="max-h-[360px] min-w-0 overflow-x-auto overflow-y-auto rounded-xl border border-border/80 bg-card">
       <Table className="min-w-[650px]">
         <TableHeader>
           <TableRow className="border-b border-border/70 bg-muted/30">
@@ -258,37 +258,40 @@ export function BulkAllotmentTable({
                       Sold ({app.sharesSold} sh)
                     </Badge>
                   ) : (
-                    <div className="inline-flex items-center rounded-none border bg-muted/40 p-0.5">
+                    <div className="inline-flex items-center rounded-lg border border-border/80 bg-muted/40 p-0.5">
                       <button
                         type="button"
+                        aria-pressed={isAllotted}
                         onClick={() => onSetStatus(app.id, "allotted")}
-                        className={`px-2 py-0.5 text-xs font-semibold transition-all ${
+                        className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                           isAllotted
-                            ? "bg-primary text-primary-foreground"
+                            ? "bg-primary text-primary-foreground shadow-xs"
                             : "text-muted-foreground hover:text-foreground"
                         }`}
                       >
-                        <Check className="mr-1 inline size-3" />
+                        <Check className="mr-1 inline size-3" aria-hidden="true" />
                         Allotted
                       </button>
                       <button
                         type="button"
+                        aria-pressed={isNotAllotted}
                         onClick={() => onSetStatus(app.id, "not_allotted")}
-                        className={`px-2 py-0.5 text-xs font-semibold transition-all ${
+                        className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                           isNotAllotted
-                            ? "text-destructive-foreground bg-destructive"
+                            ? "text-destructive-foreground bg-destructive shadow-xs"
                             : "text-muted-foreground hover:text-foreground"
                         }`}
                       >
-                        <XCircle className="mr-1 inline size-3" />
+                        <XCircle className="mr-1 inline size-3" aria-hidden="true" />
                         Not Allotted
                       </button>
                       <button
                         type="button"
+                        aria-pressed={isPending}
                         onClick={() => onSetStatus(app.id, "pending")}
-                        className={`px-2 py-0.5 text-xs font-semibold transition-all ${
+                        className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                           isPending
-                            ? "border bg-background text-foreground"
+                            ? "bg-card text-foreground shadow-xs"
                             : "text-muted-foreground hover:text-foreground"
                         }`}
                       >
@@ -305,7 +308,7 @@ export function BulkAllotmentTable({
                       {isShareBased ? (
                         /* Share-based input for Shareholder / Employee */
                         <div className="flex flex-col items-end gap-0.5">
-                          <div className="flex items-center rounded-none border bg-background">
+                          <div className="flex items-center rounded-lg border border-border/80 bg-background">
                             <button
                               type="button"
                               aria-label="Decrease allotted shares"
@@ -368,7 +371,7 @@ export function BulkAllotmentTable({
                         </div>
                       ) : (
                         /* Lot-based input for Retail / sHNI / bHNI */
-                        <div className="flex items-center rounded-none border bg-background">
+                        <div className="flex items-center rounded-lg border border-border/80 bg-background">
                           <button
                             type="button"
                             aria-label="Decrease allotted lots"

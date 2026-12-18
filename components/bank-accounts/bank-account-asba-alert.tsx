@@ -13,9 +13,12 @@ export function BankAccountAsbaAlert({ warnings }: BankAccountAsbaAlertProps) {
   if (warnings.length === 0) return null
 
   return (
-    <div className="flex flex-col gap-2 rounded-none border border-destructive/60 bg-destructive/10 p-3.5 text-xs">
-      <div className="flex items-center gap-2 font-bold text-destructive">
-        <AlertTriangle className="size-4 shrink-0" />
+    <div
+      role="alert"
+      className="flex flex-col gap-2.5 rounded-xl border border-destructive/40 bg-destructive/8 p-4 text-xs"
+    >
+      <div className="flex items-center gap-2 font-semibold text-destructive">
+        <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
         <span>
           ASBA Capital Limit Exceeded: Blocked funds exceed available balance
           across concurrent active IPOs for {warnings.length} bank account
@@ -28,13 +31,13 @@ export function BankAccountAsbaAlert({ warnings }: BankAccountAsbaAlertProps) {
             <span className="font-semibold text-foreground">
               {w.nickname ? `${w.bankName} (${w.nickname})` : w.bankName}:
             </span>
-            <span className="font-mono text-muted-foreground">
+            <span className="font-mono text-muted-foreground tabular-nums">
               Blocked {formatCurrency(w.blockedAmount)} / Limit{" "}
               {formatCurrency(w.asbaLimit)}
             </span>
             <Badge
               variant="destructive"
-              className="px-1.5 py-0 font-mono text-[9px] font-semibold"
+              className="px-2 py-0 font-mono text-[10px] font-semibold tabular-nums"
             >
               Over by {formatCurrency(w.exceededAmount)} ({w.utilizationPercent}
               %)

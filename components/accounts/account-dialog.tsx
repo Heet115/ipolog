@@ -43,16 +43,16 @@ export function AccountDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[88svh] overflow-y-auto sm:max-w-lg md:max-w-xl">
         <DialogHeader className="border-b border-border/60 pb-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-none bg-primary/10 text-primary">
+          <div className="flex items-center gap-3">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
               {accountToEdit ? (
-                <Edit2 className="size-4" />
+                <Edit2 className="size-4" aria-hidden="true" />
               ) : (
-                <Users className="size-4" />
+                <Users className="size-4" aria-hidden="true" />
               )}
             </div>
             <div>
-              <DialogTitle className="text-base font-bold">
+              <DialogTitle className="font-heading text-base font-semibold">
                 {accountToEdit
                   ? "Edit Application Account"
                   : "Add Application Account"}
@@ -242,7 +242,7 @@ function AccountForm({
 
         {/* Profit Sharing Percentage (shown for "Other" accounts) */}
         {type === "other" && (
-          <div className="flex flex-col gap-1.5 rounded-none border bg-muted/30 p-3">
+          <div className="flex flex-col gap-1.5 rounded-xl border border-border/80 bg-muted/35 p-3.5">
             <Field>
               <div className="flex items-center justify-between">
                 <FieldLabel htmlFor="profit-share-pct">
@@ -348,7 +348,7 @@ function AccountForm({
           onClick={onCancel}
           disabled={loading}
           size="sm"
-          className="rounded-none text-xs"
+          className="rounded-lg text-xs"
         >
           Cancel
         </Button>
@@ -356,13 +356,13 @@ function AccountForm({
           type="submit"
           disabled={loading}
           size="sm"
-          className="rounded-none text-xs"
+          className="rounded-lg text-xs"
         >
           {loading && <Spinner data-icon="inline-start" />}
           {loading
             ? isEditing
-              ? "Updating..."
-              : "Creating..."
+              ? "Updating…"
+              : "Creating…"
             : isEditing
               ? "Save Changes"
               : "Create Account"}

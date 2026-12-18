@@ -1,15 +1,15 @@
 "use client"
 
-import { useMemo } from "react"
+import * as React from "react"
 import {
-  Bar,
   BarChart,
-  CartesianGrid,
-  Cell,
-  Pie,
+  Bar,
   PieChart,
+  Pie,
+  Cell,
   XAxis,
   YAxis,
+  CartesianGrid,
 } from "recharts"
 import {
   Card,
@@ -28,183 +28,243 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { formatCurrency } from "@/lib/utils/ipo"
 import type { DashboardMetrics } from "@/lib/calculations/financials"
 
-const financialChartConfig = {
-  amount: {
-    label: "Amount",
-    color: "var(--chart-1)",
-  },
-  blocked: {
-    label: "Currently Blocked",
-    color: "var(--warning)",
-  },
-  invested: {
-    label: "Total Invested",
-    color: "var(--chart-2)",
-  },
-  profit: {
-    label: "Your Realized Profit",
-    color: "var(--success)",
-  },
-  shared: {
-    label: "Profit Shared",
-    color: "var(--chart-4)",
-  },
-} satisfies ChartConfig
-
-const statusChartConfig = {
-  pending: {
-    label: "Pending",
-    color: "var(--warning)",
-  },
-  allotted: {
-    label: "Allotted",
-    color: "var(--success)",
-  },
-  notAllotted: {
-    label: "Not Allotted",
-    color: "var(--muted-foreground)",
-  },
-  sold: {
-    label: "Sold",
-    color: "var(--info)",
-  },
-} satisfies ChartConfig
-
 interface DashboardChartsProps {
   metrics: DashboardMetrics
 }
 
+const profitConfig = {
+  realized: {
+    label: "Your Realized Profit",
+    color: "var(--chart-2)",
+  },
+  unrealized: {
+    label: "Unrealized MTM",
+    color: "var(--chart-1)",
+  },
+  shared: {
+    label: "Partner Shared",
+    color: "var(--chart-3)",
+  },
+} satisfies ChartConfig
+
+const capitalConfig = {
+  amount: {
+    label: "Amount (₹)",
+    color: "var(--chart-1)",
+  },
+} satisfies ChartConfig
+
+const outcomeConfig = {
+  count: {
+    label: "Applications",
+    color: "var(--chart-1)",
+  },
+} satisfies ChartConfig
+
 export function DashboardCharts({ metrics }: DashboardChartsProps) {
-  const financialData = useMemo(
+  const profitSlices = React.useMemo(
     () =>
       [
         {
-          name: "Blocked",
-          amount: metrics.totalBlocked,
-          fill: "var(--warning)",
+          key: "realized",
+          name: "Your Realized",
+          value: Math.max(0, metrics.totalYourRealizedProfit),
+          rawValue: metrics.totalYourRealizedProfit,
+          color: "var(--chart-2)",
         },
         {
-          name: "Invested",
-          amount: metrics.totalInvested,
-          fill: "var(--chart-2)",
+          key: "unrealized",
+          name: "Unrealized MTM",
+          value: Math.max(0, metrics.totalUnrealizedProfit),
+          rawValue: metrics.totalUnrealizedProfit,
+          color: "var(--chart-1)",
         },
         {
-          name: "Net Profit",
-          amount: Math.max(0, metrics.totalYourRealizedProfit),
-          fill: "var(--success)",
+          key: "shared",
+          name: "Partner Share",
+          value: Math.max(0, metrics.totalProfitShared),
+          rawValue: metrics.totalProfitShared,
+          color: "var(--chart-3)",
         },
-        {
-          name: "Shared",
-          amount: metrics.totalProfitShared,
-          fill: "var(--chart-4)",
-        },
-      ].filter((d) => d.amount > 0),
+      ].filter((slice) => slice.value > 0),
     [
-      metrics.totalBlocked,
-      metrics.totalInvested,
       metrics.totalYourRealizedProfit,
+      metrics.totalUnrealizedProfit,
       metrics.totalProfitShared,
     ]
   )
 
-  const statusData = useMemo(
-    () =>
-      [
-        {
-          name: "Pending",
-          value: metrics.pendingApplications,
-          fill: "var(--warning)",
-        },
-        {
-          name: "Allotted",
-          value: metrics.allottedApplications,
-          fill: "var(--success)",
-        },
-        {
-          name: "Not Allotted",
-          value: metrics.notAllottedApplications,
-          fill: "var(--muted-foreground)",
-        },
-        {
-          name: "Sold",
-          value: metrics.soldApplications,
-          fill: "var(--info)",
-        },
-      ].filter((d) => d.value > 0),
+  const capitalData = React.useMemo(
+    () => [
+      {
+        stage: "Blocked",
+        amount: metrics.totalBlocked,
+        fill: "var(--chart-1)",
+      },
+      {
+        stage: "Holding",
+        amount: metrics.activeInvested,
+        fill: "var(--chart-2)",
+      },
+      {
+        stage: "Lifetime",
+        amount: metrics.lifetimeInvested,
+        fill: "var(--chart-3)",
+      },
+    ],
+    [metrics.totalBlocked, metrics.activeInvested, metrics.lifetimeInvested]
+  )
+
+  const outcomeData = React.useMemo(
+    () => [
+      {
+        status: "Pending",
+        count: metrics.pendingApplications,
+        fill: "var(--chart-4)",
+      },
+      {
+        status: "Allotted",
+        count: metrics.allottedApplications,
+        fill: "var(--chart-2)",
+      },
+      {
+        status: "Sold",
+        count: metrics.soldApplications,
+        fill: "var(--chart-1)",
+      },
+      {
+        status: "Not Allotted",
+        count: metrics.notAllottedApplications,
+        fill: "var(--muted-foreground)",
+      },
+    ],
     [
       metrics.pendingApplications,
       metrics.allottedApplications,
-      metrics.notAllottedApplications,
       metrics.soldApplications,
+      metrics.notAllottedApplications,
     ]
   )
 
-  if (financialData.length === 0 && statusData.length === 0) {
-    return null
-  }
+  const allotmentDenom =
+    metrics.allottedApplications +
+    metrics.soldApplications +
+    metrics.notAllottedApplications
+  const hitRate =
+    allotmentDenom > 0
+      ? Math.round(
+          ((metrics.allottedApplications + metrics.soldApplications) /
+            allotmentDenom) *
+            100
+        )
+      : 0
 
   return (
-    <Card className="rounded-none border border-border/70 shadow-xs">
-      <Tabs defaultValue="capital" className="w-full">
-        <CardHeader className="flex flex-row items-center justify-between border-b border-border/60 p-4 pb-3">
-          <div>
-            <CardTitle className="text-sm font-bold tracking-tight">
-              Portfolio Visualizer
-            </CardTitle>
-            <CardDescription className="text-xs text-muted-foreground">
-              Capital distribution & application breakdown
-            </CardDescription>
-          </div>
-          <TabsList className="h-7 text-xs">
-            <TabsTrigger
-              value="capital"
-              className="px-2.5 py-0.5 text-xs font-medium"
-            >
-              Capital
-            </TabsTrigger>
-            <TabsTrigger
-              value="status"
-              className="px-2.5 py-0.5 text-xs font-medium"
-            >
-              Status
-            </TabsTrigger>
-          </TabsList>
+    <div className="flex flex-col gap-6">
+      {/* Analytics Switcher */}
+      <Card className="rounded-xl border border-border/80 shadow-xs">
+        <CardHeader className="border-b border-border/60 p-4 sm:p-5">
+          <CardTitle className="font-heading text-base font-semibold">
+            Portfolio Analytics
+          </CardTitle>
+          <CardDescription className="text-xs">
+            Visual breakdown of profits, capital deployed, and allotment hit rate
+          </CardDescription>
         </CardHeader>
 
-        <CardContent className="p-0">
-          {/* Tab 1: Capital Distribution */}
-          <TabsContent value="capital" className="m-0 p-4 pt-3">
-            {financialData.length === 0 ? (
-              <div className="flex h-[180px] items-center justify-center text-xs text-muted-foreground">
-                No financial activity recorded yet
-              </div>
-            ) : (
-              <ChartContainer
-                config={financialChartConfig}
-                className="h-[180px] w-full"
-              >
+        <CardContent className="p-4 sm:p-5">
+          <Tabs defaultValue="profit" className="gap-4">
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="profit">Profit Mix</TabsTrigger>
+              <TabsTrigger value="capital">Capital</TabsTrigger>
+              <TabsTrigger value="outcomes">Hit Rate</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="profit" className="flex flex-col gap-4">
+              {profitSlices.length === 0 ? (
+                <div className="flex h-48 items-center justify-center rounded-xl border border-dashed border-border/80 bg-muted/20 p-4 text-center text-xs text-muted-foreground">
+                  Profit slices appear once allotted positions gain value or
+                  are sold.
+                </div>
+              ) : (
+                <>
+                  <ChartContainer
+                    config={profitConfig}
+                    className="mx-auto aspect-square max-h-[210px] w-full"
+                  >
+                    <PieChart>
+                      <ChartTooltip
+                        cursor={false}
+                        content={
+                          <ChartTooltipContent
+                            formatter={(val) => formatCurrency(Number(val))}
+                          />
+                        }
+                      />
+                      <Pie
+                        data={profitSlices}
+                        dataKey="value"
+                        nameKey="name"
+                        innerRadius={52}
+                        outerRadius={82}
+                        paddingAngle={3}
+                        strokeWidth={0}
+                      >
+                        {profitSlices.map((entry) => (
+                          <Cell key={entry.key} fill={entry.color} />
+                        ))}
+                      </Pie>
+                    </PieChart>
+                  </ChartContainer>
+
+                  <div className="flex flex-col gap-2">
+                    {profitSlices.map((slice) => (
+                      <div
+                        key={slice.key}
+                        className="flex items-center justify-between rounded-lg bg-muted/35 px-3 py-2 text-xs"
+                      >
+                        <span className="flex items-center gap-2 font-medium text-foreground">
+                          <span
+                            className="size-2.5 rounded-full"
+                            style={{ backgroundColor: slice.color }}
+                            aria-hidden="true"
+                          />
+                          {slice.name}
+                        </span>
+                        <span className="font-mono font-semibold text-foreground tabular-nums">
+                          {formatCurrency(slice.rawValue)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+            </TabsContent>
+
+            <TabsContent value="capital" className="flex flex-col gap-3">
+              <ChartContainer config={capitalConfig} className="h-[210px] w-full">
                 <BarChart
-                  data={financialData}
-                  margin={{ top: 10, right: 10, left: -10, bottom: 0 }}
+                  data={capitalData}
+                  margin={{ top: 10, right: 8, left: 0, bottom: 0 }}
                 >
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    vertical={false}
-                    stroke="var(--border)"
-                    opacity={0.5}
-                  />
+                  <CartesianGrid vertical={false} strokeDasharray="3 3" />
                   <XAxis
-                    dataKey="name"
+                    dataKey="stage"
                     tickLine={false}
                     axisLine={false}
-                    fontSize={11}
+                    fontSize={12}
                   />
                   <YAxis
                     tickLine={false}
                     axisLine={false}
-                    fontSize={10}
-                    tickFormatter={(val) =>
-                      `₹${val >= 1000 ? `${(val / 1000).toFixed(0)}k` : val}`
+                    width={54}
+                    fontSize={11}
+                    tickFormatter={(v) =>
+                      v >= 100000
+                        ? `₹${(v / 100000).toFixed(1)}L`
+                        : v >= 1000
+                          ? `₹${Math.round(v / 1000)}k`
+                          : `₹${v}`
                     }
                   />
                   <ChartTooltip
@@ -214,78 +274,57 @@ export function DashboardCharts({ metrics }: DashboardChartsProps) {
                       />
                     }
                   />
-                  <Bar dataKey="amount" radius={[0, 0, 0, 0]}>
-                    {financialData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.fill} />
+                  <Bar dataKey="amount" radius={[6, 6, 0, 0]} maxBarSize={44}>
+                    {capitalData.map((entry) => (
+                      <Cell key={entry.stage} fill={entry.fill} />
                     ))}
                   </Bar>
                 </BarChart>
               </ChartContainer>
-            )}
-          </TabsContent>
+            </TabsContent>
 
-          {/* Tab 2: Application Outcomes */}
-          <TabsContent value="status" className="m-0 p-4 pt-3">
-            {statusData.length === 0 ? (
-              <div className="flex h-[180px] items-center justify-center text-xs text-muted-foreground">
-                No applications recorded yet
+            <TabsContent value="outcomes" className="flex flex-col gap-3">
+              <div className="flex items-center justify-between rounded-lg bg-muted/40 px-3 py-2 text-xs">
+                <span className="text-muted-foreground">
+                  Allotment Hit Rate
+                </span>
+                <span className="font-mono text-sm font-bold text-primary tabular-nums">
+                  {hitRate}% ({metrics.allottedApplications + metrics.soldApplications}
+                  /{allotmentDenom})
+                </span>
               </div>
-            ) : (
-              <div className="flex h-[180px] flex-col items-center justify-around gap-4 sm:flex-row">
-                <ChartContainer
-                  config={statusChartConfig}
-                  className="h-[140px] w-[140px]"
+
+              <ChartContainer config={outcomeConfig} className="h-[190px] w-full">
+                <BarChart
+                  data={outcomeData}
+                  margin={{ top: 10, right: 8, left: 0, bottom: 0 }}
                 >
-                  <PieChart>
-                    <ChartTooltip content={<ChartTooltipContent />} />
-                    <Pie
-                      data={statusData}
-                      dataKey="value"
-                      nameKey="name"
-                      innerRadius={38}
-                      outerRadius={62}
-                      paddingAngle={3}
-                    >
-                      {statusData.map((entry, index) => (
-                        <Cell key={`pie-cell-${index}`} fill={entry.fill} />
-                      ))}
-                    </Pie>
-                  </PieChart>
-                </ChartContainer>
-
-                {/* Legend with percentages */}
-                <div className="flex flex-col gap-2 text-xs">
-                  {statusData.map((item) => {
-                    const pct = (
-                      (item.value / Math.max(1, metrics.totalApplications)) *
-                      100
-                    ).toFixed(0)
-                    return (
-                      <div
-                        key={item.name}
-                        className="flex items-center justify-between gap-4 text-xs"
-                      >
-                        <div className="flex items-center gap-2">
-                          <span
-                            className="size-2.5 rounded-none"
-                            style={{ backgroundColor: item.fill }}
-                          />
-                          <span className="text-muted-foreground">
-                            {item.name}:
-                          </span>
-                        </div>
-                        <span className="font-mono font-semibold text-foreground">
-                          {item.value} ({pct}%)
-                        </span>
-                      </div>
-                    )
-                  })}
-                </div>
-              </div>
-            )}
-          </TabsContent>
+                  <CartesianGrid vertical={false} strokeDasharray="3 3" />
+                  <XAxis
+                    dataKey="status"
+                    tickLine={false}
+                    axisLine={false}
+                    fontSize={11}
+                  />
+                  <YAxis
+                    allowDecimals={false}
+                    tickLine={false}
+                    axisLine={false}
+                    width={28}
+                    fontSize={11}
+                  />
+                  <ChartTooltip content={<ChartTooltipContent />} />
+                  <Bar dataKey="count" radius={[6, 6, 0, 0]} maxBarSize={38}>
+                    {outcomeData.map((entry) => (
+                      <Cell key={entry.status} fill={entry.fill} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ChartContainer>
+            </TabsContent>
+          </Tabs>
         </CardContent>
-      </Tabs>
-    </Card>
+      </Card>
+    </div>
   )
 }

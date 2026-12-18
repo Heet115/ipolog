@@ -1,6 +1,8 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
+import { ArrowRight } from "lucide-react"
 import {
   Card,
   CardContent,
@@ -9,6 +11,7 @@ import {
   CardDescription,
 } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import {
   Table,
   TableBody,
@@ -17,9 +20,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { GainText } from "@/components/ui/gain-badge"
 import { ApplicationStatusBadge } from "@/components/applications/application-status-badge"
 import { calculateApplicationProfit } from "@/lib/calculations/financials"
 import { formatCurrency } from "@/lib/utils/ipo"
+import { cn } from "@/lib/utils"
 import type { Ipo, Application, ApplicationAccount } from "@/types"
 
 interface DashboardRecentAppsProps {
@@ -36,149 +41,233 @@ export function DashboardRecentApps({
   accountMap,
 }: DashboardRecentAppsProps) {
   const [appTab, setAppTab] = useState<"recent" | "sold">("recent")
+  const rows = appTab === "recent" ? recentApps : soldApps
 
   return (
-    <Card className="rounded-none border border-border/70 shadow-xs">
+    <Card className="rounded-xl border border-border/80 shadow-xs">
       <CardHeader className="flex flex-col gap-3 border-b border-border/60 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <div>
-          <CardTitle className="text-base font-bold text-foreground">
-            Application Activity & Returns
+          <CardTitle className="font-heading text-base font-semibold text-foreground">
+            Application Activity &amp; Returns
           </CardTitle>
           <CardDescription className="text-xs">
-            Real-time bidding records, allotment outcomes, and realized gains
+            Recent bidding records, allotment outcomes, and realized exits
           </CardDescription>
         </div>
 
-        {/* Tabs Toggle */}
-        <div className="flex items-center gap-2">
-          <div className="flex items-center rounded-none border border-border/60 bg-muted/40 p-0.5 text-xs">
+        <div className="flex flex-wrap items-center gap-2">
+          <div
+            role="group"
+            aria-label="Application activity view"
+            className="inline-flex items-center rounded-lg border border-border/80 bg-muted/40 p-0.5"
+          >
             <button
+              type="button"
+              aria-pressed={appTab === "recent"}
               onClick={() => setAppTab("recent")}
-              className={`rounded-none px-2.5 py-1 text-xs font-medium transition-colors ${
+              className={cn(
+                "rounded-md px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40",
                 appTab === "recent"
-                  ? "bg-background text-foreground shadow-2xs"
+                  ? "bg-card text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
-              }`}
+              )}
             >
-              Recent Applications
+              Recent ({recentApps.length})
             </button>
             <button
+              type="button"
+              aria-pressed={appTab === "sold"}
               onClick={() => setAppTab("sold")}
-              className={`rounded-none px-2.5 py-1 text-xs font-medium transition-colors ${
+              className={cn(
+                "rounded-md px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40",
                 appTab === "sold"
-                  ? "bg-background text-foreground shadow-2xs"
+                  ? "bg-card text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
-              }`}
+              )}
             >
               Realized Sales ({soldApps.length})
             </button>
           </div>
+
+          <Button
+            variant="ghost"
+            size="sm"
+            nativeButton={false}
+            render={<Link href="/applications" />}
+            className="h-8 text-xs font-medium text-primary hover:text-primary"
+          >
+            Full ledger
+            <ArrowRight data-icon="inline-end" />
+          </Button>
         </div>
       </CardHeader>
 
       <CardContent className="p-0">
-        {(appTab === "recent" ? recentApps : soldApps).length === 0 ? (
-          <div className="p-8 text-center text-xs text-muted-foreground">
+        {rows.length === 0 ? (
+          <div className="p-8 text-center text-sm text-muted-foreground">
             {appTab === "recent"
-              ? "No applications recorded yet. Open an IPO to apply with your accounts."
+              ? "No applications recorded yet. Open an IPO to submit bids."
               : "No sold applications recorded yet."}
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <Table className="min-w-[550px]">
-              <TableHeader>
-                <TableRow className="bg-muted/40">
-                  <TableHead className="text-xs">Account / IPO</TableHead>
-                  <TableHead className="w-20 text-center text-xs">
-                    Lots
-                  </TableHead>
-                  <TableHead className="text-right text-xs">
-                    Bid Amount
-                  </TableHead>
-                  <TableHead className="w-24 text-center text-xs">
-                    Status
-                  </TableHead>
-                  <TableHead className="text-right text-xs">
-                    Your Profit
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {(appTab === "recent" ? recentApps : soldApps).map((app) => {
-                  const account = accountMap.get(app.accountId)
-                  const ipo = ipoMap.get(app.ipoId)
-                  const profit = ipo
-                    ? calculateApplicationProfit(app, ipo, account)
-                    : {
-                        hasRealized: false,
-                        realizedYourProfit: 0,
-                        realizedProfitShared: 0,
-                      }
+          <>
+            {/* Mobile Card List */}
+            <div className="flex flex-col divide-y divide-border/60 md:hidden">
+              {rows.map((app) => {
+                const account = accountMap.get(app.accountId)
+                const ipo = ipoMap.get(app.ipoId)
+                const profit = ipo
+                  ? calculateApplicationProfit(app, ipo, account)
+                  : {
+                      hasRealized: false,
+                      realizedYourProfit: 0,
+                      realizedProfitShared: 0,
+                    }
 
-                  return (
-                    <TableRow key={app.id} className="hover:bg-muted/30">
-                      <TableCell className="text-xs font-medium">
-                        <span className="block font-semibold text-foreground">
+                return (
+                  <div key={app.id} className="flex flex-col gap-2 p-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-foreground">
                           {account?.name || "Account"}
-                        </span>
-                        <span className="block text-[11px] text-muted-foreground">
-                          {ipo?.name || "IPO"}
-                        </span>
-                      </TableCell>
+                        </p>
+                        <Link
+                          href={`/ipos/${app.ipoId}`}
+                          className="block truncate text-xs text-muted-foreground hover:text-primary hover:underline"
+                        >
+                          {ipo?.companyName || ipo?.name || "IPO"}
+                        </Link>
+                      </div>
+                      <ApplicationStatusBadge status={app.status} size="sm" />
+                    </div>
 
-                      <TableCell className="text-center font-mono text-xs">
-                        {app.lotsApplied}
-                      </TableCell>
+                    <div className="flex items-center justify-between text-xs text-muted-foreground">
+                      <span className="font-mono tabular-nums">
+                        {app.lotsApplied} lots ·{" "}
+                        <strong className="font-medium text-foreground">
+                          {formatCurrency(app.amountApplied)}
+                        </strong>
+                      </span>
 
-                      <TableCell className="text-right font-mono text-xs font-medium text-foreground">
-                        {formatCurrency(app.amountApplied)}
-                      </TableCell>
-
-                      <TableCell className="text-center">
-                        <ApplicationStatusBadge status={app.status} />
-                      </TableCell>
-
-                      <TableCell className="text-right font-mono text-xs">
+                      <div className="flex items-center gap-1.5">
                         {profit.hasRealized ? (
-                          <div className="flex flex-col items-end gap-0.5">
-                            <span
-                              className={`font-bold ${
-                                profit.realizedYourProfit > 0
-                                  ? "text-success"
-                                  : profit.realizedYourProfit < 0
-                                    ? "text-destructive"
-                                    : "text-foreground"
-                              }`}
-                            >
-                              {formatCurrency(profit.realizedYourProfit)}
-                            </span>
-                            {account?.type === "other" && (
-                              <Badge
-                                variant={
-                                  app.settlementStatus === "settled"
-                                    ? "success"
-                                    : "warning"
-                                }
-                                className="px-1 py-0 font-mono text-[8px]"
-                              >
-                                {app.settlementStatus === "settled"
-                                  ? "Settled"
-                                  : "Unsettled"}
-                              </Badge>
-                            )}
-                          </div>
+                          <GainText
+                            value={profit.realizedYourProfit}
+                            showSign
+                            className="text-xs font-semibold"
+                          />
                         ) : (
-                          <span className="text-[11px] text-muted-foreground">
-                            —
-                          </span>
+                          <span className="font-mono">—</span>
                         )}
-                      </TableCell>
-                    </TableRow>
-                  )
-                })}
-              </TableBody>
-            </Table>
-          </div>
+                        {profit.hasRealized && account?.type === "other" && (
+                          <Badge
+                            variant={
+                              app.settlementStatus === "settled"
+                                ? "success"
+                                : "warning"
+                            }
+                            className="text-[10px]"
+                          >
+                            {app.settlementStatus === "settled"
+                              ? "Settled"
+                              : "Pending"}
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden overflow-x-auto md:block">
+              <Table>
+                <TableHeader>
+                  <TableRow className="bg-muted/30 hover:bg-muted/30">
+                    <TableHead>Account / IPO</TableHead>
+                    <TableHead className="w-20 text-center">Lots</TableHead>
+                    <TableHead className="text-right">Bid Amount</TableHead>
+                    <TableHead className="w-28 text-center">Status</TableHead>
+                    <TableHead className="text-right">Your Profit</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {rows.map((app) => {
+                    const account = accountMap.get(app.accountId)
+                    const ipo = ipoMap.get(app.ipoId)
+                    const profit = ipo
+                      ? calculateApplicationProfit(app, ipo, account)
+                      : {
+                          hasRealized: false,
+                          realizedYourProfit: 0,
+                          realizedProfitShared: 0,
+                        }
+
+                    return (
+                      <TableRow key={app.id} className="hover:bg-muted/30">
+                        <TableCell>
+                          <div className="flex flex-col gap-0.5">
+                            <span className="font-medium text-foreground">
+                              {account?.name || "Account"}
+                            </span>
+                            <Link
+                              href={`/ipos/${app.ipoId}`}
+                              className="text-xs text-muted-foreground hover:text-primary hover:underline"
+                            >
+                              {ipo?.companyName || ipo?.name || "IPO"}
+                            </Link>
+                          </div>
+                        </TableCell>
+
+                        <TableCell className="text-center font-mono tabular-nums">
+                          {app.lotsApplied}
+                        </TableCell>
+
+                        <TableCell className="text-right font-mono font-medium text-foreground tabular-nums">
+                          {formatCurrency(app.amountApplied)}
+                        </TableCell>
+
+                        <TableCell className="text-center">
+                          <ApplicationStatusBadge status={app.status} />
+                        </TableCell>
+
+                        <TableCell className="text-right">
+                          {profit.hasRealized ? (
+                            <div className="flex flex-col items-end gap-1">
+                              <GainText
+                                value={profit.realizedYourProfit}
+                                showSign
+                                className="text-sm font-semibold"
+                              />
+                              {account?.type === "other" && (
+                                <Badge
+                                  variant={
+                                    app.settlementStatus === "settled"
+                                      ? "success"
+                                      : "warning"
+                                  }
+                                  className="text-[10px]"
+                                >
+                                  {app.settlementStatus === "settled"
+                                    ? "Settled"
+                                    : "Unsettled"}
+                                </Badge>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="font-mono text-xs text-muted-foreground">
+                              —
+                            </span>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    )
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+          </>
         )}
       </CardContent>
     </Card>

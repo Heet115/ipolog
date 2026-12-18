@@ -48,8 +48,8 @@ export function AccountCard({
 
   return (
     <Card
-      className={`flex flex-col justify-between rounded-none border transition-all hover:border-foreground/40 hover:shadow-xs ${
-        account.archived ? "bg-muted/20 opacity-60" : "bg-card"
+      className={`flex flex-col justify-between rounded-xl border border-border/80 shadow-xs transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-sm ${
+        account.archived ? "bg-muted/20 opacity-65" : "bg-card"
       }`}
     >
       <CardContent className="flex flex-col gap-3.5 p-4">
@@ -104,8 +104,8 @@ export function AccountCard({
               render={
                 <Button
                   variant="ghost"
-                  size="icon-xs"
-                  className="-mt-1.5 -mr-1.5 size-7 text-muted-foreground hover:text-foreground"
+                  size="icon-sm"
+                  className="-mt-1.5 -mr-1.5 text-muted-foreground hover:text-foreground"
                 />
               }
             >
@@ -185,13 +185,13 @@ export function AccountCard({
         </div>
 
         {/* Realized Returns Panel */}
-        <div className="flex flex-col gap-1 rounded-none border border-border/60 bg-muted/20 p-2 text-xs">
+        <div className="flex flex-col gap-1.5 rounded-xl border border-border/70 bg-muted/30 p-3 text-xs">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium text-muted-foreground">
+            <span className="font-medium text-muted-foreground">
               Your Realized Net Profit:
             </span>
             <span
-              className={`font-mono font-bold ${
+              className={`font-mono font-bold tabular-nums ${
                 summary.totalRealizedYourProfit > 0
                   ? "text-success"
                   : summary.totalRealizedYourProfit < 0
@@ -199,12 +199,13 @@ export function AccountCard({
                     : "text-muted-foreground"
               }`}
             >
+              {summary.totalRealizedYourProfit > 0 ? "+" : ""}
               {formatCurrency(summary.totalRealizedYourProfit)}
             </span>
           </div>
 
           {!isMy && (
-            <div className="flex items-center justify-between border-t border-border/40 pt-1 font-mono text-[10px] text-muted-foreground">
+            <div className="flex items-center justify-between border-t border-border/50 pt-1.5 font-mono text-[11px] text-muted-foreground tabular-nums">
               <span>Owner&apos;s Cut ({account.profitSharePercent}%):</span>
               <span
                 className={
@@ -221,23 +222,23 @@ export function AccountCard({
 
         {/* Pending Settlement Alert & Quick Settle */}
         {!isMy && summary.pendingReceivables > 0 && (
-          <div className="flex items-center justify-between gap-2 rounded-none border border-warning/40 bg-warning/10 p-2 text-xs">
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-warning/40 bg-warning/10 p-2.5 text-xs">
             <div className="flex flex-col">
-              <span className="text-[10px] font-medium tracking-wider text-muted-foreground uppercase">
+              <span className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
                 Pending Settlement
               </span>
-              <span className="font-mono font-bold text-foreground">
+              <span className="font-mono font-bold text-foreground tabular-nums">
                 {formatCurrency(summary.pendingReceivables)}
               </span>
             </div>
             {onSettleAll && (
               <Button
                 variant="outline"
-                size="xs"
+                size="sm"
                 onClick={onSettleAll}
-                className="h-6 gap-1 border-warning/50 text-[10px] font-semibold hover:bg-warning/20"
+                className="h-7 gap-1 rounded-lg border-warning/50 bg-background/80 text-xs font-semibold hover:bg-warning/20"
               >
-                <CheckCheck className="size-3 text-success" />
+                <CheckCheck className="size-3.5 text-success" aria-hidden="true" />
                 Settle All ({summary.unsettledSoldApplicationsCount})
               </Button>
             )}

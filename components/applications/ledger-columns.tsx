@@ -88,7 +88,7 @@ export function getLedgerColumns({
               </Link>
               <Badge
                 variant={ipo.type === "sme" ? "secondary" : "outline"}
-                className="rounded-none px-1 py-0 font-mono text-[9px] font-bold uppercase"
+                className="px-1.5 py-0 font-mono text-[10px] font-semibold uppercase"
               >
                 {ipo.type === "sme" ? "SME" : "Main"}
               </Badge>
@@ -127,10 +127,10 @@ export function getLedgerColumns({
             <div className="flex items-center gap-1">
               <Badge
                 variant="outline"
-                className={`rounded-none px-1 py-0 font-mono text-[9px] ${
+                className={`px-1.5 py-0 font-mono text-[10px] ${
                   account.type === "my"
                     ? "border-primary/40 text-primary"
-                    : "border-warning/50 text-warning"
+                    : "border-warning/50 text-warning-foreground"
                 }`}
               >
                 {account.type === "my"
@@ -179,7 +179,7 @@ export function getLedgerColumns({
         return (
           <Badge
             variant="outline"
-            className="rounded-none border-border/80 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider uppercase"
+            className="border-border/80 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider uppercase"
           >
             {config?.shortLabel || cat}
           </Badge>
@@ -251,7 +251,7 @@ export function getLedgerColumns({
         return (
           <Badge
             variant="outline"
-            className={`flex w-fit items-center gap-1.5 rounded-none px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wider ${curr.badgeClass}`}
+            className={`flex w-fit items-center gap-1.5 rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider ${curr.badgeClass}`}
           >
             <Icon className="size-3" />
             <span>{curr.label}</span>
@@ -355,14 +355,14 @@ export function getLedgerColumns({
           <div className="flex justify-end">
             <DropdownMenu>
               <DropdownMenuTrigger
-                className="flex size-7 items-center justify-center rounded-none border border-transparent text-muted-foreground hover:border-border hover:bg-muted/40 hover:text-foreground"
+                className="flex size-8 items-center justify-center rounded-lg border border-transparent text-muted-foreground hover:border-border hover:bg-muted/40 hover:text-foreground"
                 aria-label="Application Actions"
               >
-                <MoreVertical className="size-3.5" />
+                <MoreVertical className="size-4" aria-hidden="true" />
               </DropdownMenuTrigger>
               <DropdownMenuContent
                 align="end"
-                className="w-48 rounded-none text-xs"
+                className="w-48 rounded-xl text-xs"
               >
                 <DropdownMenuGroup>
                   <DropdownMenuItem

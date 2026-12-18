@@ -39,12 +39,12 @@ export function IpoPriceDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[88svh] overflow-y-auto sm:max-w-md md:max-w-lg">
         <DialogHeader className="border-b border-border/60 pb-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-none bg-primary/10 text-primary">
-              <BadgeIndianRupeeIcon className="size-4" />
+          <div className="flex items-center gap-3">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <BadgeIndianRupeeIcon className="size-4.5" aria-hidden="true" />
             </div>
             <div>
-              <DialogTitle className="text-base font-bold">
+              <DialogTitle className="font-heading text-base font-semibold">
                 Update Market Prices — {ipo.name}
               </DialogTitle>
               <DialogDescription className="text-xs">
@@ -135,9 +135,9 @@ function IpoPriceForm({
       )}
 
       {/* Issue Price Reference */}
-      <div className="flex items-center justify-between rounded-none border bg-muted/40 p-3 text-xs">
+      <div className="flex items-center justify-between rounded-xl border border-border/70 bg-muted/40 p-3 text-xs">
         <span className="font-medium text-muted-foreground">Issue Price:</span>
-        <span className="font-bold text-foreground">
+        <span className="font-mono font-bold text-foreground tabular-nums">
           {formatCurrency(ipo.issuePrice)}
         </span>
       </div>
@@ -206,7 +206,7 @@ function IpoPriceForm({
           onClick={onCancel}
           disabled={loading}
           size="sm"
-          className="rounded-none text-xs"
+          className="rounded-lg text-xs"
         >
           Cancel
         </Button>
@@ -214,11 +214,11 @@ function IpoPriceForm({
           type="submit"
           disabled={loading}
           size="sm"
-          className="rounded-none text-xs"
+          className="rounded-lg text-xs"
         >
           {loading && <Spinner data-icon="inline-start" />}
           {loading ? (
-            "Saving..."
+            "Saving…"
           ) : (
             <>
               <BadgeIndianRupeeIcon data-icon="inline-start" />

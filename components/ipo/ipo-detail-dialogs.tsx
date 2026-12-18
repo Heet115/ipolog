@@ -99,7 +99,7 @@ export function IpoDetailDialogs({
           <AlertDialogFooter>
             <AlertDialogCancel
               disabled={deleting}
-              className="rounded-none text-xs"
+              className="rounded-lg text-xs"
             >
               Cancel
             </AlertDialogCancel>
@@ -107,9 +107,9 @@ export function IpoDetailDialogs({
               variant="destructive"
               onClick={onDeleteIpo}
               disabled={deleting}
-              className="rounded-none text-xs"
+              className="rounded-lg text-xs"
             >
-              {deleting ? "Deleting..." : "Delete IPO"}
+              {deleting ? "Deleting…" : "Delete IPO"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

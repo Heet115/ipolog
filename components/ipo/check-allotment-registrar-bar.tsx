@@ -31,10 +31,10 @@ export function CheckAllotmentRegistrarBar({
   onSaveRegistrar,
 }: CheckAllotmentRegistrarBarProps) {
   return (
-    <div className="flex flex-col gap-2.5 rounded-none border border-border/70 bg-muted/20 p-2.5 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-2.5 rounded-xl border border-border/80 bg-muted/25 p-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-center gap-2.5">
-        <div className="flex size-7 shrink-0 items-center justify-center rounded-none border border-border/80 bg-background text-primary">
-          <Building2 className="size-3.5" />
+        <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border/80 bg-background text-primary">
+          <Building2 className="size-4" aria-hidden="true" />
         </div>
         <div className="flex min-w-0 flex-col">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -92,7 +92,7 @@ export function CheckAllotmentRegistrarBar({
             }
             size="sm"
             nativeButton={false}
-            className="h-7 shrink-0 rounded-none bg-primary text-xs font-bold text-primary-foreground hover:bg-primary/90"
+            className="h-8 shrink-0 rounded-lg bg-primary text-xs font-semibold text-primary-foreground hover:bg-primary/90"
           >
             <span>Open Portal</span>
             <ExternalLink className="size-3" data-icon="inline-end" />
@@ -115,7 +115,7 @@ export function CheckAllotmentRegistrarBar({
           variant="outline"
           size="sm"
           nativeButton={false}
-          className="h-7 shrink-0 rounded-none bg-background text-xs font-medium"
+          className="h-8 shrink-0 rounded-lg bg-background text-xs font-medium"
           title="Official BSE Allotment Status Check Portal"
         >
           <span>BSE Check</span>

@@ -8,6 +8,7 @@ import {
   CardTitle,
   CardDescription,
 } from "@/components/ui/card"
+import { GainText } from "@/components/ui/gain-badge"
 import { formatCurrency } from "@/lib/utils/ipo"
 import type {
   IpoMoneySummary,
@@ -36,67 +37,63 @@ export function IpoDetailStats({
       : 0
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       {/* 4-Metric Money State Cards */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {/* Total Applied */}
-        <Card className="rounded-none border border-border/60">
-          <CardContent className="flex flex-col gap-1 p-3.5">
-            <span className="text-[11px] font-medium text-muted-foreground">
+      <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
+        <Card className="rounded-xl border border-border/80 shadow-xs">
+          <CardContent className="flex flex-col gap-1.5 p-4">
+            <span className="text-xs font-medium text-muted-foreground">
               Total Applied
             </span>
-            <p className="font-mono text-lg font-bold text-foreground">
+            <p className="font-mono text-xl font-bold text-foreground tabular-nums">
               {formatCurrency(moneySummary.totalApplied)}
             </p>
-            <span className="truncate text-[10px] text-muted-foreground">
+            <span className="truncate text-xs text-muted-foreground tabular-nums">
               {moneySummary.applicationsCount} Applications (
               {moneySummary.totalLotsApplied} Lots)
             </span>
           </CardContent>
         </Card>
 
-        {/* Currently Blocked */}
-        <Card className="rounded-none border border-border/60">
-          <CardContent className="flex flex-col gap-1 p-3.5">
-            <span className="text-[11px] font-medium text-muted-foreground">
+        <Card className="rounded-xl border border-border/80 shadow-xs">
+          <CardContent className="flex flex-col gap-1.5 p-4">
+            <span className="text-xs font-medium text-muted-foreground">
               Currently Blocked
             </span>
-            <p className="font-mono text-lg font-bold text-foreground">
+            <p className="font-mono text-xl font-bold text-foreground tabular-nums">
               {formatCurrency(moneySummary.blockedAmount)}
             </p>
-            <span className="truncate text-[10px] text-muted-foreground">
+            <span className="truncate text-xs text-muted-foreground tabular-nums">
               {moneySummary.pendingCount} Pending Mandates
             </span>
           </CardContent>
         </Card>
 
-        {/* Total Invested */}
-        <Card className="rounded-none border border-border/60">
-          <CardContent className="flex flex-col gap-1 p-3.5">
-            <span className="text-[11px] font-medium text-muted-foreground">
+        <Card className="rounded-xl border border-border/80 shadow-xs">
+          <CardContent className="flex flex-col gap-1.5 p-4">
+            <span className="text-xs font-medium text-muted-foreground">
               Total Invested
             </span>
-            <p className="font-mono text-lg font-bold text-foreground">
+            <p className="font-mono text-xl font-bold text-foreground tabular-nums">
               {formatCurrency(moneySummary.investedAmount)}
             </p>
-            <span className="truncate text-[10px] text-muted-foreground">
+            <span className="truncate text-xs text-muted-foreground tabular-nums">
               {moneySummary.soldCount > 0
-                ? `${moneySummary.allottedCount} Holding • ${moneySummary.soldCount} Sold (${moneySummary.totalAllottedShares} Sh Total)`
-                : `${moneySummary.allottedCount} Allotted (${moneySummary.totalAllottedShares} Shares)`}
+                ? `${moneySummary.allottedCount} Holding · ${moneySummary.soldCount} Sold (${moneySummary.totalAllottedShares} sh)`
+                : `${moneySummary.allottedCount} Allotted (${moneySummary.totalAllottedShares} sh)`}
             </span>
           </CardContent>
         </Card>
 
-        {/* Allotment Rate */}
-        <Card className="rounded-none border border-border/60">
-          <CardContent className="flex flex-col gap-1 p-3.5">
-            <span className="text-[11px] font-medium text-muted-foreground">
+        <Card className="rounded-xl border border-border/80 shadow-xs">
+          <CardContent className="flex flex-col gap-1.5 p-4">
+            <span className="text-xs font-medium text-muted-foreground">
               Allotment Rate
             </span>
-            <p className="font-mono text-lg font-bold text-foreground">
+            <p className="font-mono text-xl font-bold text-foreground tabular-nums">
               {totalDecided > 0 ? `${winRate.toFixed(0)}%` : "Pending"}
             </p>
-            <span className="truncate text-[10px] text-muted-foreground">
+            <span className="truncate text-xs text-muted-foreground tabular-nums">
               {totalDecided > 0
                 ? `${moneySummary.allottedCount + moneySummary.soldCount} of ${totalDecided} Allotted`
                 : `${moneySummary.pendingCount} Awaiting Allotment`}
@@ -105,60 +102,54 @@ export function IpoDetailStats({
         </Card>
       </div>
 
-      {/* Profit & Return Summary (shown when P&L exists) */}
+      {/* Profit & Return Summary */}
       {profitSummary && profitSummary.hasAnyProfit && (
-        <Card className="rounded-none border border-border/70 bg-card">
-          <CardHeader className="border-b border-border/60 p-4 pb-3">
-            <CardTitle className="flex items-center gap-2 text-sm font-bold">
-              <TrendingUp className="size-4 text-success" />
-              Profit & Return Realization
+        <Card className="rounded-xl border border-border/80 bg-card shadow-xs">
+          <CardHeader className="border-b border-border/60 p-4 pb-3 sm:px-5">
+            <CardTitle className="flex items-center gap-2 font-heading text-sm font-semibold">
+              <TrendingUp className="size-4 text-success" aria-hidden="true" />
+              Profit &amp; Return Realization
             </CardTitle>
             <CardDescription className="text-xs">
-              Realized profits and profit-sharing distributions for this IPO
+              Realized profits and partner distributions for this IPO
             </CardDescription>
           </CardHeader>
-          <CardContent className="p-4">
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="flex flex-col gap-0.5 rounded-none border border-border/50 bg-muted/30 p-3">
-                <span className="block text-[10px] tracking-wider text-muted-foreground uppercase">
+          <CardContent className="p-4 sm:p-5">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="flex flex-col gap-1 rounded-xl bg-muted/35 p-3.5">
+                <span className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
                   Your Net Profit
                 </span>
-                <span
-                  className={`font-mono text-lg font-bold ${
-                    profitSummary.totalRealizedYourProfit > 0
-                      ? "text-success"
-                      : profitSummary.totalRealizedYourProfit < 0
-                        ? "text-destructive"
-                        : "text-foreground"
-                  }`}
-                >
-                  {formatCurrency(profitSummary.totalRealizedYourProfit)}
-                </span>
-                <span className="block text-[10px] text-muted-foreground">
-                  After profit sharing deductions
+                <GainText
+                  value={profitSummary.totalRealizedYourProfit}
+                  showSign
+                  className="text-xl font-bold"
+                />
+                <span className="text-xs text-muted-foreground">
+                  After partner share deductions
                 </span>
               </div>
 
-              <div className="flex flex-col gap-0.5 rounded-none border border-border/50 bg-muted/30 p-3">
-                <span className="block text-[10px] tracking-wider text-muted-foreground uppercase">
-                  Profit Shared (Others)
+              <div className="flex flex-col gap-1 rounded-xl bg-muted/35 p-3.5">
+                <span className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+                  Partner Profit Share
                 </span>
-                <span className="font-mono text-lg font-bold text-warning-foreground">
+                <span className="font-mono text-xl font-bold text-warning-foreground tabular-nums">
                   {formatCurrency(profitSummary.totalRealizedProfitShared)}
                 </span>
-                <span className="block text-[10px] text-muted-foreground">
-                  To account owners
+                <span className="text-xs text-muted-foreground">
+                  Shared with account owners
                 </span>
               </div>
 
-              <div className="flex flex-col gap-0.5 rounded-none border border-border/50 bg-muted/30 p-3">
-                <span className="block text-[10px] tracking-wider text-muted-foreground uppercase">
+              <div className="flex flex-col gap-1 rounded-xl bg-muted/35 p-3.5">
+                <span className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
                   Total Gross Profit
                 </span>
-                <span className="font-mono text-lg font-bold text-foreground">
+                <span className="font-mono text-xl font-bold text-foreground tabular-nums">
                   {formatCurrency(profitSummary.totalRealizedGrossProfit)}
                 </span>
-                <span className="block text-[10px] text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   Total realized return
                 </span>
               </div>

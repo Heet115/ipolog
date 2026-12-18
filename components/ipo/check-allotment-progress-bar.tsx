@@ -31,7 +31,7 @@ export function CheckAllotmentProgressBar({
   onMarkAllPendingNotAllotted,
 }: CheckAllotmentProgressBarProps) {
   return (
-    <div className="flex flex-col gap-2 rounded-none border border-border/70 bg-card p-2.5">
+    <div className="flex flex-col gap-2.5 rounded-xl border border-border/80 bg-card p-3">
       <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2 text-xs">
           <span className="font-semibold text-foreground">
@@ -69,7 +69,7 @@ export function CheckAllotmentProgressBar({
           variant={statusFilter === "all" ? "default" : "outline"}
           size="xs"
           onClick={() => onStatusFilterChange("all")}
-          className="h-6 text-[11px]"
+          className="h-7 rounded-full px-2.5 text-xs"
         >
           All ({totalCount})
         </Button>
@@ -78,7 +78,7 @@ export function CheckAllotmentProgressBar({
           variant={statusFilter === "pending" ? "default" : "outline"}
           size="xs"
           onClick={() => onStatusFilterChange("pending")}
-          className="h-6 rounded-none text-[11px]"
+          className="h-7 rounded-full px-2.5 text-xs"
         >
           <Clock
             className="size-3 text-warning-foreground"
@@ -91,7 +91,7 @@ export function CheckAllotmentProgressBar({
           variant={statusFilter === "allotted" ? "default" : "outline"}
           size="xs"
           onClick={() => onStatusFilterChange("allotted")}
-          className="h-6 rounded-none text-[11px]"
+          className="h-7 rounded-full px-2.5 text-xs"
         >
           <CheckCircle2
             className="size-3 text-success"
@@ -104,7 +104,7 @@ export function CheckAllotmentProgressBar({
           variant={statusFilter === "not_allotted" ? "default" : "outline"}
           size="xs"
           onClick={() => onStatusFilterChange("not_allotted")}
-          className="h-6 text-[11px]"
+          className="h-7 rounded-full px-2.5 text-xs"
         >
           <XCircle
             className="size-3 text-muted-foreground"

@@ -178,14 +178,14 @@ export default function IposPage() {
             </h1>
             <Badge
               variant="secondary"
-              className="rounded-none px-2 py-0.5 font-mono text-[11px]"
+              className="rounded-full px-2.5 py-0.5 font-mono text-xs"
             >
               {activeIpos.length} Active
             </Badge>
             {importedCount > 0 && (
               <Badge
                 variant="outline"
-                className="rounded-none border-primary/30 font-mono text-[10px] text-muted-foreground"
+                className="rounded-full border-primary/30 font-mono text-xs text-muted-foreground"
                 title="Imported IPOs are refreshed automatically every 24 hours"
               >
                 Auto-sync: 24h
@@ -204,7 +204,7 @@ export default function IposPage() {
               size="sm"
               onClick={handleSyncAll}
               disabled={syncingAll}
-              className="rounded-none text-xs"
+              className="rounded-lg text-xs"
             >
               <RefreshCw
                 className={`size-3.5 ${syncingAll ? "animate-spin" : ""}`}
@@ -220,7 +220,7 @@ export default function IposPage() {
           <Button
             size="sm"
             onClick={() => setImportOpen(true)}
-            className="rounded-none text-xs"
+            className="rounded-lg text-xs"
           >
             <Download data-icon="inline-start" />
             Import from Upstox
@@ -251,7 +251,7 @@ export default function IposPage() {
             </span>
             <div className="flex items-center gap-1.5">
               {openCount > 0 && (
-                <span className="size-1.5 animate-pulse rounded-none bg-primary" />
+                <span className="size-2 rounded-full bg-primary" />
               )}
               <span className="font-mono text-xl font-bold text-foreground">
                 {openCount}
@@ -307,7 +307,7 @@ export default function IposPage() {
           <EmptyContent>
             <Button
               size="sm"
-              className="rounded-none"
+              className="rounded-lg"
               onClick={() => {
                 setLoading(true)
                 setFetchError(false)
@@ -336,7 +336,7 @@ export default function IposPage() {
           <EmptyContent className="flex flex-row items-center justify-center gap-2">
             <Button
               size="sm"
-              className="rounded-none"
+              className="rounded-lg"
               onClick={() => setImportOpen(true)}
             >
               <Download data-icon="inline-start" />

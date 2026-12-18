@@ -11,6 +11,8 @@ import {
   ChevronsLeft,
   ChevronsRight,
   X,
+  AlignJustify,
+  Rows3,
 } from "lucide-react"
 import {
   Table,
@@ -26,6 +28,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -38,6 +41,7 @@ import {
   EmptyDescription,
 } from "@/components/ui/empty"
 import { cn } from "@/lib/utils"
+import { useLocalStorage } from "@/hooks/use-local-storage"
 
 export interface DataTableColumn<TData> {
   id: string
@@ -89,6 +93,12 @@ export interface DataTableProps<TData> {
   className?: string
   tableClassName?: string
   bordered?: boolean
+  densityToggle?: boolean
+  renderMobileCard?: (
+    row: TData,
+    index: number,
+    selection?: { selected: boolean; toggle: () => void }
+  ) => React.ReactNode
 }
 
 export function DataTable<TData>({
@@ -115,6 +125,8 @@ export function DataTable<TData>({
   className,
   tableClassName,
   bordered = true,
+  densityToggle,
+  renderMobileCard,
 }: DataTableProps<TData>) {
   const [searchTerm, setSearchTerm] = React.useState("")
   const [sortColumnId, setSortColumnId] = React.useState<string | null>(null)
@@ -123,6 +135,11 @@ export function DataTable<TData>({
   >(null)
   const [currentPage, setCurrentPage] = React.useState(1)
   const [currentPageSize, setCurrentPageSize] = React.useState(pageSize || 10)
+  const [density, setDensity] = useLocalStorage<"comfortable" | "compact">(
+    "ipolog:table-density",
+    "comfortable"
+  )
+  const showDensityToggle = densityToggle ?? Boolean(searchable || pageSize)
 
   // Filtering
   const filteredData = React.useMemo(() => {
@@ -194,12 +211,13 @@ export function DataTable<TData>({
   const totalPages = pageSize
     ? Math.max(1, Math.ceil(sortedData.length / currentPageSize))
     : 1
+  const safeCurrentPage = Math.min(currentPage, totalPages)
 
   const paginatedData = React.useMemo(() => {
     if (!pageSize) return sortedData
-    const start = (currentPage - 1) * currentPageSize
+    const start = (safeCurrentPage - 1) * currentPageSize
     return sortedData.slice(start, start + currentPageSize)
-  }, [sortedData, pageSize, currentPage, currentPageSize])
+  }, [sortedData, pageSize, safeCurrentPage, currentPageSize])
 
   // Handle Sort Toggle
   const handleToggleSort = (columnId: string) => {
@@ -260,21 +278,24 @@ export function DataTable<TData>({
       {(searchable ||
         filterPills ||
         toolbarRight ||
+        showDensityToggle ||
         (selectable && selectedIds && selectedIds.length > 0)) && (
-        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           {/* Left: Search & Filter Pills */}
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
             {searchable && (
-              <div className="relative w-full sm:w-64">
-                <Search className="absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+              <div className="relative w-full sm:w-72">
+                <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
+                  type="text"
+                  aria-label={searchPlaceholder}
                   placeholder={searchPlaceholder}
                   value={searchTerm}
                   onChange={(e) => {
                     setSearchTerm(e.target.value)
                     setCurrentPage(1)
                   }}
-                  className="h-8 bg-background pr-7 pl-8 text-xs"
+                  className="h-9 rounded-lg bg-background pr-8 pl-9 text-sm"
                 />
                 {searchTerm && (
                   <button
@@ -284,9 +305,9 @@ export function DataTable<TData>({
                       setSearchTerm("")
                       setCurrentPage(1)
                     }}
-                    className="absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    className="absolute top-1/2 right-1.5 flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40"
                   >
-                    <X className="size-3" />
+                    <X className="size-3.5" />
                   </button>
                 )}
               </div>
@@ -294,26 +315,31 @@ export function DataTable<TData>({
 
             {/* Filter Pills */}
             {filterPills && filterPills.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div
+                className="flex flex-wrap items-center gap-1.5"
+                role="group"
+                aria-label="Table filters"
+              >
                 {filterPills.map((pill) => (
                   <button
                     key={pill.id}
                     type="button"
+                    aria-pressed={pill.active}
                     onClick={pill.onToggle}
                     className={cn(
-                      "inline-flex items-center gap-1.5 rounded-none border px-2.5 py-1 text-xs font-semibold transition-all",
+                      "inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40",
                       pill.active
-                        ? "border-foreground bg-foreground text-background"
-                        : "border-border bg-background text-muted-foreground hover:bg-muted/40 hover:text-foreground"
+                        ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                        : "border-border bg-card text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                     )}
                   >
                     <span>{pill.label}</span>
                     {pill.count !== undefined && (
                       <span
                         className={cn(
-                          "font-mono text-[10px]",
+                          "font-mono text-[11px] tabular-nums",
                           pill.active
-                            ? "text-background/80"
+                            ? "text-primary-foreground/80"
                             : "text-muted-foreground"
                         )}
                       >
@@ -326,14 +352,14 @@ export function DataTable<TData>({
             )}
           </div>
 
-          {/* Right: Batch Actions or Toolbar Right */}
-          <div className="flex shrink-0 items-center justify-end gap-2">
+          {/* Right: Batch Actions or Density Toggle + Toolbar Right */}
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
             {selectable &&
             selectedIds &&
             selectedIds.length > 0 &&
             batchActions ? (
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold text-foreground">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-semibold text-foreground tabular-nums">
                   {selectedIds.length} selected
                 </span>
                 {batchActions(
@@ -343,17 +369,137 @@ export function DataTable<TData>({
                 )}
               </div>
             ) : (
-              toolbarRight
+              <>
+                {showDensityToggle && (
+                  <div
+                    role="group"
+                    aria-label="Row density"
+                    className="hidden items-center rounded-lg border border-border/80 bg-muted/40 p-0.5 md:inline-flex"
+                  >
+                    <button
+                      type="button"
+                      aria-pressed={density === "comfortable"}
+                      aria-label="Comfortable row density"
+                      title="Comfortable rows"
+                      onClick={() => setDensity("comfortable")}
+                      className={cn(
+                        "inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40",
+                        density === "comfortable"
+                          ? "bg-card text-foreground shadow-xs"
+                          : "text-muted-foreground hover:text-foreground"
+                      )}
+                    >
+                      <AlignJustify className="size-3.5" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={density === "compact"}
+                      aria-label="Compact row density"
+                      title="Compact rows"
+                      onClick={() => setDensity("compact")}
+                      className={cn(
+                        "inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40",
+                        density === "compact"
+                          ? "bg-card text-foreground shadow-xs"
+                          : "text-muted-foreground hover:text-foreground"
+                      )}
+                    >
+                      <Rows3 className="size-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
+                {toolbarRight}
+              </>
             )}
           </div>
         </div>
       )}
 
+      {/* Mobile Card List (when renderMobileCard is supplied) */}
+      {renderMobileCard && (
+        <div className="flex flex-col gap-3 md:hidden">
+          {selectable && paginatedData.length > 0 && !loading && (
+            <label className="flex min-h-11 cursor-pointer items-center justify-between rounded-xl border border-border/80 bg-card px-3.5 py-2 text-sm font-medium">
+              <span className="flex items-center gap-2.5">
+                <Checkbox
+                  checked={isAllSelected}
+                  indeterminate={isSomeSelected}
+                  onCheckedChange={toggleSelectAll}
+                  aria-label="Select all on page"
+                />
+                <span>Select all on page</span>
+              </span>
+              {selectedIds && selectedIds.length > 0 && (
+                <span className="font-mono text-xs text-primary tabular-nums">
+                  {selectedIds.length} selected
+                </span>
+              )}
+            </label>
+          )}
+
+          {loading ? (
+            Array.from({ length: 3 }).map((_, i) => (
+              <div
+                key={i}
+                className="flex animate-pulse flex-col gap-3 rounded-xl border border-border/80 bg-card p-4"
+              >
+                <div className="h-4 w-2/5 rounded-md bg-muted/60" />
+                <div className="h-3 w-4/5 rounded-md bg-muted/50" />
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <div className="h-8 rounded-md bg-muted/40" />
+                  <div className="h-8 rounded-md bg-muted/40" />
+                </div>
+              </div>
+            ))
+          ) : paginatedData.length === 0 ? (
+            <div className="rounded-xl border border-border/80 bg-card p-8">
+              <Empty className="border-0 p-0">
+                <EmptyHeader>
+                  {emptyIcon && <EmptyMedia>{emptyIcon}</EmptyMedia>}
+                  <EmptyTitle>{emptyTitle}</EmptyTitle>
+                  <EmptyDescription>{emptyDescription}</EmptyDescription>
+                </EmptyHeader>
+                {emptyAction && <div className="mt-3">{emptyAction}</div>}
+              </Empty>
+            </div>
+          ) : (
+            paginatedData.map((row, index) => {
+              const rowKey = keyExtractor(row, index)
+              const isSelected = Boolean(
+                selectedIds && selectedIds.includes(rowKey)
+              )
+              return (
+                <React.Fragment key={rowKey}>
+                  {renderMobileCard(
+                    row,
+                    index,
+                    selectable
+                      ? {
+                          selected: isSelected,
+                          toggle: () => toggleSelectRow(rowKey),
+                        }
+                      : undefined
+                  )}
+                </React.Fragment>
+              )
+            })
+          )}
+
+          {footer && (
+            <div className="overflow-hidden rounded-xl border border-border/80 bg-card">
+              {footer}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Main Table Container */}
       <div
+        data-density={density}
         className={cn(
-          "min-w-0 overflow-x-auto rounded-none bg-card",
-          bordered && "border border-border/80"
+          "min-w-0 overflow-x-auto rounded-xl bg-card",
+          bordered && "border border-border/80 shadow-xs",
+          renderMobileCard && "hidden md:block"
         )}
       >
         <Table className={tableClassName}>
@@ -382,8 +528,17 @@ export function DataTable<TData>({
                 return (
                   <TableHead
                     key={col.id}
+                    aria-sort={
+                      isSortable
+                        ? isSorted
+                          ? sortDirection === "asc"
+                            ? "ascending"
+                            : "descending"
+                          : "none"
+                        : undefined
+                    }
                     className={cn(
-                      "h-9 text-xs font-semibold tracking-wider text-muted-foreground uppercase select-none",
+                      "text-xs font-semibold tracking-wider text-muted-foreground uppercase select-none",
                       col.align === "right" && "text-right",
                       col.align === "center" && "text-center",
                       col.headClassName
@@ -394,7 +549,7 @@ export function DataTable<TData>({
                         type="button"
                         onClick={() => handleToggleSort(col.id)}
                         className={cn(
-                          "inline-flex items-center gap-1 font-semibold transition-colors hover:text-foreground",
+                          "inline-flex items-center gap-1 rounded px-1 py-0.5 font-semibold transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40",
                           col.align === "right" && "ml-auto flex-row-reverse",
                           col.align === "center" && "mx-auto",
                           isSorted && "text-foreground"
@@ -504,7 +659,7 @@ export function DataTable<TData>({
                         <TableCell
                           key={col.id}
                           className={cn(
-                            "py-2.5 text-xs",
+                            "text-sm [[data-density=compact]_&]:text-xs",
                             col.align === "right" && "text-right",
                             col.align === "center" && "text-center",
                             col.className
@@ -528,18 +683,19 @@ export function DataTable<TData>({
       {/* Pagination Footer */}
       {pageSize && totalPages > 1 && (
         <div className="flex flex-col gap-2 pt-1 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <div>
+          <div className="tabular-nums">
             Showing{" "}
-            <strong>
-              {(currentPage - 1) * currentPageSize + 1}–
-              {Math.min(currentPage * currentPageSize, sortedData.length)}
+            <strong className="text-foreground">
+              {(safeCurrentPage - 1) * currentPageSize + 1}–
+              {Math.min(safeCurrentPage * currentPageSize, sortedData.length)}
             </strong>{" "}
-            of <strong>{sortedData.length}</strong> records
+            of <strong className="text-foreground">{sortedData.length}</strong>{" "}
+            records
           </div>
 
           <div className="flex items-center gap-1.5 self-end sm:self-auto">
             {pageSizeOptions.length > 1 && (
-              <div className="mr-2 flex items-center gap-1.5 text-[11px]">
+              <div className="mr-2 flex items-center gap-1.5 text-xs">
                 <span className="text-muted-foreground">Rows:</span>
                 <Select
                   value={String(currentPageSize)}
@@ -552,19 +708,21 @@ export function DataTable<TData>({
                 >
                   <SelectTrigger
                     size="sm"
-                    className="h-7 w-[68px] gap-1 rounded-none px-2 font-mono text-xs font-medium"
+                    className="h-8 w-[72px] gap-1 rounded-lg px-2.5 font-mono text-xs font-medium"
                     aria-label="Rows per page"
                   >
                     <SelectValue>
                       {(val) => val || String(currentPageSize)}
                     </SelectValue>
                   </SelectTrigger>
-                  <SelectContent className="w-[68px] min-w-[68px]">
-                    {pageSizeOptions.map((opt) => (
-                      <SelectItem key={opt} value={String(opt)}>
-                        {opt}
-                      </SelectItem>
-                    ))}
+                  <SelectContent className="w-[72px] min-w-[72px]">
+                    <SelectGroup>
+                      {pageSizeOptions.map((opt) => (
+                        <SelectItem key={opt} value={String(opt)}>
+                          {opt}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
                   </SelectContent>
                 </Select>
               </div>
@@ -572,9 +730,9 @@ export function DataTable<TData>({
 
             <Button
               variant="outline"
-              size="icon-xs"
+              size="icon-sm"
               onClick={() => setCurrentPage(1)}
-              disabled={currentPage <= 1}
+              disabled={safeCurrentPage <= 1}
               title="First Page"
               aria-label="First Page"
             >
@@ -582,24 +740,28 @@ export function DataTable<TData>({
             </Button>
             <Button
               variant="outline"
-              size="icon-xs"
-              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              disabled={currentPage <= 1}
+              size="icon-sm"
+              onClick={() =>
+                setCurrentPage((p) => Math.max(1, Math.min(p, totalPages) - 1))
+              }
+              disabled={safeCurrentPage <= 1}
               title="Previous Page"
               aria-label="Previous Page"
             >
               <ChevronLeft className="size-3.5" />
             </Button>
 
-            <span className="px-2 font-mono font-semibold text-foreground">
-              {currentPage} / {totalPages}
+            <span className="px-2 font-mono text-xs font-semibold text-foreground tabular-nums">
+              {safeCurrentPage} / {totalPages}
             </span>
 
             <Button
               variant="outline"
-              size="icon-xs"
-              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-              disabled={currentPage >= totalPages}
+              size="icon-sm"
+              onClick={() =>
+                setCurrentPage((p) => Math.min(totalPages, p + 1))
+              }
+              disabled={safeCurrentPage >= totalPages}
               title="Next Page"
               aria-label="Next Page"
             >
@@ -607,9 +769,9 @@ export function DataTable<TData>({
             </Button>
             <Button
               variant="outline"
-              size="icon-xs"
+              size="icon-sm"
               onClick={() => setCurrentPage(totalPages)}
-              disabled={currentPage >= totalPages}
+              disabled={safeCurrentPage >= totalPages}
               title="Last Page"
               aria-label="Last Page"
             >

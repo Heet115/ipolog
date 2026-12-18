@@ -52,11 +52,11 @@ export function BankAccountCard({
   return (
     <Card
       className={cn(
-        "flex flex-col justify-between rounded-none border transition-all hover:border-foreground/40 hover:shadow-xs",
+        "flex flex-col justify-between rounded-xl border border-border/80 shadow-xs transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-sm",
         bank.archived
-          ? "bg-muted/20 opacity-60"
+          ? "bg-muted/20 opacity-65"
           : isExceeded
-            ? "border-destructive/60 bg-card shadow-xs"
+            ? "border-destructive/50 bg-card shadow-xs"
             : "bg-card"
       )}
     >
@@ -173,11 +173,11 @@ export function BankAccountCard({
         </div>
 
         {/* Total Capital Committed */}
-        <div className="flex items-center justify-between rounded-none border border-border/60 bg-muted/20 px-2.5 py-1.5 text-xs">
-          <span className="text-[11px] font-medium text-muted-foreground">
+        <div className="flex items-center justify-between rounded-xl border border-border/70 bg-muted/30 px-3 py-2 text-xs">
+          <span className="font-medium text-muted-foreground">
             Total Active Funds:
           </span>
-          <span className="font-mono font-bold text-foreground">
+          <span className="font-mono font-bold text-foreground tabular-nums">
             {formatCurrency(summary.blockedAmount + summary.investedAmount)}
           </span>
         </div>
@@ -186,12 +186,12 @@ export function BankAccountCard({
         {hasLimit && (
           <div
             className={cn(
-              "flex flex-col gap-1.5 rounded-none border p-2 text-xs",
+              "flex flex-col gap-2 rounded-xl border p-3 text-xs",
               isExceeded
-                ? "border-destructive/50 bg-destructive/10"
+                ? "border-destructive/45 bg-destructive/8"
                 : isNear
                   ? "border-warning/40 bg-warning/10"
-                  : "border-border/60 bg-muted/20"
+                  : "border-border/70 bg-muted/25"
             )}
           >
             <div className="flex items-center justify-between text-[11px]">

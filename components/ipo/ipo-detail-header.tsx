@@ -11,6 +11,8 @@ import {
   RefreshCw,
   Check,
   BadgeIndianRupeeIcon,
+  TrendingUp,
+  TrendingDown,
 } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -22,6 +24,7 @@ import {
   formatSyncFreshness,
   getIpoStatus,
 } from "@/lib/utils/ipo"
+import { cn } from "@/lib/utils"
 import type { Ipo } from "@/types"
 
 interface TimelineStep {
@@ -55,57 +58,68 @@ export function IpoDetailHeader({
   onToggleArchive,
   onOpenDeleteDialog,
 }: IpoDetailHeaderProps) {
+  const listingPct =
+    ipo.listingPrice != null && ipo.listingPrice > 0 && ipo.issuePrice > 0
+      ? ((ipo.listingPrice - ipo.issuePrice) / ipo.issuePrice) * 100
+      : null
+
+  const cmpPct =
+    ipo.currentPrice != null && ipo.currentPrice > 0 && ipo.issuePrice > 0
+      ? ((ipo.currentPrice - ipo.issuePrice) / ipo.issuePrice) * 100
+      : null
+
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       {/* Top Breadcrumb & Quick Actions Bar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Link
           href="/ipos"
-          className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
-          <ArrowLeft className="size-3.5" />
-          Back to My IPOs
+          <ArrowLeft className="size-4" aria-hidden="true" />
+          Back to IPOs
         </Link>
 
         <div className="flex flex-wrap items-center gap-2">
           {Boolean(ipo.externalId) && !ipo.archived && (
             <Button
               variant="outline"
-              size="xs"
+              size="sm"
               onClick={onRefreshData}
               disabled={syncing}
-              className="h-7 text-xs"
+              className="h-8 rounded-lg text-xs"
             >
               <RefreshCw
-                className={`size-3.5 ${syncing ? "animate-spin" : ""}`}
+                className={cn("size-3.5", syncing && "animate-spin")}
                 data-icon="inline-start"
+                aria-hidden="true"
               />
-              {syncing ? "Syncing..." : "Refresh Data"}
+              {syncing ? "Syncing…" : "Refresh Data"}
             </Button>
           )}
           <Button
             variant="outline"
-            size="xs"
+            size="sm"
             onClick={onOpenPriceDialog}
-            className="h-7 text-xs"
+            className="h-8 rounded-lg text-xs"
           >
             <BadgeIndianRupeeIcon data-icon="inline-start" />
             Market Prices
           </Button>
           <Button
             variant="outline"
-            size="xs"
+            size="sm"
             onClick={onOpenEditDialog}
-            className="h-7 text-xs"
+            className="h-8 rounded-lg text-xs"
           >
             <Edit2 data-icon="inline-start" />
             Edit IPO
           </Button>
           <Button
             variant="outline"
-            size="xs"
+            size="sm"
             onClick={onToggleArchive}
-            className="h-7 text-xs"
+            className="h-8 rounded-lg text-xs"
           >
             {ipo.archived ? (
               <>
@@ -121,9 +135,9 @@ export function IpoDetailHeader({
           </Button>
           <Button
             variant="destructive"
-            size="xs"
+            size="sm"
             onClick={onOpenDeleteDialog}
-            className="h-7 text-xs"
+            className="h-8 rounded-lg text-xs"
           >
             <Trash2 data-icon="inline-start" />
             Delete
@@ -131,31 +145,26 @@ export function IpoDetailHeader({
         </div>
       </div>
 
-      {/* Main IPO Header Hero Card */}
-      <Card className="rounded-none border border-border/70 bg-card">
-        <CardContent className="flex flex-col gap-5 p-4 sm:p-6">
+      {/* Main IPO Hero Card */}
+      <Card className="rounded-2xl border border-border/80 bg-card shadow-xs">
+        <CardContent className="flex flex-col gap-5 p-5 sm:p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl font-bold text-foreground sm:text-2xl">
+                <h1 className="font-heading text-xl font-bold tracking-tight text-foreground sm:text-2xl">
                   {ipo.name}
                 </h1>
                 <Badge
                   variant={ipo.type === "sme" ? "secondary" : "outline"}
-                  className="px-1.5 py-0 font-mono text-[10px] uppercase"
+                  className="font-mono text-[10px] uppercase"
                 >
                   {ipo.type}
                 </Badge>
-                <Badge
-                  variant={statusInfo.variant}
-                  className="px-1.5 py-0 text-[10px] font-normal"
-                >
-                  {statusInfo.label}
-                </Badge>
+                <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
                 {ipo.provider && (
                   <Badge
                     variant="outline"
-                    className="border-primary/40 px-1.5 py-0 font-mono text-[10px] text-primary uppercase"
+                    className="border-primary/40 bg-primary/5 font-mono text-[10px] text-primary uppercase"
                   >
                     {ipo.provider}
                   </Badge>
@@ -163,29 +172,23 @@ export function IpoDetailHeader({
                 {ipo.registrar && (
                   <Badge
                     variant="outline"
-                    className="border-primary/40 px-1.5 py-0 font-mono text-[10px] text-primary"
+                    className="border-primary/35 text-xs text-primary"
                   >
-                    Registrar: {ipo.registrar}
+                    {ipo.registrar}
                   </Badge>
                 )}
-                {ipo.archived && (
-                  <Badge
-                    variant="outline"
-                    className="px-1.5 py-0 font-mono text-[10px]"
-                  >
-                    Archived
-                  </Badge>
-                )}
+                {ipo.archived && <Badge variant="secondary">Archived</Badge>}
               </div>
+
               {ipo.companyName && (
-                <p className="font-mono text-xs text-muted-foreground">
+                <p className="text-xs text-muted-foreground sm:text-sm">
                   {ipo.companyName}
                   {ipo.lastSyncedAt && (
                     <span
-                      className="ml-2 text-[11px] text-muted-foreground/80"
+                      className="ml-2 font-mono text-xs text-muted-foreground/80"
                       title={`Last synced: ${formatDate(ipo.lastSyncedAt)}`}
                     >
-                      • Auto-refreshed ({formatSyncFreshness(ipo.lastSyncedAt)})
+                      · Auto-refreshed ({formatSyncFreshness(ipo.lastSyncedAt)})
                     </span>
                   )}
                 </p>
@@ -193,55 +196,75 @@ export function IpoDetailHeader({
             </div>
 
             {/* Price Highlights */}
-            <div className="flex flex-wrap items-center gap-4 sm:text-right">
+            <div className="flex flex-wrap items-center gap-5 sm:text-right">
               <div>
-                <span className="block text-[10px] tracking-wider text-muted-foreground uppercase">
+                <span className="block text-[11px] font-medium text-muted-foreground uppercase">
                   Issue Price
                 </span>
-                <span className="font-mono text-lg font-bold text-foreground sm:text-xl">
+                <span className="font-mono text-xl font-bold text-foreground tabular-nums">
                   {formatCurrency(ipo.issuePrice)}
                 </span>
-                <span className="block font-mono text-[11px] text-muted-foreground">
+                <span className="block font-mono text-xs text-muted-foreground tabular-nums">
                   {ipo.lotSize} sh / lot
                 </span>
               </div>
 
               {ipo.listingPrice != null && ipo.listingPrice > 0 && (
-                <div className="border-t border-border/60 pt-2 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
-                  <span className="block text-[10px] tracking-wider text-muted-foreground uppercase">
+                <div className="border-l border-border/60 pl-5">
+                  <span className="block text-[11px] font-medium text-muted-foreground uppercase">
                     Listing Price
                   </span>
-                  <span className="font-mono text-lg font-bold text-success sm:text-xl">
+                  <span
+                    className={cn(
+                      "font-mono text-xl font-bold tabular-nums",
+                      (listingPct ?? 0) >= 0
+                        ? "text-success"
+                        : "text-destructive"
+                    )}
+                  >
                     {formatCurrency(ipo.listingPrice)}
                   </span>
-                  {ipo.issuePrice > 0 && (
-                    <span className="block font-mono text-[11px] text-success">
-                      {ipo.listingPrice >= ipo.issuePrice ? "+" : ""}
-                      {(
-                        ((ipo.listingPrice - ipo.issuePrice) / ipo.issuePrice) *
-                        100
-                      ).toFixed(1)}
-                      % Gain
+                  {listingPct !== null && (
+                    <span
+                      className={cn(
+                        "inline-flex items-center gap-1 font-mono text-xs font-medium tabular-nums sm:justify-end",
+                        listingPct >= 0 ? "text-success" : "text-destructive"
+                      )}
+                    >
+                      {listingPct >= 0 ? (
+                        <TrendingUp className="size-3" aria-hidden="true" />
+                      ) : (
+                        <TrendingDown className="size-3" aria-hidden="true" />
+                      )}
+                      {listingPct >= 0 ? "+" : ""}
+                      {listingPct.toFixed(1)}%
                     </span>
                   )}
                 </div>
               )}
 
               {ipo.currentPrice != null && ipo.currentPrice > 0 && (
-                <div className="border-t border-border/60 pt-2 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
-                  <span className="block text-[10px] tracking-wider text-muted-foreground uppercase">
+                <div className="border-l border-border/60 pl-5">
+                  <span className="block text-[11px] font-medium text-muted-foreground uppercase">
                     Current (CMP)
                   </span>
-                  <span className="font-mono text-lg font-bold text-foreground sm:text-xl">
+                  <span className="font-mono text-xl font-bold text-foreground tabular-nums">
                     {formatCurrency(ipo.currentPrice)}
                   </span>
-                  {ipo.issuePrice > 0 && (
-                    <span className="block font-mono text-[11px] text-muted-foreground">
-                      {(
-                        ((ipo.currentPrice - ipo.issuePrice) / ipo.issuePrice) *
-                        100
-                      ).toFixed(1)}
-                      % vs Issue
+                  {cmpPct !== null && (
+                    <span
+                      className={cn(
+                        "inline-flex items-center gap-1 font-mono text-xs font-medium tabular-nums sm:justify-end",
+                        cmpPct >= 0 ? "text-success" : "text-destructive"
+                      )}
+                    >
+                      {cmpPct >= 0 ? (
+                        <TrendingUp className="size-3" aria-hidden="true" />
+                      ) : (
+                        <TrendingDown className="size-3" aria-hidden="true" />
+                      )}
+                      {cmpPct >= 0 ? "+" : ""}
+                      {cmpPct.toFixed(1)}% vs issue
                     </span>
                   )}
                 </div>
@@ -250,12 +273,12 @@ export function IpoDetailHeader({
           </div>
 
           {/* Quick Specs Grid */}
-          <div className="grid grid-cols-2 gap-3 rounded-none border border-border/50 bg-muted/40 p-3 text-xs sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 rounded-xl bg-muted/40 p-4 text-xs sm:grid-cols-4">
             <div>
               <span className="block text-[11px] text-muted-foreground">
                 Lot Size
               </span>
-              <span className="font-mono font-semibold text-foreground">
+              <span className="font-mono text-sm font-semibold text-foreground tabular-nums">
                 {ipo.lotSize} shares
               </span>
             </div>
@@ -264,7 +287,7 @@ export function IpoDetailHeader({
               <span className="block text-[11px] text-muted-foreground">
                 1 Lot Mandate
               </span>
-              <span className="font-mono font-bold text-foreground">
+              <span className="font-mono text-sm font-semibold text-foreground tabular-nums">
                 {formatCurrency(minAmount)}
               </span>
             </div>
@@ -273,9 +296,9 @@ export function IpoDetailHeader({
               <span className="block text-[11px] text-muted-foreground">
                 Price Band
               </span>
-              <span className="font-mono font-semibold text-foreground">
+              <span className="font-mono text-sm font-semibold text-foreground tabular-nums">
                 {ipo.priceBandMin && ipo.priceBandMax
-                  ? `₹${ipo.priceBandMin} - ₹${ipo.priceBandMax}`
+                  ? `₹${ipo.priceBandMin} – ₹${ipo.priceBandMax}`
                   : "Fixed Price"}
               </span>
             </div>
@@ -284,7 +307,7 @@ export function IpoDetailHeader({
               <span className="block text-[11px] text-muted-foreground">
                 Category
               </span>
-              <span className="font-semibold text-foreground capitalize">
+              <span className="text-sm font-semibold text-foreground">
                 {ipo.type === "mainboard" ? "Mainboard Issue" : "SME Issue"}
               </span>
             </div>
@@ -295,22 +318,28 @@ export function IpoDetailHeader({
             ipo.closeDate ||
             ipo.allotmentDate ||
             ipo.listingDate) && (
-            <div className="rounded-none border border-border/40 bg-muted/20 p-3">
-              <span className="mb-2 block text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
-                Timeline & Milestones
+            <div className="rounded-xl border border-border/60 bg-muted/20 p-4">
+              <span className="mb-2.5 block text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                Timeline &amp; Milestones
               </span>
               <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
                 {timelineSteps.map((step) => (
                   <div key={step.label} className="flex flex-col gap-0.5">
-                    <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                       {step.done ? (
-                        <Check className="size-3 shrink-0 text-success" />
+                        <Check
+                          className="size-3.5 shrink-0 text-success"
+                          aria-hidden="true"
+                        />
                       ) : (
-                        <Calendar className="size-3 shrink-0" />
+                        <Calendar
+                          className="size-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
                       )}
                       <span>{step.label}</span>
                     </div>
-                    <span className="pl-4.5 font-mono text-[11px] font-semibold text-foreground">
+                    <span className="pl-5 font-mono text-xs font-semibold text-foreground tabular-nums">
                       {formatDate(step.date)}
                     </span>
                   </div>
@@ -320,8 +349,8 @@ export function IpoDetailHeader({
           )}
 
           {ipo.notes && (
-            <p className="rounded-none border border-border/40 bg-muted/30 p-2.5 text-xs text-muted-foreground">
-              <strong className="text-foreground">Notes: </strong>
+            <p className="rounded-xl border border-border/60 bg-muted/25 px-3.5 py-2.5 text-xs text-muted-foreground">
+              <strong className="font-semibold text-foreground">Notes: </strong>
               {ipo.notes}
             </p>
           )}

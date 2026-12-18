@@ -1,19 +1,13 @@
 "use client"
 
-import { Layers } from "lucide-react"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
+import { WorkflowSheet } from "@/components/ui/workflow-sheet"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { useBulkApplication } from "@/hooks/use-bulk-application"
 import { BulkApplicationStepAccounts } from "@/components/applications/bulk-application-step-accounts"
 import { BulkApplicationStepConfig } from "@/components/applications/bulk-application-step-config"
 import { BulkApplicationPanModal } from "@/components/applications/bulk-application-pan-modal"
+import { cn } from "@/lib/utils"
 import type { Ipo, ApplicationAccount, BankAccount, Application } from "@/types"
 
 interface BulkApplicationDialogProps {
@@ -38,27 +32,27 @@ export function BulkApplicationDialog({
   onSuccess,
 }: BulkApplicationDialogProps) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[88svh] overflow-y-auto sm:max-w-2xl md:max-w-3xl lg:max-w-4xl">
-        <BulkApplicationForm
-          key={ipo.id}
-          userId={userId}
-          ipo={ipo}
-          existingApplications={existingApplications}
-          accounts={accounts}
-          bankAccounts={bankAccounts}
-          onCancel={() => onOpenChange(false)}
-          onSuccess={() => {
-            onOpenChange(false)
-            onSuccess()
-          }}
-        />
-      </DialogContent>
-    </Dialog>
+    <BulkApplicationSheet
+      key={ipo.id}
+      open={open}
+      onOpenChange={onOpenChange}
+      userId={userId}
+      ipo={ipo}
+      existingApplications={existingApplications}
+      accounts={accounts}
+      bankAccounts={bankAccounts}
+      onCancel={() => onOpenChange(false)}
+      onSuccess={() => {
+        onOpenChange(false)
+        onSuccess()
+      }}
+    />
   )
 }
 
-function BulkApplicationForm({
+function BulkApplicationSheet({
+  open,
+  onOpenChange,
   userId,
   ipo,
   existingApplications,
@@ -67,6 +61,8 @@ function BulkApplicationForm({
   onCancel,
   onSuccess,
 }: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
   userId: string
   ipo: Ipo
   existingApplications: Application[]
@@ -137,37 +133,61 @@ function BulkApplicationForm({
   })
 
   return (
-    <div className="flex flex-col gap-4">
-      <DialogHeader className="border-b border-border/60 pb-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-none bg-primary/10 text-primary">
-              <Layers className="size-4" />
-            </div>
-            <div>
-              <DialogTitle className="text-base font-bold">
-                Record Applications — {ipo.name}
-              </DialogTitle>
-              <DialogDescription className="text-xs">
-                {step === 1
-                  ? "Select investor accounts, bidding category, and funding banks"
-                  : "Review application lots, verify ASBA limits, and submit"}
-              </DialogDescription>
-            </div>
-          </div>
-          <Badge variant="outline" className="rounded-none font-mono text-xs">
-            Step {step} of 2
-          </Badge>
+    <WorkflowSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      size="4xl"
+      title={`Record Applications — ${ipo.name}`}
+      badge={
+        <Badge variant="outline" className="font-mono text-xs">
+          Step {step} of 2
+        </Badge>
+      }
+      description={
+        step === 1
+          ? "Select investor accounts, bidding quota category, and funding banks"
+          : "Review individual lots, check ASBA limits, and submit batch"
+      }
+      bodyClassName="flex flex-col gap-4"
+    >
+      {/* Clean 2-Step Progress Strip */}
+      <div className="grid grid-cols-2 gap-2 rounded-xl bg-muted/40 p-1.5 text-xs">
+        <button
+          type="button"
+          onClick={() => step === 2 && setStep(1)}
+          className={cn(
+            "flex items-center justify-center gap-2 rounded-lg px-3 py-1.5 font-medium transition-colors",
+            step === 1
+              ? "bg-card text-foreground shadow-xs"
+              : "text-muted-foreground hover:text-foreground"
+          )}
+        >
+          <span className="flex size-5 items-center justify-center rounded-full bg-primary/12 font-mono text-[11px] font-semibold text-primary">
+            1
+          </span>
+          <span>Select Accounts</span>
+        </button>
+        <div
+          className={cn(
+            "flex items-center justify-center gap-2 rounded-lg px-3 py-1.5 font-medium",
+            step === 2
+              ? "bg-card text-foreground shadow-xs"
+              : "text-muted-foreground"
+          )}
+        >
+          <span className="flex size-5 items-center justify-center rounded-full bg-primary/12 font-mono text-[11px] font-semibold text-primary">
+            2
+          </span>
+          <span>Configure &amp; Review</span>
         </div>
-      </DialogHeader>
+      </div>
 
       {error && (
-        <Alert variant="destructive">
+        <Alert variant="destructive" role="alert" className="rounded-xl">
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
 
-      {/* STEP 1: Account Selection */}
       {step === 1 && (
         <BulkApplicationStepAccounts
           activeAccounts={activeAccounts}
@@ -200,7 +220,6 @@ function BulkApplicationForm({
         />
       )}
 
-      {/* STEP 2: Configure & Review */}
       {step === 2 && (
         <BulkApplicationStepConfig
           ipo={ipo}
@@ -238,7 +257,6 @@ function BulkApplicationForm({
         />
       )}
 
-      {/* Duplicate PAN Submission Confirmation Modal */}
       <BulkApplicationPanModal
         open={showDuplicatePanConfirm}
         onOpenChange={setShowDuplicatePanConfirm}
@@ -248,6 +266,6 @@ function BulkApplicationForm({
         onCancel={() => setShowDuplicatePanConfirm(false)}
         onConfirm={executeSubmission}
       />
-    </div>
+    </WorkflowSheet>
   )
 }

@@ -56,7 +56,7 @@ export function AccountReorderPanel({
   moveToExtreme,
 }: AccountReorderPanelProps) {
   return (
-    <div className="flex flex-col gap-4 rounded-none border border-border bg-card p-4">
+    <div className="flex flex-col gap-4 rounded-xl border border-border/80 bg-card p-5 shadow-xs">
       {/* Header */}
       <div className="flex flex-col gap-3 border-b border-border/60 pb-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-1">
@@ -254,7 +254,7 @@ export function AccountReorderPanel({
                       e.target.value = `${index + 1}`
                     }
                   }}
-                  className="size-7 shrink-0 rounded-none border border-border/70 bg-muted/30 text-center font-mono text-xs font-bold text-foreground focus:border-primary focus:outline-none"
+                  className="size-8 shrink-0 rounded-lg border border-border/80 bg-muted/35 text-center font-mono text-xs font-semibold text-foreground focus-visible:border-ring focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40"
                   title="Edit number and press Enter to jump to position"
                   aria-label={`Position for ${account.name}`}
                 />

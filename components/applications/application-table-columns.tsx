@@ -14,6 +14,7 @@ import {
 import type { DataTableColumn } from "@/components/ui/data-table"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { GainText } from "@/components/ui/gain-badge"
 import { ApplicationStatusBadge } from "@/components/applications/application-status-badge"
 import {
   DropdownMenu,
@@ -226,12 +227,14 @@ export function getApplicationTableColumns({
           const isSettled = app.settlementStatus === "settled"
 
           return (
-            <div className="flex flex-col items-end gap-0.5">
-              <span className="font-mono text-xs font-bold text-success">
-                {formatCurrency(profit.realizedYourProfit)}
-              </span>
+            <div className="flex flex-col items-end gap-1">
+              <GainText
+                value={profit.realizedYourProfit}
+                showSign
+                className="text-xs font-semibold"
+              />
               {profit.realizedProfitShared > 0 && (
-                <span className="font-mono text-[10px] text-muted-foreground">
+                <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
                   Shared: {formatCurrency(profit.realizedProfitShared)}
                 </span>
               )}
@@ -242,7 +245,7 @@ export function getApplicationTableColumns({
                     e.stopPropagation()
                     onToggleSettlement(app)
                   }}
-                  className="mt-0.5 inline-flex cursor-pointer items-center gap-1"
+                  className="mt-0.5 inline-flex cursor-pointer items-center gap-1 rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40"
                   title={
                     isSettled
                       ? "Click to revert to pending"
@@ -251,7 +254,7 @@ export function getApplicationTableColumns({
                 >
                   <Badge
                     variant={isSettled ? "success" : "warning"}
-                    className="px-1.5 py-0 text-[9px] font-medium tracking-tight transition-opacity hover:opacity-80"
+                    className="px-2 py-0 text-[10px] font-medium transition-opacity hover:opacity-80"
                   >
                     {isSettled ? "Settled" : "Unsettled"}
                   </Badge>

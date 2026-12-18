@@ -145,7 +145,7 @@ export function BulkApplicationStepConfig({
   return (
     <div className="flex flex-col gap-4">
       {/* Global Defaults Bar */}
-      <div className="grid grid-cols-1 gap-3 rounded-none border bg-muted/40 p-3 text-xs sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 rounded-xl border border-border/80 bg-muted/35 p-3.5 text-xs sm:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-1">
           <label
             htmlFor="bulk-global-quota"
@@ -214,7 +214,7 @@ export function BulkApplicationStepConfig({
           <label className="block truncate text-[11px] font-semibold text-muted-foreground">
             Apply Lots to All
           </label>
-          <div className="flex h-8 items-center rounded-none border bg-background px-1">
+          <div className="flex h-9 items-center rounded-lg border border-border/80 bg-background px-1">
             <button
               type="button"
               disabled={defaultLots <= 1}
@@ -283,7 +283,10 @@ export function BulkApplicationStepConfig({
 
       {/* ASBA Limit Warning for Current Batch */}
       {bankAsbaBreaches.length > 0 && (
-        <div className="flex flex-col gap-1.5 rounded-none border border-destructive/60 bg-destructive/10 p-2.5 text-xs">
+        <div
+          role="alert"
+          className="flex flex-col gap-1.5 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-xs"
+        >
           <div className="flex items-center gap-1.5 font-bold text-destructive">
             <AlertTriangle className="size-3.5 shrink-0" />
             <span>
@@ -324,8 +327,11 @@ export function BulkApplicationStepConfig({
 
       {/* Duplicate PAN Warning for Current Batch */}
       {hasDuplicatePanIssues && (
-        <div className="flex flex-col gap-1.5 rounded-none border border-amber-500/60 bg-amber-500/10 p-2.5 text-xs">
-          <div className="flex items-center gap-1.5 font-bold text-amber-700 dark:text-amber-400">
+        <div
+          role="alert"
+          className="flex flex-col gap-1.5 rounded-xl border border-warning/40 bg-warning/10 p-3 text-xs"
+        >
+          <div className="flex items-center gap-1.5 font-semibold text-warning-foreground">
             <AlertTriangle className="size-3.5 shrink-0" />
             <span>
               Duplicate PAN Warning: Identical PANs detected across applications
@@ -354,7 +360,7 @@ export function BulkApplicationStepConfig({
       )}
 
       {/* Detailed Applications Table */}
-      <div className="max-h-[300px] min-w-0 overflow-x-auto overflow-y-auto rounded-none border border-border/80">
+      <div className="max-h-[320px] min-w-0 overflow-x-auto overflow-y-auto rounded-xl border border-border/80 bg-card">
         <Table className="min-w-[700px]">
           <TableHeader>
             <TableRow className="border-b border-border/70 bg-muted/30">
@@ -620,12 +626,12 @@ export function BulkApplicationStepConfig({
       </div>
 
       {/* Review Summary Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-none border border-border bg-muted/30 p-3 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/80 bg-muted/30 p-3.5 text-xs">
         <div className="min-w-0">
           <span className="block text-[11px] font-medium text-muted-foreground">
             Total Mandate Commitment:
           </span>
-          <span className="font-mono text-base font-bold text-foreground">
+          <span className="font-mono text-base font-bold text-foreground tabular-nums">
             {formatCurrency(totalAmount)}
           </span>
         </div>
@@ -633,8 +639,8 @@ export function BulkApplicationStepConfig({
           <span className="block text-[11px] font-medium text-muted-foreground">
             Applications / Lots:
           </span>
-          <span className="font-mono text-xs font-bold text-foreground">
-            {selectedAccountIds.length} Accounts ({totalLots} Lots •{" "}
+          <span className="font-mono text-xs font-semibold text-foreground tabular-nums">
+            {selectedAccountIds.length} Accounts ({totalLots} Lots ·{" "}
             {totalLots * ipo.lotSize} Shares)
           </span>
         </div>
@@ -647,7 +653,7 @@ export function BulkApplicationStepConfig({
           onClick={onBack}
           disabled={loading}
           size="sm"
-          className="rounded-none text-xs"
+          className="rounded-lg text-xs"
         >
           <ArrowLeft data-icon="inline-start" />
           Back to Accounts
@@ -657,15 +663,15 @@ export function BulkApplicationStepConfig({
           onClick={onSubmit}
           disabled={loading}
           size="sm"
-          className="rounded-none text-xs"
+          className="rounded-lg text-xs"
         >
           {loading && <Spinner data-icon="inline-start" />}
           {loading ? (
-            "Recording Applications..."
+            "Recording Applications…"
           ) : (
             <>
               <Check data-icon="inline-start" />
-              Confirm & Submit ({selectedAccountIds.length})
+              Confirm &amp; Submit ({selectedAccountIds.length})
             </>
           )}
         </Button>

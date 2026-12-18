@@ -43,14 +43,13 @@ export function DatePicker({
           render={
             <Button
               variant="outline"
-              size="sm"
               disabled={disabled}
               className={cn(
-                "h-8 w-full justify-start rounded-none border border-input bg-background px-2.5 text-left text-xs font-normal transition-colors",
+                "h-9 w-full justify-start rounded-lg border border-input bg-background px-3 text-left text-sm font-normal transition-colors",
                 "hover:border-border hover:bg-muted/30",
-                "focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary/40",
-                open && "border-primary ring-1 ring-primary/40",
-                date && !disabled ? "pr-8" : "",
+                "focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30",
+                open && "border-ring ring-2 ring-ring/30",
+                date && !disabled ? "pr-9" : "",
                 !date && "text-muted-foreground"
               )}
             />
@@ -60,7 +59,7 @@ export function DatePicker({
           <span className="truncate">{formattedDate || placeholder}</span>
         </PopoverTrigger>
         <PopoverContent
-          className="w-auto rounded-none border border-border bg-popover p-0 shadow-lg"
+          className="w-auto rounded-xl border border-border bg-popover p-0 shadow-lg"
           align="start"
         >
           <Calendar
@@ -79,7 +78,7 @@ export function DatePicker({
           type="button"
           variant="ghost"
           size="icon-xs"
-          className="absolute top-1/2 right-1 z-10 size-6 -translate-y-1/2 rounded-none p-0 text-muted-foreground hover:text-foreground"
+          className="absolute top-1/2 right-1.5 z-10 size-6 -translate-y-1/2 rounded-md p-0 text-muted-foreground hover:text-foreground"
           onClick={(e) => {
             e.stopPropagation()
             e.preventDefault()

@@ -42,19 +42,19 @@ export function BulkApplicationPanModal({
 }: BulkApplicationPanModalProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="rounded-none sm:max-w-md">
+      <AlertDialogContent className="rounded-2xl sm:max-w-md">
         <AlertDialogHeader>
-          <div className="flex items-center gap-2">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-none bg-amber-500/15 text-amber-600 dark:text-amber-400">
-              <AlertTriangle className="size-4" />
+          <div className="flex items-center gap-2.5">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-warning/15 text-warning-foreground">
+              <AlertTriangle className="size-4" aria-hidden="true" />
             </div>
-            <AlertDialogTitle className="text-base font-bold">
+            <AlertDialogTitle className="font-heading text-base font-semibold">
               Duplicate PAN Warning
             </AlertDialogTitle>
           </div>
           <AlertDialogDescription className="pt-2 text-xs text-muted-foreground">
             Multiple applications in this batch share identical PAN numbers:
-            <div className="my-2.5 flex flex-col gap-1 rounded-none border border-amber-500/30 bg-amber-500/5 p-2 font-mono text-[11px] text-amber-900 dark:text-amber-200">
+            <div className="my-2.5 flex flex-col gap-1 rounded-xl border border-warning/35 bg-warning/10 p-3 font-mono text-xs text-foreground">
               {intraBatchDuplicatePans.map((d) => (
                 <div key={d.pan}>
                   • <strong>{d.accounts.map((a) => a.name).join(", ")}</strong>{" "}
@@ -70,24 +70,24 @@ export function BulkApplicationPanModal({
               ))}
             </div>
             In Indian IPOs, SEBI regulations mandate that duplicate bids under
-            the same PAN will be rejected by the exchange registrar. Are you
-            sure you want to proceed anyway?
+            the same PAN may be rejected by the exchange registrar. Are you
+            sure you want to proceed?
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="border-t border-border/60 pt-3">
           <AlertDialogCancel
             disabled={loading}
             onClick={onCancel}
-            className="rounded-none text-xs"
+            className="rounded-lg text-xs"
           >
             Back to Selection
           </AlertDialogCancel>
           <AlertDialogAction
             disabled={loading}
             onClick={onConfirm}
-            className="rounded-none bg-amber-600 text-xs text-white hover:bg-amber-700"
+            className="rounded-lg bg-warning text-xs text-warning-foreground hover:bg-warning/90"
           >
-            {loading && <Spinner className="size-3" />}
+            {loading && <Spinner className="size-3.5" />}
             Proceed Anyway
           </AlertDialogAction>
         </AlertDialogFooter>

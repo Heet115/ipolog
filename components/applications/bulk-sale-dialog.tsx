@@ -1,19 +1,15 @@
 "use client"
 
-import { Check, Sparkles, TrendingUp } from "lucide-react"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
+import * as React from "react"
+import { Check, Sparkles } from "lucide-react"
+import { WorkflowSheet } from "@/components/ui/workflow-sheet"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { DatePicker } from "@/components/ui/date-picker"
+import { FieldLabel } from "@/components/ui/field"
+import { GainText } from "@/components/ui/gain-badge"
 import { Spinner } from "@/components/ui/spinner"
 import { formatCurrency } from "@/lib/utils/ipo"
 import { useBulkSale } from "@/hooks/use-bulk-sale"
@@ -40,26 +36,26 @@ export function BulkSaleDialog({
   onSuccess,
 }: BulkSaleDialogProps) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[88svh] overflow-y-auto sm:max-w-2xl md:max-w-3xl lg:max-w-4xl">
-        <BulkSaleForm
-          key={ipo.id}
-          userId={userId}
-          ipo={ipo}
-          applications={applications}
-          accounts={accounts}
-          onCancel={() => onOpenChange(false)}
-          onSuccess={() => {
-            onOpenChange(false)
-            onSuccess()
-          }}
-        />
-      </DialogContent>
-    </Dialog>
+    <BulkSaleSheet
+      key={ipo.id}
+      open={open}
+      onOpenChange={onOpenChange}
+      userId={userId}
+      ipo={ipo}
+      applications={applications}
+      accounts={accounts}
+      onCancel={() => onOpenChange(false)}
+      onSuccess={() => {
+        onOpenChange(false)
+        onSuccess()
+      }}
+    />
   )
 }
 
-function BulkSaleForm({
+function BulkSaleSheet({
+  open,
+  onOpenChange,
   userId,
   ipo,
   applications,
@@ -67,6 +63,8 @@ function BulkSaleForm({
   onCancel,
   onSuccess,
 }: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
   userId: string
   ipo: Ipo
   applications: Application[]
@@ -74,6 +72,9 @@ function BulkSaleForm({
   onCancel: () => void
   onSuccess: () => void
 }) {
+  const formId = React.useId()
+  const exitPriceId = React.useId()
+
   const {
     accountMap,
     defaultPrice,
@@ -106,169 +107,159 @@ function BulkSaleForm({
   })
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <DialogHeader className="border-b border-border/60 pb-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-none bg-primary/10 text-primary">
-              <TrendingUp className="size-4" />
-            </div>
-            <div>
-              <DialogTitle className="text-base font-bold">
-                Bulk Exit / Sale — {ipo.name}
-              </DialogTitle>
-              <DialogDescription className="text-xs">
-                Record exit prices across allotted accounts and calculate
-                realized returns
-              </DialogDescription>
-            </div>
-          </div>
-          <Badge variant="outline" className="rounded-none font-mono text-xs">
-            Issue: {formatCurrency(ipo.issuePrice)}
-          </Badge>
-        </div>
-      </DialogHeader>
-
-      {error && (
-        <Alert variant="destructive">
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      )}
-
-      {/* Global Sale Controls */}
-      <div className="grid grid-cols-1 gap-3 rounded-none border bg-muted/40 p-3 text-xs sm:grid-cols-2">
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center justify-between">
-            <label
-              htmlFor="bulk-sale-exit-price"
-              className="text-[11px] font-semibold text-muted-foreground"
-            >
-              Exit Price for Selected (₹)
-            </label>
-            {(ipo.currentPrice || ipo.listingPrice) && (
-              <button
-                type="button"
-                onClick={handleFillCmp}
-                className="flex items-center gap-1 text-[10px] font-medium text-primary hover:underline"
-              >
-                <Sparkles className="size-3" />
-                CMP: ₹{ipo.currentPrice || ipo.listingPrice}
-              </button>
+    <WorkflowSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      size="4xl"
+      title={`Bulk Exit / Sale — ${ipo.name}`}
+      badge={
+        <Badge variant="outline" className="font-mono text-xs tabular-nums">
+          Issue: {formatCurrency(ipo.issuePrice)}
+        </Badge>
+      }
+      description="Record exit prices across allotted accounts and compute realized net and partner profits."
+      footer={
+        <div className="flex w-full flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onCancel}
+            disabled={loading}
+            size="sm"
+            className="rounded-lg"
+          >
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            form={formId}
+            disabled={loading || summary.selectedCount === 0}
+            size="sm"
+            className="rounded-lg"
+          >
+            {loading && <Spinner data-icon="inline-start" />}
+            {loading ? (
+              "Recording Sales…"
+            ) : (
+              <>
+                <Check data-icon="inline-start" />
+                Commit Sales ({summary.selectedCount})
+              </>
             )}
+          </Button>
+        </div>
+      }
+    >
+      <form id={formId} onSubmit={handleSubmit} className="flex flex-col gap-4">
+        {error && (
+          <Alert variant="destructive" role="alert" className="rounded-xl">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
+
+        {/* Global Sale Controls */}
+        <div className="grid grid-cols-1 gap-3.5 rounded-xl border border-border/80 bg-muted/35 p-3.5 text-xs sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <FieldLabel htmlFor={exitPriceId} className="text-xs">
+                Exit Price for Selected (₹)
+              </FieldLabel>
+              {(ipo.currentPrice || ipo.listingPrice) && (
+                <button
+                  type="button"
+                  onClick={handleFillCmp}
+                  className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-primary hover:bg-primary/10"
+                >
+                  <Sparkles className="size-3" aria-hidden="true" />
+                  CMP: ₹{ipo.currentPrice || ipo.listingPrice}
+                </button>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              <Input
+                id={exitPriceId}
+                type="number"
+                step="0.01"
+                min="0.01"
+                value={globalSalePrice}
+                onChange={(e) => setGlobalSalePrice(e.target.value)}
+                className="h-9 bg-background text-sm"
+                placeholder="e.g. 450"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleApplyGlobalPrice}
+                className="h-9 shrink-0 rounded-lg text-xs"
+              >
+                Apply All
+              </Button>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <Input
-              id="bulk-sale-exit-price"
-              type="number"
-              step="0.01"
-              min="0.01"
-              value={globalSalePrice}
-              onChange={(e) => setGlobalSalePrice(e.target.value)}
-              className="h-8 bg-background text-xs"
-              placeholder="e.g. 450"
+
+          <div className="flex flex-col gap-1.5">
+            <FieldLabel className="text-xs">Sale Date</FieldLabel>
+            <DatePicker
+              date={globalSaleDate}
+              onDateChange={setGlobalSaleDate}
+              placeholder="Select sale date"
             />
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleApplyGlobalPrice}
-              className="h-8 shrink-0 text-xs"
-            >
-              Apply All
-            </Button>
           </div>
         </div>
 
-        <div className="flex flex-col gap-1">
-          <span className="text-[11px] font-semibold text-muted-foreground">
-            Sale Date
-          </span>
-          <DatePicker
-            date={globalSaleDate}
-            onDateChange={setGlobalSaleDate}
-            placeholder="Select sale date"
-          />
-        </div>
-      </div>
+        <BulkSaleTable
+          sortedEligibleApps={sortedEligibleApps}
+          accountMap={accountMap}
+          rowStates={rowStates}
+          ipo={ipo}
+          defaultPrice={defaultPrice}
+          allSelected={allSelected}
+          sortColumn={sortColumn}
+          sortDirection={sortDirection}
+          onToggleSort={toggleSort}
+          onToggleSelectAll={toggleSelectAll}
+          onToggleRow={toggleRow}
+          onUpdateRowShares={updateRowShares}
+          onUpdateRowPrice={updateRowPrice}
+        />
 
-      {/* Accounts Table */}
-      <BulkSaleTable
-        sortedEligibleApps={sortedEligibleApps}
-        accountMap={accountMap}
-        rowStates={rowStates}
-        ipo={ipo}
-        defaultPrice={defaultPrice}
-        allSelected={allSelected}
-        sortColumn={sortColumn}
-        sortDirection={sortDirection}
-        onToggleSort={toggleSort}
-        onToggleSelectAll={toggleSelectAll}
-        onToggleRow={toggleRow}
-        onUpdateRowShares={updateRowShares}
-        onUpdateRowPrice={updateRowPrice}
-      />
-
-      {/* Aggregate Returns Summary Card */}
-      <div className="flex flex-col gap-2 rounded-none border border-success/30 bg-success/10 p-3.5">
-        <div className="flex items-center justify-between border-b border-success/20 pb-2 text-xs">
-          <span className="flex items-center gap-1.5 font-semibold text-foreground">
-            <TrendingUp className="text-success" />
-            Selected: {summary.selectedCount} Accounts
-          </span>
-          <span className="font-bold text-foreground">
-            Total Gross: {formatCurrency(summary.totalGrossProfit)}
-          </span>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2 text-xs">
-          <div className="flex flex-col gap-0.5 rounded-none border bg-card/60 p-2">
-            <span className="text-[10px] text-muted-foreground">
-              Your Realized Net Profit
+        {/* Aggregate Returns Summary */}
+        <div className="flex flex-col gap-3 rounded-xl border border-border/80 bg-muted/25 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-2.5 text-xs">
+            <span className="font-semibold text-foreground">
+              Selected: {summary.selectedCount} Account
+              {summary.selectedCount === 1 ? "" : "s"}
             </span>
-            <span className="text-base font-bold text-success">
-              {formatCurrency(summary.totalYourProfit)}
+            <span className="font-mono font-semibold text-foreground tabular-nums">
+              Gross Profit:{" "}
+              <GainText value={summary.totalGrossProfit} showSign />
             </span>
           </div>
 
-          <div className="flex flex-col gap-0.5 rounded-none border bg-card/60 p-2">
-            <span className="text-[10px] text-muted-foreground">
-              Total Profit Shared (Others)
-            </span>
-            <span className="text-base font-bold text-warning-foreground">
-              {formatCurrency(summary.totalProfitShared)}
-            </span>
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <div className="flex flex-col gap-1 rounded-lg border border-border/70 bg-card p-3">
+              <span className="text-xs text-muted-foreground">
+                Your Realized Net Profit
+              </span>
+              <GainText
+                value={summary.totalYourProfit}
+                showSign
+                className="text-lg font-bold"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1 rounded-lg border border-border/70 bg-card p-3">
+              <span className="text-xs text-muted-foreground">
+                Partner Profit Shared
+              </span>
+              <span className="font-mono text-lg font-bold text-warning-foreground tabular-nums">
+                {formatCurrency(summary.totalProfitShared)}
+              </span>
+            </div>
           </div>
         </div>
-      </div>
-
-      <DialogFooter className="flex flex-col-reverse gap-2 border-t border-border/60 pt-3 sm:flex-row sm:items-center sm:justify-end">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={onCancel}
-          disabled={loading}
-          size="sm"
-          className="rounded-none text-xs"
-        >
-          Cancel
-        </Button>
-        <Button
-          type="submit"
-          disabled={loading || summary.selectedCount === 0}
-          size="sm"
-          className="rounded-none text-xs"
-        >
-          {loading && <Spinner data-icon="inline-start" />}
-          {loading ? (
-            "Recording Sales..."
-          ) : (
-            <>
-              <Check data-icon="inline-start" />
-              Commit Sales ({summary.selectedCount})
-            </>
-          )}
-        </Button>
-      </DialogFooter>
-    </form>
+      </form>
+    </WorkflowSheet>
   )
 }

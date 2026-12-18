@@ -15,7 +15,7 @@ export function SettlementFinancialCards({
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
       <Card
         size="sm"
-        className="rounded-none border-border/60 bg-muted/20 px-3 py-2.5"
+        className="rounded-xl border-border/70 bg-muted/30 px-3.5 py-3"
       >
         <div className="flex flex-col gap-0.5">
           <span className="text-[10px] font-medium tracking-wider text-muted-foreground uppercase">
@@ -32,7 +32,7 @@ export function SettlementFinancialCards({
 
       <Card
         size="sm"
-        className="rounded-none border-border/60 bg-muted/20 px-3 py-2.5"
+        className="rounded-xl border-border/70 bg-muted/30 px-3.5 py-3"
       >
         <div className="flex flex-col gap-0.5">
           <span className="text-[10px] font-medium tracking-wider text-muted-foreground uppercase">
@@ -49,7 +49,7 @@ export function SettlementFinancialCards({
 
       <Card
         size="sm"
-        className="rounded-none border-border/60 bg-muted/20 px-3 py-2.5"
+        className="rounded-xl border-border/70 bg-muted/30 px-3.5 py-3"
       >
         <div className="flex flex-col gap-0.5">
           <span className="text-[10px] font-medium tracking-wider text-muted-foreground uppercase">
@@ -66,7 +66,7 @@ export function SettlementFinancialCards({
 
       <Card
         size="sm"
-        className="rounded-none border-2 border-success/60 bg-success/10 px-3 py-2.5"
+        className="rounded-xl border-2 border-success/45 bg-success/10 px-3.5 py-3"
       >
         <div className="flex flex-col gap-0.5">
           <span className="text-[10px] font-bold tracking-wider text-success uppercase">

@@ -52,7 +52,7 @@ export function BulkSaleTable({
   onUpdateRowPrice,
 }: BulkSaleTableProps) {
   return (
-    <div className="max-h-[300px] min-w-0 overflow-x-auto overflow-y-auto rounded-none border border-border/80">
+    <div className="max-h-[320px] min-w-0 overflow-x-auto overflow-y-auto rounded-xl border border-border/80 bg-card">
       <Table className="min-w-[550px]">
         <TableHeader>
           <TableRow className="border-b border-border/70 bg-muted/30">

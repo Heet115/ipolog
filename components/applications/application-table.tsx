@@ -10,22 +10,34 @@ import {
   Landmark,
   Trash2,
   X,
+  MoreVertical,
+  Edit2,
+  TrendingUp,
+  MessageSquare,
+  CheckCheck,
+  RotateCcw,
 } from "lucide-react"
 import { DataTable } from "@/components/ui/data-table"
 import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { Checkbox } from "@/components/ui/checkbox"
+import { GainText } from "@/components/ui/gain-badge"
+import { ApplicationStatusBadge } from "@/components/applications/application-status-badge"
 import { Spinner } from "@/components/ui/spinner"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useApplicationTable } from "@/hooks/use-application-table"
 import { getApplicationTableColumns } from "@/components/applications/application-table-columns"
 import { ApplicationTableBulkBar } from "@/components/applications/application-table-bulk-bar"
 import { ApplicationTableDialogs } from "@/components/applications/application-table-dialogs"
-import { formatCurrency } from "@/lib/utils/ipo"
+import { calculateApplicationProfit } from "@/lib/calculations/financials"
+import { formatCurrency, formatBankAccount, formatDate } from "@/lib/utils/ipo"
 import {
   CATEGORY_CONFIG,
   inferCategoryFromAmount,
@@ -248,16 +260,189 @@ export function ApplicationTable({
         emptyTitle="No applications found"
         emptyDescription="No application records match your current filter criteria."
         emptyIcon={<Layers className="size-7 text-muted-foreground" />}
+        renderMobileCard={(app, _index, selection) => {
+          const account = accountMap.get(app.accountId)
+          const bank = bankMap.get(app.bankAccountId)
+          const cat = app.category || inferCategoryFromAmount(app.amountApplied)
+          const meta = CATEGORY_CONFIG[cat]
+          const profit = calculateApplicationProfit(app, ipo, account)
+          const isSettled = app.settlementStatus === "settled"
+          const canSettle =
+            (app.status === "allotted" || app.status === "sold") &&
+            Boolean(onWhatsAppSettlement)
+
+          return (
+            <div className="flex flex-col gap-3 rounded-xl border border-border/80 bg-card p-4 shadow-xs">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex min-w-0 items-start gap-2.5">
+                  {selection && (
+                    <Checkbox
+                      checked={selection.selected}
+                      onCheckedChange={selection.toggle}
+                      aria-label={`Select ${account?.name || "application"}`}
+                      className="mt-0.5"
+                    />
+                  )}
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="truncate font-heading text-sm font-semibold text-foreground">
+                        {account?.name || "Unknown"}
+                      </span>
+                      <Badge
+                        variant={account?.type === "my" ? "secondary" : "default"}
+                        className="text-[10px]"
+                      >
+                        {account?.type === "my"
+                          ? "My"
+                          : `${account?.profitSharePercent}%`}
+                      </Badge>
+                    </div>
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                      <Badge variant={meta.badgeVariant} className="text-[10px]">
+                        {meta.shortLabel}
+                      </Badge>
+                      <span>·</span>
+                      <span className="truncate">
+                        {bank ? formatBankAccount(bank) : "No bank"}
+                      </span>
+                      {app.applicationDate && (
+                        <>
+                          <span>·</span>
+                          <span>{formatDate(app.applicationDate)}</span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-1">
+                  <ApplicationStatusBadge status={app.status} size="sm" />
+                  <DropdownMenu>
+                    <DropdownMenuTrigger
+                      render={
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          className="text-muted-foreground hover:text-foreground"
+                        />
+                      }
+                    >
+                      <MoreVertical className="size-4" aria-hidden="true" />
+                      <span className="sr-only">Application actions</span>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-48">
+                      <DropdownMenuGroup>
+                        {(app.status === "allotted" ||
+                          app.status === "sold") && (
+                          <DropdownMenuItem onClick={() => onRecordSale(app)}>
+                            <TrendingUp data-icon="inline-start" />
+                            {app.status === "sold"
+                              ? "Edit Sale Details"
+                              : "Record Sale"}
+                          </DropdownMenuItem>
+                        )}
+                        {canSettle && (
+                          <DropdownMenuItem
+                            onClick={() => onWhatsAppSettlement?.(app)}
+                          >
+                            <MessageSquare
+                              data-icon="inline-start"
+                              className="text-success"
+                            />
+                            WhatsApp Settlement
+                          </DropdownMenuItem>
+                        )}
+                        {app.status === "sold" &&
+                          account?.type === "other" && (
+                            <DropdownMenuItem
+                              onClick={() => handleToggleSettlement(app)}
+                            >
+                              {isSettled ? (
+                                <>
+                                  <RotateCcw data-icon="inline-start" />
+                                  Revert to Pending
+                                </>
+                              ) : (
+                                <>
+                                  <CheckCheck
+                                    data-icon="inline-start"
+                                    className="text-success"
+                                  />
+                                  Mark as Settled
+                                </>
+                              )}
+                            </DropdownMenuItem>
+                          )}
+                        <DropdownMenuItem onClick={() => onEdit(app)}>
+                          <Edit2 data-icon="inline-start" />
+                          Edit Application
+                        </DropdownMenuItem>
+                      </DropdownMenuGroup>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuGroup>
+                        <DropdownMenuItem
+                          variant="destructive"
+                          onClick={() => setAppToDelete(app)}
+                        >
+                          <Trash2 data-icon="inline-start" />
+                          Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuGroup>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2 rounded-lg bg-muted/35 px-3 py-2 text-xs">
+                <div>
+                  <span className="block text-[11px] text-muted-foreground">
+                    Applied
+                  </span>
+                  <span className="font-mono font-semibold text-foreground tabular-nums">
+                    {app.lotsApplied}L ({app.sharesApplied} sh)
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-[11px] text-muted-foreground">
+                    Amount
+                  </span>
+                  <span className="font-mono font-semibold text-foreground tabular-nums">
+                    {formatCurrency(app.amountApplied)}
+                  </span>
+                </div>
+                <div className="text-right">
+                  <span className="block text-[11px] text-muted-foreground">
+                    Outcome
+                  </span>
+                  {app.status === "sold" ? (
+                    <GainText
+                      value={profit.realizedYourProfit}
+                      showSign
+                      className="text-xs font-semibold"
+                    />
+                  ) : app.status === "allotted" ? (
+                    <span className="font-mono font-semibold text-success tabular-nums">
+                      {app.allottedShares ?? (app.allottedLots || 0) * ipo.lotSize}{" "}
+                      sh
+                    </span>
+                  ) : (
+                    <span className="font-mono text-muted-foreground">—</span>
+                  )}
+                </div>
+              </div>
+            </div>
+          )
+        }}
         footer={
           filteredApplications.length > 0 ? (
-            <div className="flex items-center justify-between bg-muted/40 px-4 py-2.5 text-xs">
-              <span className="font-medium text-muted-foreground">
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-muted/35 px-4 py-3 text-xs">
+              <span className="font-medium text-muted-foreground tabular-nums">
                 Total: {filteredApplications.length} Applications ({totalLots}{" "}
                 Lots)
               </span>
               <div className="flex items-center gap-2">
                 <span className="text-muted-foreground">Total Applied:</span>
-                <span className="font-mono font-bold text-foreground">
+                <span className="font-mono font-bold text-foreground tabular-nums">
                   {formatCurrency(totalAmount)}
                 </span>
               </div>

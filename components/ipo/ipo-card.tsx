@@ -11,6 +11,7 @@ import {
   ExternalLink,
   Layers,
   TrendingUp,
+  TrendingDown,
 } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -24,6 +25,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { getIpoStatus, formatCurrency, formatDate } from "@/lib/utils/ipo"
+import { cn } from "@/lib/utils"
 import type { Ipo } from "@/types"
 
 export interface IpoCardProps {
@@ -50,32 +52,29 @@ export function IpoCard({
   const gainPercent =
     ipo.issuePrice > 0 ? (gainPerShare / ipo.issuePrice) * 100 : 0
   const gainPerLot = gainPerShare * ipo.lotSize
+  const isGain = gainPercent >= 0
 
   return (
     <Card
-      className={`relative flex flex-col justify-between rounded-none border transition-all hover:border-foreground/40 hover:shadow-xs ${
-        ipo.archived ? "bg-muted/20 opacity-60" : "bg-card"
-      }`}
+      className={cn(
+        "relative flex flex-col justify-between rounded-xl border border-border/80 shadow-xs transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-sm",
+        ipo.archived ? "bg-muted/20 opacity-65" : "bg-card"
+      )}
     >
-      <CardContent className="flex flex-col gap-4 p-4.5">
-        {/* Top Bar: Badges & Dropdown Action Menu */}
+      <CardContent className="flex flex-col gap-4 p-5">
+        {/* Top Row: Badges & Menu */}
         <div className="flex items-start justify-between gap-2">
           <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-            <Badge variant={variant} className="px-1.5 py-0 text-[10px]">
-              {label}
-            </Badge>
+            <Badge variant={variant}>{label}</Badge>
             <Badge
               variant={ipo.type === "sme" ? "default" : "secondary"}
-              className="px-1.5 py-0 font-mono text-[9px] uppercase"
+              className="font-mono text-[10px] uppercase"
             >
               {ipo.type}
             </Badge>
             {appCount > 0 && (
-              <Badge
-                variant="outline"
-                className="flex items-center gap-1 px-1.5 py-0 text-[10px]"
-              >
-                <Layers className="size-2.5" />
+              <Badge variant="outline" className="gap-1 text-[11px]">
+                <Layers className="size-3" aria-hidden="true" />
                 {appCount} {appCount === 1 ? "App" : "Apps"}
               </Badge>
             )}
@@ -86,15 +85,15 @@ export function IpoCard({
               render={
                 <Button
                   variant="ghost"
-                  size="icon-xs"
-                  className="-mt-1.5 -mr-1.5 size-7 text-muted-foreground hover:text-foreground"
+                  size="icon-sm"
+                  className="-mt-1.5 -mr-1.5 text-muted-foreground hover:text-foreground"
                 />
               }
             >
-              <MoreVertical className="size-3.5" />
-              <span className="sr-only">Actions</span>
+              <MoreVertical className="size-4" aria-hidden="true" />
+              <span className="sr-only">IPO actions</span>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-44 text-xs">
+            <DropdownMenuContent align="end" className="w-44">
               <DropdownMenuGroup>
                 <DropdownMenuItem render={<Link href={`/ipos/${ipo.id}`} />}>
                   <ExternalLink data-icon="inline-start" />
@@ -135,7 +134,7 @@ export function IpoCard({
             href={`/ipos/${ipo.id}`}
             className="group flex items-center gap-1.5"
           >
-            <h3 className="truncate font-heading text-sm font-bold tracking-tight text-foreground transition-colors group-hover:underline">
+            <h3 className="truncate font-heading text-base font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary group-hover:underline">
               {ipo.name}
             </h3>
           </Link>
@@ -147,47 +146,58 @@ export function IpoCard({
         </div>
 
         {/* Issue Metrics Strip */}
-        <div className="grid grid-cols-2 gap-2 border-y border-border/50 py-2.5 text-xs">
+        <div className="grid grid-cols-2 gap-3 rounded-lg bg-muted/35 p-3 text-xs">
           <div>
-            <span className="block text-[10px] text-muted-foreground">
+            <span className="block text-[11px] text-muted-foreground">
               Issue Price
             </span>
-            <span className="font-mono font-bold text-foreground">
+            <span className="font-mono text-sm font-semibold text-foreground tabular-nums">
               {formatCurrency(ipo.issuePrice)}
             </span>
           </div>
           <div>
-            <span className="block text-[10px] text-muted-foreground">
+            <span className="block text-[11px] text-muted-foreground">
               1 Lot ({ipo.lotSize} shares)
             </span>
-            <span className="font-mono font-bold text-foreground">
+            <span className="font-mono text-sm font-semibold text-foreground tabular-nums">
               {formatCurrency(lotAmount)}
             </span>
           </div>
         </div>
 
-        {/* CMP / Listing Gain Block */}
+        {/* Market / Listing Gain Strip (color-blind-safe) */}
         {hasCmp && (
-          <div className="flex items-center justify-between rounded-none border border-border/60 bg-muted/20 px-2.5 py-1.5 text-xs">
+          <div className="flex items-center justify-between rounded-lg border border-border/70 bg-background/60 px-3 py-2 text-xs">
             <div className="flex items-center gap-1.5">
-              <TrendingUp className="size-3 text-muted-foreground" />
-              <span className="text-[11px] text-muted-foreground">
+              {isGain ? (
+                <TrendingUp
+                  className="size-3.5 text-success"
+                  aria-hidden="true"
+                />
+              ) : (
+                <TrendingDown
+                  className="size-3.5 text-destructive"
+                  aria-hidden="true"
+                />
+              )}
+              <span className="text-muted-foreground">
                 {ipo.currentPrice ? "CMP" : "Listing"}:
               </span>
-              <span className="font-mono font-bold text-foreground">
+              <span className="font-mono font-semibold text-foreground tabular-nums">
                 {formatCurrency(cmp)}
               </span>
             </div>
-            <div className="text-right font-mono">
+            <div className="text-right font-mono tabular-nums">
               <span
-                className={`text-xs font-bold ${
-                  gainPercent >= 0 ? "text-success" : "text-destructive"
-                }`}
+                className={cn(
+                  "text-xs font-semibold",
+                  isGain ? "text-success" : "text-destructive"
+                )}
               >
-                {gainPercent >= 0 ? "+" : ""}
+                {isGain ? "+" : ""}
                 {gainPercent.toFixed(1)}%
               </span>
-              <span className="block text-[10px] text-muted-foreground">
+              <span className="block text-[11px] text-muted-foreground">
                 ({gainPerLot >= 0 ? "+" : ""}
                 {formatCurrency(gainPerLot)}/lot)
               </span>
@@ -195,19 +205,19 @@ export function IpoCard({
           </div>
         )}
 
-        {/* Bottom Footer: Dates & Workspace Action */}
-        <div className="flex items-center justify-between pt-1 text-xs">
-          <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
-            <Calendar className="size-3 shrink-0" />
+        {/* Footer Dates & Workspace CTA */}
+        <div className="flex items-center justify-between border-t border-border/60 pt-3 text-xs">
+          <div className="flex items-center gap-1.5 text-muted-foreground">
+            <Calendar className="size-3.5 shrink-0" aria-hidden="true" />
             <span>
               {formatDate(ipo.openDate)} – {formatDate(ipo.closeDate)}
             </span>
           </div>
 
           <Button
-            size="xs"
+            size="sm"
             variant="outline"
-            className="h-7 rounded-none text-xs"
+            className="h-8 rounded-lg text-xs font-medium"
             nativeButton={false}
             render={<Link href={`/ipos/${ipo.id}`} />}
           >

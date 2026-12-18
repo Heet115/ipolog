@@ -2,14 +2,7 @@
 
 import { useId } from "react"
 import { MessageSquare, Copy, Check, Landmark } from "lucide-react"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
+import { WorkflowSheet } from "@/components/ui/workflow-sheet"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -55,42 +48,23 @@ export function SettlementDialog({
   if (!application) return null
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-xl md:max-w-2xl">
-        <DialogHeader className="border-b border-border/60 pb-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-none bg-primary/10 text-primary">
-              <MessageSquare className="size-4" />
-            </div>
-            <div>
-              <DialogTitle className="text-base font-bold">
-                WhatsApp Settlement — {account?.name || "Account Owner"}
-              </DialogTitle>
-              <DialogDescription className="text-xs">
-                Generate settlement breakdown and UPI share message for{" "}
-                {ipo.name}
-              </DialogDescription>
-            </div>
-          </div>
-        </DialogHeader>
-
-        {application && (
-          <SettlementForm
-            key={application.id}
-            application={application}
-            ipo={ipo}
-            account={account}
-            bankAccounts={bankAccounts}
-            onSuccess={onSuccess}
-            onClose={() => onOpenChange(false)}
-          />
-        )}
-      </DialogContent>
-    </Dialog>
+    <SettlementSheet
+      key={application.id}
+      open={open}
+      onOpenChange={onOpenChange}
+      application={application}
+      ipo={ipo}
+      account={account}
+      bankAccounts={bankAccounts}
+      onSuccess={onSuccess}
+      onClose={() => onOpenChange(false)}
+    />
   )
 }
 
-function SettlementForm({
+function SettlementSheet({
+  open,
+  onOpenChange,
   application,
   ipo,
   account,
@@ -98,6 +72,8 @@ function SettlementForm({
   onSuccess,
   onClose,
 }: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
   application: Application
   ipo: Ipo
   account?: ApplicationAccount
@@ -143,11 +119,63 @@ function SettlementForm({
   })
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* Financial Breakdown Highlights */}
+    <WorkflowSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      size="2xl"
+      title={`Settlement — ${account?.name || "Account Owner"}`}
+      description={`Generate settlement breakdown and WhatsApp UPI message for ${ipo.name}.`}
+      bodyClassName="flex flex-col gap-4"
+      footer={
+        <div className="flex w-full flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onClose}
+            className="rounded-lg"
+          >
+            Close
+          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleCopyMessage}
+              className="rounded-lg"
+            >
+              {copied ? (
+                <>
+                  <Check
+                    className="size-3.5 text-success"
+                    data-icon="inline-start"
+                    aria-hidden="true"
+                  />
+                  Copied
+                </>
+              ) : (
+                <>
+                  <Copy data-icon="inline-start" />
+                  Copy Message
+                </>
+              )}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              onClick={handleSendWhatsApp}
+              className="rounded-lg bg-success text-success-foreground hover:bg-success/90"
+            >
+              <MessageSquare data-icon="inline-start" />
+              Open in WhatsApp
+            </Button>
+          </div>
+        </div>
+      }
+    >
       <SettlementFinancialCards calculation={calculation} />
 
-      {/* Settlement Payment Status Banner */}
       <SettlementStatusBanner
         settlementStatus={settlementStatus}
         amountToSendUser={calculation.amountToSendUser}
@@ -158,28 +186,27 @@ function SettlementForm({
       />
 
       {/* Configuration Controls */}
-      <Card className="rounded-none border-border/60 bg-card p-3.5">
-        <FieldGroup className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {/* Bank & UPI Selection */}
+      <Card className="rounded-xl border-border/80 bg-card p-4 shadow-xs">
+        <FieldGroup className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           <Field className="gap-1.5">
             <FieldLabel
               htmlFor={upiInputId}
               className="flex items-center gap-1.5 text-xs font-semibold text-foreground"
             >
-              <Landmark className="size-3.5 text-muted-foreground" />
-              Applied From Bank & UPI ID
+              <Landmark className="size-3.5 text-muted-foreground" aria-hidden="true" />
+              Applied From Bank &amp; UPI ID
             </FieldLabel>
-            {bankAccounts.length > 0 ? (
+            {bankAccounts.length > 0 && (
               <Select
                 value={selectedBankId}
                 onValueChange={(val) => val && handleBankChange(val)}
               >
-                <SelectTrigger className="h-8 w-full bg-background font-mono text-xs">
+                <SelectTrigger className="h-9 w-full bg-background font-mono text-xs">
                   <SelectValue placeholder="Select bank account">
                     {(val) => {
                       const bank = bankAccounts.find((b) => b.id === val)
                       if (!bank) return "Select bank account"
-                      return `${bank.nickname || bank.bankName} ${bank.last4 ? `(••${bank.last4})` : ""} ${bank.upiId ? `— UPI: ${bank.upiId}` : "(No UPI configured)"}`
+                      return `${bank.nickname || bank.bankName} ${bank.last4 ? `(••${bank.last4})` : ""} ${bank.upiId ? `— UPI: ${bank.upiId}` : "(No UPI)"}`
                     }}
                   </SelectValue>
                 </SelectTrigger>
@@ -201,15 +228,15 @@ function SettlementForm({
                   </SelectGroup>
                 </SelectContent>
               </Select>
-            ) : null}
+            )}
 
-            <InputGroup className="h-8">
+            <InputGroup className="h-9">
               <InputGroupInput
                 id={upiInputId}
                 placeholder="e.g. yourname@okhdfcbank"
                 value={customUpiId}
                 onChange={(e) => setCustomUpiId(e.target.value)}
-                className="h-8 font-mono text-xs"
+                className="font-mono text-xs"
               />
               {customUpiId && (
                 <InputGroupAddon align="inline-end">
@@ -221,9 +248,9 @@ function SettlementForm({
                     aria-label="Copy UPI ID"
                   >
                     {copiedUpi ? (
-                      <Check className="size-3 text-success" />
+                      <Check className="size-3.5 text-success" aria-hidden="true" />
                     ) : (
-                      <Copy className="size-3" />
+                      <Copy className="size-3.5" aria-hidden="true" />
                     )}
                   </InputGroupButton>
                 </InputGroupAddon>
@@ -231,14 +258,10 @@ function SettlementForm({
             </InputGroup>
           </Field>
 
-          {/* Sale Price, Your Name & Owner Phone */}
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2.5">
             <div className="grid grid-cols-3 gap-2">
               <Field className="gap-1">
-                <FieldLabel
-                  htmlFor={senderNameInputId}
-                  className="text-xs font-semibold text-foreground"
-                >
+                <FieldLabel htmlFor={senderNameInputId} className="text-xs">
                   Your Name
                 </FieldLabel>
                 <Input
@@ -246,14 +269,11 @@ function SettlementForm({
                   placeholder="e.g. Heet"
                   value={senderName}
                   onChange={(e) => setSenderName(e.target.value)}
-                  className="h-8 font-mono text-xs"
+                  className="h-9 text-xs"
                 />
               </Field>
               <Field className="gap-1">
-                <FieldLabel
-                  htmlFor={salePriceInputId}
-                  className="text-xs font-semibold text-foreground"
-                >
+                <FieldLabel htmlFor={salePriceInputId} className="text-xs">
                   Sale Price (₹)
                 </FieldLabel>
                 <Input
@@ -262,43 +282,40 @@ function SettlementForm({
                   step="any"
                   value={salePrice}
                   onChange={(e) => setSalePrice(e.target.value)}
-                  className="h-8 font-mono text-xs"
+                  className="h-9 font-mono text-xs"
                 />
               </Field>
               <Field className="gap-1">
-                <FieldLabel
-                  htmlFor={phoneInputId}
-                  className="text-xs font-semibold text-foreground"
-                >
-                  WhatsApp No.
+                <FieldLabel htmlFor={phoneInputId} className="text-xs">
+                  WhatsApp
                 </FieldLabel>
                 <Input
                   id={phoneInputId}
-                  placeholder="10-digit mobile"
+                  placeholder="10-digit"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="h-8 font-mono text-xs"
+                  className="h-9 font-mono text-xs"
                 />
               </Field>
             </div>
 
             <Field className="gap-1">
               <FieldLabel htmlFor={noteInputId} className="sr-only">
-                Add optional note
+                Optional settlement note
               </FieldLabel>
               <Input
                 id={noteInputId}
-                placeholder="Add optional note (e.g. please verify transaction ID)"
+                placeholder="Optional note (e.g. please verify transaction ID)"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                className="h-8 text-xs"
+                className="h-9 text-xs"
               />
             </Field>
           </div>
         </FieldGroup>
       </Card>
 
-      {/* Live WhatsApp Message Preview */}
+      {/* Live Preview */}
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
@@ -307,79 +324,34 @@ function SettlementForm({
           <Button
             type="button"
             variant="ghost"
-            size="xs"
-            onClick={handleCopyMessage}
-            className="h-6 text-xs text-muted-foreground hover:text-foreground"
-          >
-            {copied ? (
-              <>
-                <Check
-                  className="size-3 text-success"
-                  data-icon="inline-start"
-                />
-                Copied!
-              </>
-            ) : (
-              <>
-                <Copy className="size-3" data-icon="inline-start" />
-                Copy Text
-              </>
-            )}
-          </Button>
-        </div>
-
-        <Card className="rounded-none border-border/80 bg-muted/40 p-0">
-          <CardContent className="max-h-50 overflow-y-auto p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-foreground select-all">
-            {message}
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Footer Actions */}
-      <DialogFooter className="flex flex-col-reverse gap-2 border-t border-border/60 pt-3 sm:flex-row sm:items-center sm:justify-between">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={onClose}
-          className="rounded-none text-xs"
-        >
-          Close
-        </Button>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
             size="sm"
             onClick={handleCopyMessage}
-            className="rounded-none text-xs"
+            className="h-7 text-xs text-muted-foreground hover:text-foreground"
           >
             {copied ? (
               <>
                 <Check
                   className="size-3.5 text-success"
                   data-icon="inline-start"
+                  aria-hidden="true"
                 />
-                Copied to Clipboard
+                Copied!
               </>
             ) : (
               <>
-                <Copy className="size-3.5" data-icon="inline-start" />
-                Copy Message
+                <Copy data-icon="inline-start" />
+                Copy Text
               </>
             )}
           </Button>
-          <Button
-            type="button"
-            size="sm"
-            onClick={handleSendWhatsApp}
-            className="rounded-none bg-success text-xs text-success-foreground hover:bg-success/90"
-          >
-            <MessageSquare className="size-3.5" data-icon="inline-start" />
-            Open in WhatsApp
-          </Button>
         </div>
-      </DialogFooter>
-    </div>
+
+        <Card className="rounded-xl border-border/80 bg-muted/35 p-0">
+          <CardContent className="max-h-52 overflow-y-auto p-3.5 font-mono text-xs leading-relaxed whitespace-pre-wrap text-foreground select-all">
+            {message}
+          </CardContent>
+        </Card>
+      </div>
+    </WorkflowSheet>
   )
 }

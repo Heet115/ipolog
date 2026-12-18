@@ -208,14 +208,14 @@ export function IpoForm({
 
         {/* Live 1-Lot Investment Preview */}
         {minApplicationAmount > 0 && (
-          <div className="flex items-center justify-between rounded-none border bg-muted/40 p-2.5 text-xs">
+          <div className="flex items-center justify-between rounded-xl border border-border/70 bg-muted/40 p-3 text-xs">
             <div className="flex items-center gap-1.5 font-medium text-muted-foreground">
-              <Calculator className="size-3.5" />
+              <Calculator className="size-4" aria-hidden="true" />
               <span>1 Lot Investment Required:</span>
             </div>
-            <span className="font-bold text-foreground">
+            <span className="font-mono font-bold text-foreground tabular-nums">
               {formatCurrency(minApplicationAmount)}{" "}
-              <span className="text-[10px] font-normal text-muted-foreground">
+              <span className="text-xs font-normal text-muted-foreground">
                 ({numLotSize} shares)
               </span>
             </span>
@@ -286,20 +286,21 @@ export function IpoForm({
             </Field>
 
             {/* Quick Registrar Presets */}
-            <div className="flex flex-wrap items-center gap-1">
-              <span className="mr-1 text-[10px] text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 text-xs text-muted-foreground">
                 Quick select:
               </span>
               {KNOWN_REGISTRARS.slice(0, 5).map((reg) => (
                 <button
                   key={reg.id}
                   type="button"
+                  aria-pressed={registrar === reg.name}
                   onClick={() =>
                     handleQuickRegistrarSelect(reg.name, reg.checkUrl)
                   }
-                  className={`rounded-none border px-1.5 py-0.5 text-[10px] transition-colors ${
+                  className={`rounded-full border px-2.5 py-0.5 text-xs transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40 ${
                     registrar === reg.name
-                      ? "border-foreground bg-foreground font-bold text-background"
+                      ? "border-primary bg-primary font-semibold text-primary-foreground"
                       : "border-border bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground"
                   }`}
                 >
@@ -345,7 +346,7 @@ export function IpoForm({
           onClick={onCancel}
           disabled={loading}
           size="sm"
-          className="rounded-none text-xs"
+          className="rounded-lg text-xs"
         >
           Cancel
         </Button>
@@ -353,10 +354,10 @@ export function IpoForm({
           type="submit"
           disabled={loading}
           size="sm"
-          className="rounded-none text-xs"
+          className="rounded-lg text-xs"
         >
           {loading && <Spinner data-icon="inline-start" />}
-          {loading ? "Updating..." : "Save Changes"}
+          {loading ? "Saving…" : "Save Changes"}
         </Button>
       </DialogFooter>
     </form>
