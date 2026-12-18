@@ -96,25 +96,27 @@ export function ProfileCard({ user, updateDisplayName }: ProfileCardProps) {
 
         <CardContent className="flex flex-col gap-6">
           {/* Avatar & Email preview */}
-          <div className="flex items-center gap-4">
+          <div className="flex min-w-0 items-center gap-4">
             <Avatar className="size-14 shrink-0 rounded-2xl border border-border">
               <AvatarFallback className="rounded-2xl bg-primary/10 font-heading text-lg font-bold text-primary">
                 {userInitial}
               </AvatarFallback>
             </Avatar>
 
-            <div className="flex flex-col gap-1">
-              <div className="flex items-center gap-2">
-                <span className="font-medium text-foreground">
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
+                <span className="truncate font-medium text-foreground">
                   {displayName || "Unnamed User"}
                 </span>
-                <Badge variant="outline" className="text-[10px]">
+                <Badge variant="outline" className="shrink-0 text-[10px]">
                   {isGoogleProvider ? "Google Account" : "Email Account"}
                 </Badge>
               </div>
-              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <div className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
                 <Mail className="size-3.5 shrink-0" />
-                <span className="font-mono text-[11px]">{user?.email}</span>
+                <span className="truncate font-mono text-[11px]">
+                  {user?.email}
+                </span>
               </div>
             </div>
           </div>

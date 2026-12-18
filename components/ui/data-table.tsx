@@ -370,12 +370,12 @@ export function DataTable<TData>({
           </div>
 
           {/* Right: Batch Actions or Density Toggle + Toolbar Right */}
-          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+          <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end">
             {selectable &&
             selectedIds &&
             selectedIds.length > 0 &&
             batchActions ? (
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
                 <span className="text-xs font-semibold text-foreground tabular-nums">
                   {selectedIds.length} selected
                 </span>
@@ -506,7 +506,7 @@ export function DataTable<TData>({
       <div
         data-density={density}
         className={cn(
-          "min-w-0 overflow-x-auto rounded-xl bg-card",
+          "w-full max-w-full min-w-0 overflow-x-auto rounded-xl bg-card",
           bordered && "border border-border/80 shadow-xs",
           renderMobileCard && "hidden md:block"
         )}
@@ -702,9 +702,9 @@ export function DataTable<TData>({
             records
           </div>
 
-          <div className="flex items-center gap-1.5 self-end sm:self-auto">
+          <div className="flex w-full flex-wrap items-center justify-between gap-1.5 sm:w-auto sm:justify-end">
             {pageSizeOptions.length > 1 && (
-              <div className="mr-2 flex items-center gap-1.5 text-xs">
+              <div className="flex items-center gap-1.5 text-xs sm:mr-2">
                 <span className="text-muted-foreground">Rows:</span>
                 <Select
                   value={String(currentPageSize)}

@@ -39,13 +39,13 @@ export function IpoDetailStats({
   return (
     <div className="flex flex-col gap-5">
       {/* 4-Metric Money State Cards */}
-      <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
+      <div className="grid min-w-0 grid-cols-2 gap-3.5 sm:grid-cols-4 [&>*]:min-w-0">
         <Card className="rounded-xl border border-border/80 shadow-xs">
           <CardContent className="flex flex-col gap-1.5 p-4">
             <span className="text-xs font-medium text-muted-foreground">
               Total Applied
             </span>
-            <p className="font-mono text-xl font-bold text-foreground tabular-nums">
+            <p className="truncate font-mono text-lg font-bold text-foreground tabular-nums sm:text-xl">
               {formatCurrency(moneySummary.totalApplied)}
             </p>
             <span className="truncate text-xs text-muted-foreground tabular-nums">
@@ -60,7 +60,7 @@ export function IpoDetailStats({
             <span className="text-xs font-medium text-muted-foreground">
               Currently Blocked
             </span>
-            <p className="font-mono text-xl font-bold text-foreground tabular-nums">
+            <p className="truncate font-mono text-lg font-bold text-foreground tabular-nums sm:text-xl">
               {formatCurrency(moneySummary.blockedAmount)}
             </p>
             <span className="truncate text-xs text-muted-foreground tabular-nums">
@@ -74,7 +74,7 @@ export function IpoDetailStats({
             <span className="text-xs font-medium text-muted-foreground">
               Total Invested
             </span>
-            <p className="font-mono text-xl font-bold text-foreground tabular-nums">
+            <p className="truncate font-mono text-lg font-bold text-foreground tabular-nums sm:text-xl">
               {formatCurrency(moneySummary.investedAmount)}
             </p>
             <span className="truncate text-xs text-muted-foreground tabular-nums">
@@ -90,7 +90,7 @@ export function IpoDetailStats({
             <span className="text-xs font-medium text-muted-foreground">
               Allotment Rate
             </span>
-            <p className="font-mono text-xl font-bold text-foreground tabular-nums">
+            <p className="truncate font-mono text-lg font-bold text-foreground tabular-nums sm:text-xl">
               {totalDecided > 0 ? `${winRate.toFixed(0)}%` : "Pending"}
             </p>
             <span className="truncate text-xs text-muted-foreground tabular-nums">

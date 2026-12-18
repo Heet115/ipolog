@@ -258,7 +258,6 @@ export function ImportIpoCard({
       {/* Meta Row */}
       {(ipo.allotmentDate ||
         ipo.listingDate ||
-        ipo.registrarName ||
         (ipo.listingPrice !== undefined && ipo.listingPrice > 0) ||
         ipo.rhpUrl) && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-2.5 text-xs text-muted-foreground">
@@ -278,14 +277,6 @@ export function ImportIpoCard({
                 <span>Listing:</span>
                 <span className="font-mono font-medium text-foreground">
                   {formatIsoDate(ipo.listingDate)}
-                </span>
-              </span>
-            )}
-            {ipo.registrarName && (
-              <span className="hidden items-center gap-1 sm:inline-flex">
-                <span>Registrar:</span>
-                <span className="max-w-[160px] truncate font-medium text-foreground">
-                  {ipo.registrarName}
                 </span>
               </span>
             )}

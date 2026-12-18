@@ -12,7 +12,6 @@ import {
 } from "@/components/ui/alert-dialog"
 import { IpoDialog } from "@/components/ipo/ipo-dialog"
 import { IpoPriceDialog } from "@/components/ipo/ipo-price-dialog"
-import { CheckAllotmentDialog } from "@/components/ipo/check-allotment-dialog"
 import { BulkApplicationDialog } from "@/components/applications/bulk-application-dialog"
 import { BulkAllotmentDialog } from "@/components/applications/bulk-allotment-dialog"
 import { BulkSaleDialog } from "@/components/applications/bulk-sale-dialog"
@@ -42,8 +41,6 @@ interface IpoDetailDialogsProps {
   setAllotmentOpen: (open: boolean) => void
   bulkSaleOpen: boolean
   setBulkSaleOpen: (open: boolean) => void
-  checkAllotmentOpen: boolean
-  setCheckAllotmentOpen: (open: boolean) => void
   appToSell: Application | null
   setAppToSell: (app: Application | null) => void
   appToEdit: Application | null
@@ -73,8 +70,6 @@ export function IpoDetailDialogs({
   setAllotmentOpen,
   bulkSaleOpen,
   setBulkSaleOpen,
-  checkAllotmentOpen,
-  setCheckAllotmentOpen,
   appToSell,
   setAppToSell,
   appToEdit,
@@ -159,17 +154,6 @@ export function IpoDetailDialogs({
         accounts={accounts}
         onSuccess={() => onReload()}
       />
-      {checkAllotmentOpen && (
-        <CheckAllotmentDialog
-          open={checkAllotmentOpen}
-          onOpenChange={setCheckAllotmentOpen}
-          userId={user.uid}
-          ipo={ipo}
-          applications={applications}
-          accounts={accounts}
-          onSuccess={() => onReload()}
-        />
-      )}
       {appToSell && (
         <RecordSaleDialog
           open={true}

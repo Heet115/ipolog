@@ -11,7 +11,7 @@ export default function SettingsPage() {
   const { user, updateDisplayName, changePassword } = useAuth()
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
+    <div className="mx-auto flex w-full min-w-0 max-w-4xl flex-col gap-6">
       {/* Page Header */}
       <div className="flex flex-col gap-1">
         <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
@@ -23,7 +23,7 @@ export default function SettingsPage() {
         </p>
       </div>
 
-      <div className="grid gap-6">
+      <div className="grid min-w-0 gap-6 [&>*]:min-w-0">
         {/* Section 1: Personal Profile */}
         <ProfileCard user={user} updateDisplayName={updateDisplayName} />
 

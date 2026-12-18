@@ -133,7 +133,7 @@ export function MasterApplicationLedger({
   )
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex w-full min-w-0 flex-col gap-5">
       {/* 5-Card Portfolio Metrics Strip */}
       <LedgerMetricsStrip metrics={metrics} />
 

@@ -11,7 +11,6 @@ import {
 import {
   getCategoryMinLots,
   getCategoryGroup,
-  areCategoriesConflicting,
   type CategoryGroup,
 } from "@/lib/calculations/categories"
 import type {
@@ -65,7 +64,6 @@ export function useBulkApplication({
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [hideAppliedAccounts, setHideAppliedAccounts] = useState(false)
-  const [showDuplicatePanConfirm, setShowDuplicatePanConfirm] = useState(false)
 
   const toggleSort = useCallback(
     (col: "account" | "bank" | "category" | "lots" | "amount") => {
@@ -212,151 +210,11 @@ export function useBulkApplication({
     ipo.issuePrice,
   ])
 
-  // Normalize PAN helper (uppercase, trimmed)
-  const normalizePan = useCallback(
-    (pan?: string) => pan?.trim().toUpperCase() || "",
-    []
-  )
-
-  // Map of normalized PAN -> Array of { account, category } for all accounts that have ALREADY applied
-  const appliedPansMap = useMemo(() => {
-    const map = new Map<
-      string,
-      Array<{ account: ApplicationAccount; category: ApplicationCategory }>
-    >()
-    for (const app of existingApplications) {
-      const acc = accountMap.get(app.accountId)
-      const pan = normalizePan(acc?.pan)
-      if (pan && acc) {
-        const list = map.get(pan) || []
-        list.push({ account: acc, category: app.category || "retail" })
-        map.set(pan, list)
-      }
-    }
-    return map
-  }, [existingApplications, accountMap, normalizePan])
-
-  // Map of normalized PAN -> Account[] for accounts currently SELECTED in this dialog batch
-  const selectedPansMap = useMemo(() => {
-    const map = new Map<string, ApplicationAccount[]>()
-    for (const accId of selectedAccountIds) {
-      const acc = accountMap.get(accId)
-      const pan = normalizePan(acc?.pan)
-      if (pan && acc) {
-        const list = map.get(pan) || []
-        list.push(acc)
-        map.set(pan, list)
-      }
-    }
-    return map
-  }, [selectedAccountIds, accountMap, normalizePan])
-
-  // Intra-batch duplicate PAN groups (where 2 or more selected accounts share the same PAN AND conflicting category group)
-  const intraBatchDuplicatePans = useMemo(() => {
-    const duplicates: Array<{ pan: string; accounts: ApplicationAccount[] }> =
-      []
-    selectedPansMap.forEach((accs, pan) => {
-      if (accs.length > 1) {
-        const conflictingAccs: ApplicationAccount[] = []
-        for (let i = 0; i < accs.length; i++) {
-          for (let j = i + 1; j < accs.length; j++) {
-            const catI = accountConfigs[accs[i].id]?.category || defaultCategory
-            const catJ = accountConfigs[accs[j].id]?.category || defaultCategory
-            if (areCategoriesConflicting(catI, catJ)) {
-              if (!conflictingAccs.some((a) => a.id === accs[i].id))
-                conflictingAccs.push(accs[i])
-              if (!conflictingAccs.some((a) => a.id === accs[j].id))
-                conflictingAccs.push(accs[j])
-            }
-          }
-        }
-        if (conflictingAccs.length > 1) {
-          duplicates.push({ pan, accounts: conflictingAccs })
-        }
-      }
-    })
-    return duplicates
-  }, [selectedPansMap, accountConfigs, defaultCategory])
-
-  // Selected accounts that share a PAN with an account that ALREADY applied IN THE SAME CATEGORY GROUP
-  const selectedPanConflictsWithApplied = useMemo(() => {
-    const conflicts: Array<{
-      selectedAccount: ApplicationAccount
-      appliedAccount: ApplicationAccount
-      pan: string
-    }> = []
-
-    for (const accId of selectedAccountIds) {
-      const acc = accountMap.get(accId)
-      const pan = normalizePan(acc?.pan)
-      if (pan && acc && appliedPansMap.has(pan)) {
-        const selectedCat = accountConfigs[accId]?.category || defaultCategory
-        const appliedEntries = appliedPansMap.get(pan)!
-        for (const applied of appliedEntries) {
-          // SEBI allows Retail/HNI + Shareholder under the same PAN. Only flag if category groups conflict.
-          if (areCategoriesConflicting(selectedCat, applied.category)) {
-            conflicts.push({
-              selectedAccount: acc,
-              appliedAccount: applied.account,
-              pan,
-            })
-            break
-          }
-        }
-      }
-    }
-    return conflicts
-  }, [
-    selectedAccountIds,
-    accountMap,
-    appliedPansMap,
-    accountConfigs,
-    defaultCategory,
-    normalizePan,
-  ])
-
-  // Set of account IDs in current selection that are involved in duplicate PAN issues
-  const problematicAccountIds = useMemo(() => {
-    const ids = new Set<string>()
-    for (const item of intraBatchDuplicatePans) {
-      for (const acc of item.accounts) {
-        ids.add(acc.id)
-      }
-    }
-    for (const item of selectedPanConflictsWithApplied) {
-      ids.add(item.selectedAccount.id)
-    }
-    return ids
-  }, [intraBatchDuplicatePans, selectedPanConflictsWithApplied])
-
-  const hasDuplicatePanIssues =
-    intraBatchDuplicatePans.length > 0 ||
-    selectedPanConflictsWithApplied.length > 0
-
   const allAccountsAlreadyApplied =
     activeAccounts.length > 0 &&
     activeAccounts.every((a) =>
       isAccountAppliedForCategory(a.id, defaultCategory)
     )
-
-  // Helper to check if an unapplied account shares PAN with an already applied account in a conflicting category
-  const getPanAppliedWarning = useCallback(
-    (account: ApplicationAccount) => {
-      const pan = normalizePan(account.pan)
-      if (!pan || !appliedPansMap.has(pan)) return null
-      const entries = appliedPansMap.get(pan)!
-      for (const entry of entries) {
-        if (areCategoriesConflicting(defaultCategory, entry.category)) {
-          return {
-            pan,
-            appliedAccountName: entry.account.name,
-          }
-        }
-      }
-      return null
-    },
-    [appliedPansMap, defaultCategory, normalizePan]
-  )
 
   const toggleAccountSelection = useCallback(
     (accountId: string) => {
@@ -693,7 +551,6 @@ export function useBulkApplication({
       )
     } finally {
       setLoading(false)
-      setShowDuplicatePanConfirm(false)
     }
   }, [
     selectedAccountIds,
@@ -708,12 +565,8 @@ export function useBulkApplication({
   ])
 
   const handleSubmit = useCallback(async () => {
-    if (hasDuplicatePanIssues) {
-      setShowDuplicatePanConfirm(true)
-      return
-    }
     await executeSubmission()
-  }, [hasDuplicatePanIssues, executeSubmission])
+  }, [executeSubmission])
 
   const totalLots = useMemo(
     () =>
@@ -814,8 +667,6 @@ export function useBulkApplication({
     error,
     hideAppliedAccounts,
     setHideAppliedAccounts,
-    showDuplicatePanConfirm,
-    setShowDuplicatePanConfirm,
     appliedAccountIds,
     appliedCategoriesByAccount,
     isAccountAppliedForCategory,
@@ -826,12 +677,7 @@ export function useBulkApplication({
     accountMap,
     bankAccountMap,
     bankAsbaBreaches,
-    intraBatchDuplicatePans,
-    selectedPanConflictsWithApplied,
-    problematicAccountIds,
-    hasDuplicatePanIssues,
     allAccountsAlreadyApplied,
-    getPanAppliedWarning,
     toggleAccountSelection,
     selectAllMy,
     selectAllOther,

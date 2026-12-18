@@ -65,7 +65,7 @@ export function IpoList({
   } = useIpoList({ ipos, applications, userId, onRefresh })
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex w-full min-w-0 flex-col gap-5">
       {/* Search, Filter Tabs, Type Select, Sort & View Modes */}
       <IpoListFilters
         search={search}

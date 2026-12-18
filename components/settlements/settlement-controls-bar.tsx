@@ -69,7 +69,7 @@ export function SettlementControlsBar({
                 />
               </InputGroupAddon>
               <InputGroupInput
-                placeholder="Search partner, phone, PAN, IPO…"
+                placeholder="Search partner, phone, IPO…"
                 aria-label="Search partner settlements"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}

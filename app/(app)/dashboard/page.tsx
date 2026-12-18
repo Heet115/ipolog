@@ -78,7 +78,7 @@ export default function DashboardPage() {
   ).length
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex w-full min-w-0 flex-col gap-6">
       <DashboardHeader
         userName={userName}
         activeIposCount={activeIpos.length}

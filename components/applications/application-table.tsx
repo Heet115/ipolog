@@ -145,7 +145,7 @@ export function ApplicationTable({
 
   const batchActions = useCallback(
     () => (
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex w-full flex-wrap items-center gap-1.5 sm:w-auto">
         <DropdownMenu>
           <DropdownMenuTrigger
             render={

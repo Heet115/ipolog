@@ -112,7 +112,7 @@ export function WorkflowSheet({
       <SheetContent
         side="right"
         className={cn(
-          "flex w-full flex-col gap-0 p-0",
+          "flex w-full flex-col gap-0 p-0 data-[side=right]:w-full",
           WIDTH_CLASSES[size],
           contentClassName
         )}

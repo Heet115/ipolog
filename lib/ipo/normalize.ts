@@ -1,5 +1,4 @@
 import type { ExternalIPO, UpstoxIpoDetail, UpstoxIpoListItem } from "./types"
-import { getRegistrarPortalUrl } from "@/lib/utils/registrars"
 
 /**
  * Normalizes an external issue type to IPOLog standard type ("mainboard" | "sme").
@@ -142,17 +141,6 @@ export function normalizeUpstoxDetail(detail: UpstoxIpoDetail): ExternalIPO {
     listingPrice: listingPrice > 0 ? listingPrice : undefined,
     totalSubscription: detail.total_subscription || undefined,
     industry: detail.industry?.trim() || undefined,
-    registrarName:
-      detail.registrar_info?.name?.trim() ||
-      detail.registrar_info?.registrar?.trim() ||
-      undefined,
-    registrarWebsite: detail.registrar_info?.website?.trim() || undefined,
-    registrarUrl:
-      getRegistrarPortalUrl(
-        detail.registrar_info?.name?.trim() ||
-          detail.registrar_info?.registrar?.trim(),
-        detail.registrar_info?.website?.trim()
-      ) || undefined,
     rhpUrl: detail.rhp_url?.trim() || undefined,
     drhpUrl: detail.drhp_url?.trim() || undefined,
     raw: detail as unknown as Record<string, unknown>,

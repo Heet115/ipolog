@@ -65,7 +65,7 @@ export function SettlementPartnerCard({
   return (
     <Card
       className={cn(
-        "relative flex flex-col rounded-xl border shadow-xs transition-[border-color,box-shadow] motion-reduce:transition-none",
+        "relative flex min-w-0 flex-col rounded-xl border shadow-xs transition-[border-color,box-shadow] motion-reduce:transition-none",
         isFullySettled
           ? "border-border/80 bg-card/80"
           : "border-warning/40 bg-card hover:border-warning/65"
@@ -74,14 +74,14 @@ export function SettlementPartnerCard({
       <CardContent className="flex flex-col gap-4 p-5">
         {/* Top Bar: Partner Details & Headline Amounts */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3">
-            <Avatar className="size-10 rounded-xl border border-border">
+          <div className="flex min-w-0 items-start gap-3">
+            <Avatar className="size-10 shrink-0 rounded-xl border border-border">
               <AvatarFallback className="rounded-xl bg-primary/10 text-xs font-bold text-primary">
                 {initials}
               </AvatarFallback>
             </Avatar>
 
-            <div className="flex flex-col gap-1">
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-heading text-base font-semibold text-foreground">
                   {account.name}
@@ -114,12 +114,6 @@ export function SettlementPartnerCard({
                   <div className="flex items-center gap-1">
                     <Phone className="size-3" />
                     <span>{account.phoneNumber}</span>
-                  </div>
-                )}
-                {account.pan && (
-                  <div className="flex items-center gap-1 font-mono text-[11px]">
-                    <span>PAN:</span>
-                    <span className="text-foreground">{account.pan}</span>
                   </div>
                 )}
                 <div className="flex items-center gap-1">
@@ -230,8 +224,8 @@ export function SettlementPartnerCard({
               <span>Allotment Breakdown ({appItems.length} IPOs)</span>
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-border/80 bg-background/60">
-              <table className="w-full text-left text-xs">
+            <div className="w-full max-w-full min-w-0 overflow-x-auto rounded-xl border border-border/80 bg-background/60">
+              <table className="w-full min-w-[660px] text-left text-xs whitespace-nowrap">
                 <thead className="border-b border-border/70 bg-muted/30 text-[11px] font-semibold text-muted-foreground uppercase">
                   <tr>
                     <th className="p-2.5">IPO</th>

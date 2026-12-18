@@ -4,7 +4,6 @@ import { useState } from "react"
 import { Timestamp } from "firebase/firestore"
 import { toast } from "@/components/ui/toast"
 import { updateIpo } from "@/lib/firebase/ipos"
-import { detectRegistrar } from "@/lib/utils/registrars"
 import type { Ipo, IpoType } from "@/types"
 
 interface UseIpoFormProps {
@@ -42,10 +41,6 @@ export function useIpoForm({ userId, ipoToEdit, onSuccess }: UseIpoFormProps) {
   const [listingDate, setListingDate] = useState<Date | undefined>(
     ipoToEdit?.listingDate?.toDate?.() ?? undefined
   )
-  const [registrar, setRegistrar] = useState(ipoToEdit?.registrar ?? "")
-  const [registrarUrl, setRegistrarUrl] = useState(
-    ipoToEdit?.registrarUrl ?? ""
-  )
   const [notes, setNotes] = useState(ipoToEdit?.notes ?? "")
 
   const [loading, setLoading] = useState(false)
@@ -54,19 +49,6 @@ export function useIpoForm({ userId, ipoToEdit, onSuccess }: UseIpoFormProps) {
   const numIssuePrice = parseFloat(issuePrice) || 0
   const numLotSize = parseInt(lotSize, 10) || 0
   const minApplicationAmount = numIssuePrice * numLotSize
-
-  const handleRegistrarChange = (val: string) => {
-    setRegistrar(val)
-    const detected = detectRegistrar(val)
-    if (detected) {
-      setRegistrarUrl(detected.checkUrl)
-    }
-  }
-
-  const handleQuickRegistrarSelect = (regName: string, regCheckUrl: string) => {
-    setRegistrar(regName)
-    setRegistrarUrl(regCheckUrl)
-  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -139,8 +121,6 @@ export function useIpoForm({ userId, ipoToEdit, onSuccess }: UseIpoFormProps) {
         closeDate: closeDate ? Timestamp.fromDate(closeDate) : null,
         allotmentDate: allotmentDate ? Timestamp.fromDate(allotmentDate) : null,
         listingDate: listingDate ? Timestamp.fromDate(listingDate) : null,
-        registrar: registrar.trim() || null,
-        registrarUrl: registrarUrl.trim() || null,
         notes: notes.trim(),
       })
       toast.add({
@@ -179,18 +159,12 @@ export function useIpoForm({ userId, ipoToEdit, onSuccess }: UseIpoFormProps) {
     setAllotmentDate,
     listingDate,
     setListingDate,
-    registrar,
-    setRegistrar,
-    registrarUrl,
-    setRegistrarUrl,
     notes,
     setNotes,
     loading,
     error,
     numLotSize,
     minApplicationAmount,
-    handleRegistrarChange,
-    handleQuickRegistrarSelect,
     handleSubmit,
   }
 }

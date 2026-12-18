@@ -1,6 +1,6 @@
 "use client"
 
-import { ArrowRight, Eye, EyeOff, AlertTriangle, Info } from "lucide-react"
+import { ArrowRight, Eye, EyeOff, Info } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -28,25 +28,10 @@ interface BulkApplicationStepAccountsProps {
   allAccountsAlreadyApplied: boolean
   hideAppliedAccounts: boolean
   onToggleHideAppliedAccounts: () => void
-  hasDuplicatePanIssues: boolean
-  intraBatchDuplicatePans: Array<{
-    pan: string
-    accounts: ApplicationAccount[]
-  }>
-  selectedPanConflictsWithApplied: Array<{
-    selectedAccount: ApplicationAccount
-    appliedAccount: ApplicationAccount
-    pan: string
-  }>
-  problematicAccountIds: Set<string>
   defaultCategory: ApplicationCategory
   onApplyGlobalCategory: (cat: ApplicationCategory) => void
   defaultLots: number
   oneLotAmount: number
-  getPanAppliedWarning: (account: ApplicationAccount) => {
-    pan: string
-    appliedAccountName: string
-  } | null
   onToggleAccountSelection: (accountId: string) => void
   onSelectAllMy: () => void
   onSelectAllOther: () => void
@@ -66,15 +51,10 @@ export function BulkApplicationStepAccounts({
   allAccountsAlreadyApplied,
   hideAppliedAccounts,
   onToggleHideAppliedAccounts,
-  hasDuplicatePanIssues,
-  intraBatchDuplicatePans,
-  selectedPanConflictsWithApplied,
-  problematicAccountIds,
   defaultCategory,
   onApplyGlobalCategory,
   defaultLots,
   oneLotAmount,
-  getPanAppliedWarning,
   onToggleAccountSelection,
   onSelectAllMy,
   onSelectAllOther,
@@ -154,43 +134,6 @@ export function BulkApplicationStepAccounts({
             )}
           </Button>
         </div>
-      )}
-
-      {/* Duplicate PAN Warning Alert */}
-      {hasDuplicatePanIssues && (
-        <Alert className="rounded-xl border-warning/40 bg-warning/10 text-xs text-foreground">
-          <AlertTriangle
-            className="size-4 shrink-0 text-warning-foreground"
-            aria-hidden="true"
-          />
-          <AlertDescription className="flex flex-col gap-1">
-            <span className="font-bold">
-              Duplicate PAN Detected — Potential Exchange Disqualification:
-            </span>
-            <div className="flex flex-col gap-0.5 text-[11px] leading-relaxed">
-              {intraBatchDuplicatePans.map((d) => (
-                <span key={d.pan}>
-                  • Accounts{" "}
-                  <strong>{d.accounts.map((a) => a.name).join(" & ")}</strong>{" "}
-                  share PAN <span className="font-mono font-bold">{d.pan}</span>
-                  .
-                </span>
-              ))}
-              {selectedPanConflictsWithApplied.map((c) => (
-                <span key={c.selectedAccount.id}>
-                  • Account <strong>{c.selectedAccount.name}</strong> shares PAN{" "}
-                  <span className="font-mono font-bold">{c.pan}</span> with
-                  already-applied <strong>{c.appliedAccount.name}</strong>.
-                </span>
-              ))}
-            </div>
-            <span className="text-[10px] text-amber-800/80 dark:text-amber-300/80">
-              In Indian IPOs, registrars automatically reject duplicate
-              applications submitted with identical PAN numbers for the same
-              IPO.
-            </span>
-          </AlertDescription>
-        </Alert>
       )}
 
       {/* Category & Quick Actions Bar */}
@@ -298,11 +241,6 @@ export function BulkApplicationStepAccounts({
               ).map((account) => {
                 const alreadyApplied = appliedAccountIds.has(account.id)
                 const isSelected = selectedAccountIds.includes(account.id)
-                const panWarning = !alreadyApplied
-                  ? getPanAppliedWarning(account)
-                  : null
-                const isDuplicatePanSelected =
-                  isSelected && problematicAccountIds.has(account.id)
 
                 return (
                   <label
@@ -312,19 +250,10 @@ export function BulkApplicationStepAccounts({
                       alreadyApplied &&
                         "cursor-not-allowed border-dashed bg-muted/20 opacity-50",
                       !alreadyApplied &&
-                        isDuplicatePanSelected &&
-                        "border-warning bg-warning/10 ring-1 ring-warning",
-                      !alreadyApplied &&
-                        !isDuplicatePanSelected &&
                         isSelected &&
                         "border-primary bg-primary/8 ring-1 ring-primary",
                       !alreadyApplied &&
                         !isSelected &&
-                        panWarning &&
-                        "border-warning/40 bg-warning/5 hover:border-warning/70",
-                      !alreadyApplied &&
-                        !isSelected &&
-                        !panWarning &&
                         "border-border hover:bg-muted/40"
                     )}
                   >
@@ -351,16 +280,9 @@ export function BulkApplicationStepAccounts({
                             </span>
                           )}
                         </div>
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="block truncate text-[10px] text-muted-foreground">
-                            Self Account
-                          </span>
-                          {account.pan && (
-                            <span className="font-mono text-[9px] text-muted-foreground/80">
-                              • PAN: {account.pan}
-                            </span>
-                          )}
-                        </div>
+                        <span className="block truncate text-[10px] text-muted-foreground">
+                          Self Account
+                        </span>
                       </div>
                     </div>
                     {alreadyApplied && (
@@ -387,26 +309,6 @@ export function BulkApplicationStepAccounts({
                             ?.get(account.id)
                             ?.map((c) => CATEGORY_CONFIG[c]?.shortLabel || c)
                             .join(", ")}
-                        </Badge>
-                      )}
-                    {!alreadyApplied && isDuplicatePanSelected && (
-                      <Badge
-                        variant="outline"
-                        className="shrink-0 gap-1 border-amber-500/60 bg-amber-500/10 font-mono text-[9px] text-amber-600 dark:text-amber-400"
-                      >
-                        <AlertTriangle className="size-2.5" />
-                        <span>Dup PAN</span>
-                      </Badge>
-                    )}
-                    {!alreadyApplied &&
-                      !isDuplicatePanSelected &&
-                      panWarning && (
-                        <Badge
-                          variant="outline"
-                          className="shrink-0 border-amber-500/40 bg-amber-500/10 font-mono text-[9px] text-amber-600 dark:text-amber-400"
-                          title={`Shares PAN ${account.pan} with ${panWarning.appliedAccountName} (already applied)`}
-                        >
-                          ⚠️ PAN Applied
                         </Badge>
                       )}
                   </label>
@@ -441,11 +343,6 @@ export function BulkApplicationStepAccounts({
               ).map((account) => {
                 const alreadyApplied = appliedAccountIds.has(account.id)
                 const isSelected = selectedAccountIds.includes(account.id)
-                const panWarning = !alreadyApplied
-                  ? getPanAppliedWarning(account)
-                  : null
-                const isDuplicatePanSelected =
-                  isSelected && problematicAccountIds.has(account.id)
 
                 return (
                   <label
@@ -455,19 +352,10 @@ export function BulkApplicationStepAccounts({
                       alreadyApplied &&
                         "cursor-not-allowed border-dashed bg-muted/20 opacity-50",
                       !alreadyApplied &&
-                        isDuplicatePanSelected &&
-                        "border-warning bg-warning/10 ring-1 ring-warning",
-                      !alreadyApplied &&
-                        !isDuplicatePanSelected &&
                         isSelected &&
                         "border-primary bg-primary/8 ring-1 ring-primary",
                       !alreadyApplied &&
                         !isSelected &&
-                        panWarning &&
-                        "border-warning/40 bg-warning/5 hover:border-warning/70",
-                      !alreadyApplied &&
-                        !isSelected &&
-                        !panWarning &&
                         "border-border hover:bg-muted/40"
                     )}
                   >
@@ -494,16 +382,9 @@ export function BulkApplicationStepAccounts({
                             </span>
                           )}
                         </div>
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="block truncate text-[10px] text-muted-foreground">
-                            {account.profitSharePercent}% profit share
-                          </span>
-                          {account.pan && (
-                            <span className="font-mono text-[9px] text-muted-foreground/80">
-                              • PAN: {account.pan}
-                            </span>
-                          )}
-                        </div>
+                        <span className="block truncate text-[10px] text-muted-foreground">
+                          {account.profitSharePercent}% profit share
+                        </span>
                       </div>
                     </div>
                     {alreadyApplied && (
@@ -530,26 +411,6 @@ export function BulkApplicationStepAccounts({
                             ?.get(account.id)
                             ?.map((c) => CATEGORY_CONFIG[c]?.shortLabel || c)
                             .join(", ")}
-                        </Badge>
-                      )}
-                    {!alreadyApplied && isDuplicatePanSelected && (
-                      <Badge
-                        variant="outline"
-                        className="shrink-0 gap-1 border-amber-500/60 bg-amber-500/10 font-mono text-[9px] text-amber-600 dark:text-amber-400"
-                      >
-                        <AlertTriangle className="size-2.5" />
-                        <span>Dup PAN</span>
-                      </Badge>
-                    )}
-                    {!alreadyApplied &&
-                      !isDuplicatePanSelected &&
-                      panWarning && (
-                        <Badge
-                          variant="outline"
-                          className="shrink-0 border-amber-500/40 bg-amber-500/10 font-mono text-[9px] text-amber-600 dark:text-amber-400"
-                          title={`Shares PAN ${account.pan} with ${panWarning.appliedAccountName} (already applied)`}
-                        >
-                          ⚠️ PAN Applied
                         </Badge>
                       )}
                   </label>

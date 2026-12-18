@@ -7,7 +7,6 @@ import { DownloadCloud } from "lucide-react"
 import { AnimateIcon } from "@animate-ui/react/icons"
 import { Search } from "@/components/animate-ui/icons/search"
 import { SidebarTrigger } from "@/components/ui/sidebar"
-import { Separator } from "@/components/ui/separator"
 import { Button } from "@/components/ui/button"
 import { Kbd } from "@/components/ui/kbd"
 import {
@@ -26,7 +25,7 @@ const ROUTE_LABELS: Record<string, string> = {
   dashboard: "Dashboard",
   ipos: "IPOs & Issues",
   applications: "All Applications",
-  accounts: "Demat Accounts",
+  accounts: "Application Accounts",
   "bank-accounts": "Bank Accounts",
   settlements: "Settlements",
   settings: "Settings",

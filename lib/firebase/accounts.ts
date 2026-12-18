@@ -33,8 +33,6 @@ function docToAccount(
     name: data.name || "",
     type,
     profitSharePercent: type === "my" ? 0 : (rawProfitShare ?? 40),
-    pan: data.pan || undefined,
-    dematAccount: data.dematAccount || undefined,
     phoneNumber: data.phoneNumber || undefined,
     notes: data.notes || "",
     sortIndex: toOptionalNumber(data.sortIndex),
@@ -92,8 +90,6 @@ export async function createApplicationAccount(
     name: string
     type: "my" | "other"
     profitSharePercent?: number
-    pan?: string
-    dematAccount?: string
     phoneNumber?: string
     notes?: string
     sortIndex?: number
@@ -126,8 +122,6 @@ export async function createApplicationAccount(
   if (data.sortIndex !== undefined && Number.isFinite(data.sortIndex)) {
     payload.sortIndex = data.sortIndex
   }
-  if (data.pan) payload.pan = data.pan.trim().toUpperCase()
-  if (data.dematAccount) payload.dematAccount = data.dematAccount.trim()
   if (data.phoneNumber) payload.phoneNumber = data.phoneNumber.trim()
 
   const docRef = await addDoc(accountsRef, payload)
@@ -144,8 +138,6 @@ export async function updateApplicationAccount(
     name: string
     type: "my" | "other"
     profitSharePercent: number
-    pan: string | null
-    dematAccount: string | null
     phoneNumber: string | null
     notes: string
     sortIndex: number
@@ -176,12 +168,6 @@ export async function updateApplicationAccount(
     updatePayload.name = trimmed
   }
   if (data.type !== undefined) updatePayload.type = data.type
-  if (data.pan !== undefined)
-    updatePayload.pan = data.pan ? data.pan.trim().toUpperCase() : null
-  if (data.dematAccount !== undefined)
-    updatePayload.dematAccount = data.dematAccount
-      ? data.dematAccount.trim()
-      : null
   if (data.phoneNumber !== undefined)
     updatePayload.phoneNumber = data.phoneNumber
       ? data.phoneNumber.trim()

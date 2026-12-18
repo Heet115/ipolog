@@ -17,7 +17,6 @@ import {
 import { DialogFooter } from "@/components/ui/dialog"
 import { Spinner } from "@/components/ui/spinner"
 import { formatCurrency } from "@/lib/utils/ipo"
-import { KNOWN_REGISTRARS } from "@/lib/utils/registrars"
 import { useIpoForm } from "@/hooks/use-ipo-form"
 import type { Ipo, IpoType } from "@/types"
 
@@ -57,17 +56,12 @@ export function IpoForm({
     setAllotmentDate,
     listingDate,
     setListingDate,
-    registrar,
-    registrarUrl,
-    setRegistrarUrl,
     notes,
     setNotes,
     loading,
     error,
     numLotSize,
     minApplicationAmount,
-    handleRegistrarChange,
-    handleQuickRegistrarSelect,
     handleSubmit,
   } = useIpoForm({ userId, ipoToEdit, onSuccess })
 
@@ -263,63 +257,6 @@ export function IpoForm({
                 onDateChange={setListingDate}
                 placeholder="Select listing date"
                 disabled={loading}
-              />
-            </Field>
-          </div>
-        </FieldSet>
-
-        {/* Registrar (For 1-Click Allotment Status Checker) */}
-        <FieldSet className="border-t pt-3">
-          <FieldLegend variant="label">
-            Registrar & Allotment Link (Optional)
-          </FieldLegend>
-          <div className="flex flex-col gap-2.5">
-            <Field>
-              <FieldLabel htmlFor="ipo-registrar">Registrar Name</FieldLabel>
-              <Input
-                id="ipo-registrar"
-                placeholder="e.g. Link Intime, KFintech, Bigshare..."
-                value={registrar}
-                onChange={(e) => handleRegistrarChange(e.target.value)}
-                disabled={loading}
-              />
-            </Field>
-
-            {/* Quick Registrar Presets */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 text-xs text-muted-foreground">
-                Quick select:
-              </span>
-              {KNOWN_REGISTRARS.slice(0, 5).map((reg) => (
-                <button
-                  key={reg.id}
-                  type="button"
-                  aria-pressed={registrar === reg.name}
-                  onClick={() =>
-                    handleQuickRegistrarSelect(reg.name, reg.checkUrl)
-                  }
-                  className={`rounded-full border px-2.5 py-0.5 text-xs transition-colors focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-hidden ${
-                    registrar === reg.name
-                      ? "border-primary bg-primary font-semibold text-primary-foreground"
-                      : "border-border bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground"
-                  }`}
-                >
-                  {reg.name}
-                </button>
-              ))}
-            </div>
-
-            <Field>
-              <FieldLabel htmlFor="ipo-registrar-url">
-                Custom Allotment URL (Optional)
-              </FieldLabel>
-              <Input
-                id="ipo-registrar-url"
-                placeholder="https://in.mpms.mufg.com/Initial_Offer/public-issues.html"
-                value={registrarUrl}
-                onChange={(e) => setRegistrarUrl(e.target.value)}
-                disabled={loading}
-                className="font-mono text-xs"
               />
             </Field>
           </div>

@@ -41,7 +41,7 @@ export function IpoDialog({
                 Edit IPO Details
               </DialogTitle>
               <DialogDescription className="text-xs">
-                Update IPO pricing, lot size, key dates, or registrar.
+                Update IPO pricing, lot size, or key dates.
               </DialogDescription>
             </div>
           </div>

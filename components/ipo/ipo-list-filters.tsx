@@ -113,7 +113,7 @@ export function IpoListFilters({
         value={statusFilter}
         onValueChange={onStatusFilterChange}
         ariaLabel="Filter IPOs by status"
-        className="-mx-4 px-4 sm:mx-0 sm:px-0"
+        className="w-full"
       />
 
       {/* Search, Type, Sort & View Toggle */}
@@ -196,7 +196,7 @@ export function IpoListFilters({
           )}
         </div>
 
-        <div className="flex shrink-0 items-center gap-2 self-end sm:self-auto">
+        <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end">
           <span className="hidden font-mono text-xs text-muted-foreground tabular-nums lg:inline">
             {totalFiltered} {totalFiltered === 1 ? "IPO" : "IPOs"}
           </span>
@@ -206,7 +206,7 @@ export function IpoListFilters({
             onValueChange={(val) => val && onSortByChange(val as IpoSortOption)}
           >
             <SelectTrigger
-              className="h-9 w-[172px] gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-medium"
+              className="h-9 min-w-0 flex-1 gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-medium sm:w-[172px] sm:flex-none"
               aria-label="Sort IPOs"
             >
               <ArrowUpDown

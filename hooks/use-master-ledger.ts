@@ -165,16 +165,9 @@ export function useMasterLedger({
           bank?.bankName.toLowerCase().includes(query) ||
           bank?.nickname?.toLowerCase().includes(query) ||
           bank?.last4?.includes(query)
-        const matchPan = account?.pan?.toLowerCase().includes(query)
         const matchNotes = app.notes?.toLowerCase().includes(query)
 
-        if (
-          !matchIpo &&
-          !matchAccount &&
-          !matchBank &&
-          !matchPan &&
-          !matchNotes
-        ) {
+        if (!matchIpo && !matchAccount && !matchBank && !matchNotes) {
           return false
         }
       }

@@ -95,7 +95,7 @@ export function ImportIpoDialog({
           NSE / BSE Feed
         </Badge>
       }
-      description="Import Mainboard & SME IPO schedules, price bands, lot sizes, and registrar links directly from market data."
+      description="Import Mainboard & SME IPO schedules, price bands, and lot sizes directly from market data."
       bodyClassName="flex flex-col gap-4"
       footer={
         <div className="flex w-full items-center justify-between gap-3">

@@ -68,16 +68,16 @@ export function LedgerFilters({
   onSelectedCategoryChange,
 }: LedgerFiltersProps) {
   return (
-    <Card className="rounded-xl border border-border/80 bg-card shadow-xs">
+    <Card className="min-w-0 rounded-xl border border-border/80 bg-card shadow-xs">
       <CardContent className="flex flex-col gap-3.5 p-4">
         <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="relative max-w-md flex-1">
+          <div className="relative w-full max-w-md flex-1">
             <Search
               className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
               aria-hidden="true"
             />
             <Input
-              placeholder="Search IPO, account, bank, PAN, notes…"
+              placeholder="Search IPO, account, bank, notes…"
               aria-label="Search applications ledger"
               value={searchQuery}
               onChange={(e) => onSearchQueryChange(e.target.value)}
@@ -109,7 +109,7 @@ export function LedgerFilters({
           )}
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 [&>*]:min-w-0">
           <div className="flex flex-col gap-1.5">
             <FieldLabel
               htmlFor="filter-ipo"

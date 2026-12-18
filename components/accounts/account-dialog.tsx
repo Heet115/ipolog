@@ -101,10 +101,6 @@ function AccountForm({
       ? String(accountToEdit.profitSharePercent)
       : "40"
   )
-  const [pan, setPan] = useState(accountToEdit?.pan ?? "")
-  const [dematAccount, setDematAccount] = useState(
-    accountToEdit?.dematAccount ?? ""
-  )
   const [phoneNumber, setPhoneNumber] = useState(
     accountToEdit?.phoneNumber ?? ""
   )
@@ -129,14 +125,6 @@ function AccountForm({
       return
     }
 
-    const cleanPan = pan.trim().toUpperCase()
-    if (cleanPan && !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(cleanPan)) {
-      setError(
-        "Please enter a valid 10-character PAN number (e.g. ABCDE1234F)."
-      )
-      return
-    }
-
     let parsedPercent: number | undefined
     if (type === "other") {
       const parsed = parseFloat(profitSharePercent)
@@ -156,8 +144,6 @@ function AccountForm({
           name: name.trim(),
           type,
           profitSharePercent: type === "my" ? undefined : parsedPercent,
-          pan: cleanPan || null,
-          dematAccount: dematAccount.trim() || null,
           phoneNumber: phoneNumber.trim() || null,
           notes: notes.trim(),
         })
@@ -170,8 +156,6 @@ function AccountForm({
           name: name.trim(),
           type,
           profitSharePercent: type === "my" ? undefined : parsedPercent,
-          pan: cleanPan || undefined,
-          dematAccount: dematAccount.trim() || undefined,
           phoneNumber: phoneNumber.trim() || undefined,
           notes: notes.trim(),
         })
@@ -205,7 +189,7 @@ function AccountForm({
           </FieldLabel>
           <Input
             id="account-name"
-            placeholder="e.g. My Account 1, Rahul Demat, Family 2..."
+            placeholder="e.g. My Account 1, Rahul, Family 2..."
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
@@ -274,36 +258,6 @@ function AccountForm({
             </Field>
           </div>
         )}
-
-        {/* PAN & Demat Account Numbers (Optional for 1-Click Allotment Checker) */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Field>
-            <FieldLabel htmlFor="account-pan">PAN Number (Optional)</FieldLabel>
-            <Input
-              id="account-pan"
-              placeholder="e.g. ABCDE1234F"
-              value={pan}
-              onChange={(e) => setPan(e.target.value.toUpperCase())}
-              disabled={loading}
-              maxLength={10}
-              className="font-mono text-xs uppercase"
-            />
-          </Field>
-
-          <Field>
-            <FieldLabel htmlFor="account-demat">
-              Demat / DP ID (Optional)
-            </FieldLabel>
-            <Input
-              id="account-demat"
-              placeholder="e.g. 1208160012345678"
-              value={dematAccount}
-              onChange={(e) => setDematAccount(e.target.value)}
-              disabled={loading}
-              className="font-mono text-xs"
-            />
-          </Field>
-        </div>
 
         {/* Mobile / WhatsApp Number */}
         <Field>

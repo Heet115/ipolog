@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/badge"
 import { useBulkApplication } from "@/hooks/use-bulk-application"
 import { BulkApplicationStepAccounts } from "@/components/applications/bulk-application-step-accounts"
 import { BulkApplicationStepConfig } from "@/components/applications/bulk-application-step-config"
-import { BulkApplicationPanModal } from "@/components/applications/bulk-application-pan-modal"
 import { cn } from "@/lib/utils"
 import type { Ipo, ApplicationAccount, BankAccount, Application } from "@/types"
 
@@ -86,8 +85,6 @@ function BulkApplicationSheet({
     error,
     hideAppliedAccounts,
     setHideAppliedAccounts,
-    showDuplicatePanConfirm,
-    setShowDuplicatePanConfirm,
     appliedAccountIds,
     appliedCategoriesByAccount,
     isAccountAppliedForCategory,
@@ -97,12 +94,7 @@ function BulkApplicationSheet({
     activeBankAccounts,
     accountMap,
     bankAsbaBreaches,
-    intraBatchDuplicatePans,
-    selectedPanConflictsWithApplied,
-    problematicAccountIds,
-    hasDuplicatePanIssues,
     allAccountsAlreadyApplied,
-    getPanAppliedWarning,
     toggleAccountSelection,
     selectAllMy,
     selectAllOther,
@@ -116,7 +108,6 @@ function BulkApplicationSheet({
     updateIndividualLots,
     handleProceedToStep2,
     handleSubmit,
-    executeSubmission,
     totalLots,
     totalAmount,
     sortedSelectedAccountIds,
@@ -201,15 +192,10 @@ function BulkApplicationSheet({
           onToggleHideAppliedAccounts={() =>
             setHideAppliedAccounts(!hideAppliedAccounts)
           }
-          hasDuplicatePanIssues={hasDuplicatePanIssues}
-          intraBatchDuplicatePans={intraBatchDuplicatePans}
-          selectedPanConflictsWithApplied={selectedPanConflictsWithApplied}
-          problematicAccountIds={problematicAccountIds}
           defaultCategory={defaultCategory}
           onApplyGlobalCategory={applyGlobalCategory}
           defaultLots={defaultLots}
           oneLotAmount={oneLotAmount}
-          getPanAppliedWarning={getPanAppliedWarning}
           onToggleAccountSelection={toggleAccountSelection}
           onSelectAllMy={selectAllMy}
           onSelectAllOther={selectAllOther}
@@ -238,10 +224,6 @@ function BulkApplicationSheet({
           minBhniLots={minBhniLots}
           oneLotAmount={oneLotAmount}
           bankAsbaBreaches={bankAsbaBreaches}
-          hasDuplicatePanIssues={hasDuplicatePanIssues}
-          intraBatchDuplicatePans={intraBatchDuplicatePans}
-          selectedPanConflictsWithApplied={selectedPanConflictsWithApplied}
-          problematicAccountIds={problematicAccountIds}
           sortColumn={sortColumn}
           sortDirection={sortDirection}
           onToggleSort={toggleSort}
@@ -256,16 +238,6 @@ function BulkApplicationSheet({
           onSubmit={handleSubmit}
         />
       )}
-
-      <BulkApplicationPanModal
-        open={showDuplicatePanConfirm}
-        onOpenChange={setShowDuplicatePanConfirm}
-        loading={loading}
-        intraBatchDuplicatePans={intraBatchDuplicatePans}
-        selectedPanConflictsWithApplied={selectedPanConflictsWithApplied}
-        onCancel={() => setShowDuplicatePanConfirm(false)}
-        onConfirm={executeSubmission}
-      />
     </WorkflowSheet>
   )
 }

@@ -75,17 +75,6 @@ interface BulkApplicationStepConfigProps {
     limit: number
     exceededAmount: number
   }>
-  hasDuplicatePanIssues: boolean
-  intraBatchDuplicatePans: Array<{
-    pan: string
-    accounts: ApplicationAccount[]
-  }>
-  selectedPanConflictsWithApplied: Array<{
-    selectedAccount: ApplicationAccount
-    appliedAccount: ApplicationAccount
-    pan: string
-  }>
-  problematicAccountIds: Set<string>
   sortColumn: BulkAppSortColumn
   sortDirection: "asc" | "desc"
   onToggleSort: (
@@ -125,10 +114,6 @@ export function BulkApplicationStepConfig({
   minBhniLots,
   oneLotAmount,
   bankAsbaBreaches,
-  hasDuplicatePanIssues,
-  intraBatchDuplicatePans,
-  selectedPanConflictsWithApplied,
-  problematicAccountIds,
   sortColumn,
   sortDirection,
   onToggleSort,
@@ -325,40 +310,6 @@ export function BulkApplicationStepConfig({
         </div>
       )}
 
-      {/* Duplicate PAN Warning for Current Batch */}
-      {hasDuplicatePanIssues && (
-        <div
-          role="alert"
-          className="flex flex-col gap-1.5 rounded-xl border border-warning/40 bg-warning/10 p-3 text-xs"
-        >
-          <div className="flex items-center gap-1.5 font-semibold text-warning-foreground">
-            <AlertTriangle className="size-3.5 shrink-0" />
-            <span>
-              Duplicate PAN Warning: Identical PANs detected across applications
-            </span>
-          </div>
-          <div className="flex flex-col gap-1 pl-5 text-[11px] text-foreground">
-            {intraBatchDuplicatePans.map((d) => (
-              <div key={d.pan}>
-                • <strong>{d.accounts.map((a) => a.name).join(" and ")}</strong>{" "}
-                share PAN <span className="font-mono font-bold">{d.pan}</span>
-              </div>
-            ))}
-            {selectedPanConflictsWithApplied.map((c) => (
-              <div key={c.selectedAccount.id}>
-                • <strong>{c.selectedAccount.name}</strong> shares PAN{" "}
-                <span className="font-mono font-bold">{c.pan}</span> with
-                already-applied <strong>{c.appliedAccount.name}</strong>
-              </div>
-            ))}
-            <span className="mt-0.5 text-[10px] text-muted-foreground">
-              Registrars and stock exchanges automatically disqualify duplicate
-              applications submitted with matching PANs.
-            </span>
-          </div>
-        </div>
-      )}
-
       {/* Detailed Applications Table */}
       <div className="max-h-[320px] min-w-0 overflow-x-auto overflow-y-auto rounded-xl border border-border/80 bg-card">
         <Table className="min-w-[700px]">
@@ -499,26 +450,7 @@ export function BulkApplicationStepConfig({
                           ? "My"
                           : `${account?.profitSharePercent}%`}
                       </Badge>
-                      {problematicAccountIds.has(accountId) && (
-                        <Badge
-                          variant="outline"
-                          className="shrink-0 gap-1 border-amber-500/60 bg-amber-500/10 px-1 py-0 font-mono text-[9px] text-amber-600 dark:text-amber-400"
-                          title={
-                            account?.pan
-                              ? `Duplicate PAN detected: ${account.pan}`
-                              : "Duplicate PAN detected"
-                          }
-                        >
-                          <AlertTriangle className="size-2.5" />
-                          <span>Dup PAN</span>
-                        </Badge>
-                      )}
                     </div>
-                    {account?.pan && (
-                      <span className="block font-mono text-[9px] text-muted-foreground">
-                        PAN: {account.pan}
-                      </span>
-                    )}
                   </TableCell>
 
                   <TableCell>

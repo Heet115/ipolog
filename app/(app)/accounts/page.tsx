@@ -125,11 +125,11 @@ export default function AccountsPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Demat &amp; Application Accounts
+            Application Accounts
           </h1>
           <p className="text-sm text-muted-foreground">
-            Manage PANs, demat IDs, display order, and partner profit-sharing
-            percentages
+            Manage personal and partner accounts, display order, and
+            profit-sharing percentages
           </p>
         </div>
         <Button size="sm" onClick={handleAddClick} className="h-9 rounded-lg">

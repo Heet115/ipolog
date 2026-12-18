@@ -49,17 +49,20 @@ export function DashboardAsbaAlert({
           <ArrowRight data-icon="inline-end" />
         </Button>
       </div>
-      <div className="grid grid-cols-1 gap-2.5 pt-1 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid min-w-0 grid-cols-1 gap-2.5 pt-1 sm:grid-cols-2 lg:grid-cols-3 [&>*]:min-w-0">
         {exceededWarnings.map((w) => (
           <div
             key={w.bankId}
             className="flex flex-col gap-1 rounded-lg border border-destructive/20 bg-background/90 p-3 shadow-2xs"
           >
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="font-semibold text-foreground">
+              <span className="min-w-0 truncate font-semibold text-foreground">
                 {w.nickname || w.bankName} {w.last4 ? `(••${w.last4})` : ""}
               </span>
-              <Badge variant="destructive" className="font-mono text-[10px]">
+              <Badge
+                variant="destructive"
+                className="shrink-0 font-mono text-[10px]"
+              >
                 +{formatCurrency(w.exceededAmount)} Over
               </Badge>
             </div>

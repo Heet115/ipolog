@@ -108,6 +108,7 @@ export function useAccountList({
         const q = search.toLowerCase()
         return (
           acc.name.toLowerCase().includes(q) ||
+          (acc.phoneNumber && acc.phoneNumber.toLowerCase().includes(q)) ||
           (acc.notes && acc.notes.toLowerCase().includes(q))
         )
       }

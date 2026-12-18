@@ -53,7 +53,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <AppSidebar variant="inset" />
             <SidebarInset id="main-content" tabIndex={-1}>
               <Header />
-              <div className="flex flex-1 flex-col gap-5 p-4 pb-24 sm:p-6 sm:pb-24 md:pb-8 lg:gap-6 lg:p-8">
+              <div className="flex min-w-0 flex-1 flex-col gap-5 p-4 pb-[calc(5.75rem+env(safe-area-inset-bottom))] sm:p-6 sm:pb-[calc(5.75rem+env(safe-area-inset-bottom))] md:pb-8 lg:gap-6 lg:p-8">
                 {children}
               </div>
               <MobileBottomNav />

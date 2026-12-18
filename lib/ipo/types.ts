@@ -29,15 +29,6 @@ export interface UpstoxIpoTimeline {
   mandate_end_date?: string | null
 }
 
-export interface UpstoxRegistrarInfo {
-  name?: string | null
-  email?: string | null
-  contact_name?: string | null
-  contact_number?: string | null
-  website?: string | null
-  registrar?: string | null
-}
-
 export interface UpstoxIpoDetail extends UpstoxIpoListItem {
   daily_start_time?: string | null
   daily_end_time?: string | null
@@ -51,7 +42,6 @@ export interface UpstoxIpoDetail extends UpstoxIpoListItem {
   rhp_url?: string | null
   drhp_url?: string | null
   timeline?: UpstoxIpoTimeline | null
-  registrar_info?: UpstoxRegistrarInfo | null
 }
 
 export interface UpstoxPaginationMeta {
@@ -98,9 +88,6 @@ export interface ExternalIPO {
   listingPrice?: number
   totalSubscription?: string
   industry?: string
-  registrarName?: string
-  registrarWebsite?: string
-  registrarUrl?: string
   rhpUrl?: string
   drhpUrl?: string
   raw?: Record<string, unknown>

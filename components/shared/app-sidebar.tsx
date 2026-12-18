@@ -222,8 +222,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <>
       <Sidebar collapsible="icon" {...props}>
-        <SidebarHeader className="gap-2.5 p-2.5 pb-1.5">
-          <SidebarMenu>
+      <SidebarHeader className="gap-2.5 p-2.5 pb-1.5">
+          <SidebarMenu className="in-data-[mobile=true]:pr-9">
             <SidebarMenuItem>
               <SidebarMenuButton
                 size="lg"
@@ -285,7 +285,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           </SidebarHighlight>
         </SidebarContent>
 
-        <SidebarFooter className="border-t border-sidebar-border/60 p-2.5">
+        <SidebarFooter className="border-t border-sidebar-border/60 p-2.5 in-data-[mobile=true]:pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <SidebarMenu>
             <SidebarMenuItem>
               <DropdownMenu>

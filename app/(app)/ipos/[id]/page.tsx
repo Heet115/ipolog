@@ -10,7 +10,6 @@ import {
   Layers,
   RefreshCw,
   TrendingUp,
-  ExternalLink,
 } from "lucide-react"
 import {
   Card,
@@ -70,7 +69,6 @@ export default function IpoDetailPage() {
   const [bulkAddOpen, setBulkAddOpen] = useState(false)
   const [allotmentOpen, setAllotmentOpen] = useState(false)
   const [bulkSaleOpen, setBulkSaleOpen] = useState(false)
-  const [checkAllotmentOpen, setCheckAllotmentOpen] = useState(false)
   const [appToSell, setAppToSell] = useState<Application | null>(null)
   const [appToSettle, setAppToSettle] = useState<Application | null>(null)
   const [appToEdit, setAppToEdit] = useState<Application | null>(null)
@@ -153,7 +151,7 @@ export default function IpoDetailPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex w-full min-w-0 flex-col gap-6">
       {/* 1. Top Breadcrumb & Hero Card */}
       <IpoDetailHeader
         ipo={ipo}
@@ -175,7 +173,7 @@ export default function IpoDetailPage() {
       />
 
       {/* 3. Applications Workspace Card */}
-      <Card className="rounded-xl border border-border/80 shadow-xs">
+      <Card className="min-w-0 rounded-xl border border-border/80 shadow-xs">
         <CardHeader className="flex flex-col gap-3 border-b border-border/60 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div>
             <CardTitle className="font-heading text-base font-semibold">
@@ -195,17 +193,6 @@ export default function IpoDetailPage() {
               >
                 <TrendingUp data-icon="inline-start" />
                 Record Sale
-              </Button>
-            )}
-            {applications.length > 0 && (
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-8 rounded-lg text-xs"
-                onClick={() => setCheckAllotmentOpen(true)}
-              >
-                <ExternalLink data-icon="inline-start" />
-                Check Allotment
               </Button>
             )}
             {applications.length > 0 && (
@@ -287,8 +274,6 @@ export default function IpoDetailPage() {
           setAllotmentOpen={setAllotmentOpen}
           bulkSaleOpen={bulkSaleOpen}
           setBulkSaleOpen={setBulkSaleOpen}
-          checkAllotmentOpen={checkAllotmentOpen}
-          setCheckAllotmentOpen={setCheckAllotmentOpen}
           appToSell={appToSell}
           setAppToSell={setAppToSell}
           appToEdit={appToEdit}

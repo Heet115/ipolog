@@ -171,10 +171,10 @@ export function DashboardActionQueue({
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-foreground">
-                    Allotment Check Due ({actionableAllotmentIpos.length})
+                    Allotment Update Due ({actionableAllotmentIpos.length})
                   </p>
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    Verify registrar allotment status for pending bids:
+                    Record allotment outcomes for pending bids:
                   </p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {actionableAllotmentIpos.slice(0, 3).map((ipo) => (
@@ -203,7 +203,7 @@ export function DashboardActionQueue({
                 }
                 className="w-full rounded-lg bg-background/85"
               >
-                Check{" "}
+                Update{" "}
                 {actionableAllotmentIpos[0].companyName ||
                   actionableAllotmentIpos[0].name}
                 <ArrowRight data-icon="inline-end" />

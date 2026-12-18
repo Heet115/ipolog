@@ -151,8 +151,6 @@ function decodeIpoDocument(doc: FirestoreDocument): ServerIpo {
     listingPrice: get("listingPrice") as number | undefined,
     currentPrice: get("currentPrice") as number | undefined,
     isin: (get("isin") as string | undefined) || undefined,
-    registrar: (get("registrar") as string | undefined) || undefined,
-    registrarUrl: (get("registrarUrl") as string | undefined) || undefined,
     source: get("source") === "api" ? "api" : "manual",
     provider: (get("provider") as string | undefined) || undefined,
     externalId: (get("externalId") as string | undefined) || undefined,
@@ -293,8 +291,6 @@ export async function createIpoFromExternalServer(
     lotSize: Number(externalIpo.lotSize) || 1,
     issueSize: externalIpo.issueSize,
     listingPrice: externalIpo.listingPrice,
-    registrar: externalIpo.registrarName?.trim() || undefined,
-    registrarUrl: externalIpo.registrarUrl?.trim() || undefined,
     source: "api",
     provider: externalIpo.provider || "upstox",
     externalId: externalIpo.externalId,
@@ -368,10 +364,6 @@ export async function syncIpoFromExternalServer(
     lotSize: Number(externalIpo.lotSize) || existingIpo.lotSize,
     issueSize: externalIpo.issueSize,
     listingPrice: externalIpo.listingPrice || existingIpo.listingPrice,
-    registrar:
-      externalIpo.registrarName?.trim() || existingIpo.registrar || undefined,
-    registrarUrl:
-      externalIpo.registrarUrl?.trim() || existingIpo.registrarUrl || undefined,
     lastSyncedAt: { timestampValue: nowIso },
     updatedAt: { timestampValue: nowIso },
   }

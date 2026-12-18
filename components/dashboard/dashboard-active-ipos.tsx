@@ -71,7 +71,7 @@ export function DashboardActiveIpos({
             Active IPO Pipeline
           </CardTitle>
           <CardDescription className="text-xs">
-            Live bids, pending ASBA mandates, and active allotment tracking
+            Live IPOs tracking
           </CardDescription>
         </div>
 

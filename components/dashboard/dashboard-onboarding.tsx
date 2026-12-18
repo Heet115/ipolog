@@ -32,9 +32,9 @@ export function DashboardOnboarding() {
           </h1>
 
           <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Track family and partner PAN bids, prevent ASBA bank overdrafts,
-            check allotments directly from registrars, and calculate exact
-            profit-sharing splits in one command center.
+            Track family and partner bids, prevent ASBA bank overdrafts, record
+            allotments and listing gains, and calculate exact profit-sharing
+            splits in one command center.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -75,11 +75,11 @@ export function DashboardOnboarding() {
             </div>
             <div className="flex flex-col gap-1.5">
               <h2 className="font-heading text-lg font-semibold text-foreground">
-                Add Demat Accounts
+                Add Application Accounts
               </h2>
               <p className="text-sm leading-relaxed text-muted-foreground">
-                Register personal PANs, family members, HUFs, or partner
-                accounts with custom profit-sharing percentages.
+                Register personal, family, HUF, or partner accounts with custom
+                profit-sharing percentages.
               </p>
             </div>
           </div>

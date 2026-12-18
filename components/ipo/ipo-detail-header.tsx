@@ -69,7 +69,7 @@ export function IpoDetailHeader({
       : null
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex min-w-0 flex-col gap-5">
       {/* Top Breadcrumb & Quick Actions Bar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Link
@@ -149,7 +149,7 @@ export function IpoDetailHeader({
       </div>
 
       {/* Main IPO Hero Card */}
-      <Card className="rounded-2xl border border-border/80 bg-card shadow-xs">
+      <Card className="min-w-0 rounded-2xl border border-border/80 bg-card shadow-xs">
         <CardContent className="flex flex-col gap-5 p-5 sm:p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex flex-col gap-1.5">
@@ -170,14 +170,6 @@ export function IpoDetailHeader({
                     className="border-primary/40 bg-primary/5 font-mono text-[10px] text-primary uppercase"
                   >
                     {ipo.provider}
-                  </Badge>
-                )}
-                {ipo.registrar && (
-                  <Badge
-                    variant="outline"
-                    className="border-primary/35 text-xs text-primary"
-                  >
-                    {ipo.registrar}
                   </Badge>
                 )}
                 {ipo.archived && <Badge variant="secondary">Archived</Badge>}

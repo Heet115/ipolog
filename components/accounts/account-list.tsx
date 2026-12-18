@@ -90,7 +90,7 @@ export function AccountList({
   const activeAccountsCount = accounts.filter((a) => !a.archived).length
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex w-full min-w-0 flex-col gap-6">
       {/* Controls Bar: Search, Archive Toggle, Reorder & View Switcher */}
       <AccountListHeader
         search={search}

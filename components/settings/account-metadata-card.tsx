@@ -41,13 +41,13 @@ export function AccountMetadataCard({ user }: AccountMetadataCardProps) {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="grid gap-3 text-xs sm:grid-cols-2">
+        <div className="grid min-w-0 gap-3 text-xs sm:grid-cols-2 [&>*]:min-w-0">
           <div className="flex flex-col gap-1.5 rounded-xl border border-border/80 bg-muted/20 p-3">
             <span className="text-[11px] font-medium text-muted-foreground">
               Account UID
             </span>
-            <div className="flex items-center justify-between gap-2">
-              <span className="truncate font-mono text-xs text-foreground">
+            <div className="flex min-w-0 items-center justify-between gap-2">
+              <span className="min-w-0 truncate font-mono text-xs text-foreground">
                 {user?.uid || "N/A"}
               </span>
               {user?.uid && (

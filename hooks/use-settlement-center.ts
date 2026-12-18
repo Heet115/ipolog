@@ -91,11 +91,10 @@ export function useSettlementCenter({
         const q = search.toLowerCase()
         const matchName = entry.account.name.toLowerCase().includes(q)
         const matchPhone = entry.account.phoneNumber?.toLowerCase().includes(q)
-        const matchPan = entry.account.pan?.toLowerCase().includes(q)
         const matchIpo = entry.applications.some((app) =>
           app.ipoName.toLowerCase().includes(q)
         )
-        if (!matchName && !matchPhone && !matchPan && !matchIpo) return false
+        if (!matchName && !matchPhone && !matchIpo) return false
       }
 
       return true

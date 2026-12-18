@@ -193,8 +193,8 @@ export function validateCategoryLots(
 }
 
 /**
- * Category groups for SEBI duplicate application rules.
- * - main: retail, shni, bhni (only 1 bid allowed across this group per account/PAN)
+ * Category groups for IPO duplicate application rules per quota.
+ * - main: retail, shni, bhni (only 1 bid allowed across this group per account)
  * - shareholder: eligible shareholder quota (can coexist with 1 main bid)
  * - employee: eligible employee quota (can coexist with 1 main bid)
  */

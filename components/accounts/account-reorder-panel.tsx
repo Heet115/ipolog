@@ -56,7 +56,7 @@ export function AccountReorderPanel({
   moveToExtreme,
 }: AccountReorderPanelProps) {
   return (
-    <div className="flex flex-col gap-4 rounded-xl border border-border/80 bg-card p-5 shadow-xs">
+    <div className="flex min-w-0 flex-col gap-4 rounded-xl border border-border/80 bg-card p-3.5 shadow-xs sm:p-5">
       {/* Header */}
       <div className="flex flex-col gap-3 border-b border-border/60 pb-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-1">
@@ -201,7 +201,7 @@ export function AccountReorderPanel({
                 setDraggedIndex(null)
                 setDragOverIndex(null)
               }}
-              className={`flex items-center justify-between gap-3 p-2.5 transition-colors sm:p-3 ${
+              className={`flex flex-col gap-2 p-2.5 transition-colors sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:p-3 ${
                 isDragging
                   ? "border-2 border-dashed border-primary bg-primary/5 opacity-40"
                   : isDragOver
@@ -209,7 +209,7 @@ export function AccountReorderPanel({
                     : "hover:bg-muted/20"
               }`}
             >
-              <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+              <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
                 {/* Drag Handle */}
                 <div
                   className="flex shrink-0 cursor-grab p-1 text-muted-foreground hover:text-foreground active:cursor-grabbing"
@@ -274,20 +274,16 @@ export function AccountReorderPanel({
                         : `${account.profitSharePercent}%`}
                     </Badge>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] text-muted-foreground">
-                    {account.pan && <span>PAN: {account.pan}</span>}
-                    {account.dematAccount && (
-                      <span>Demat: {account.dematAccount}</span>
-                    )}
-                    {account.phoneNumber && (
+                  {account.phoneNumber && (
+                    <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] text-muted-foreground">
                       <span>Ph: {account.phoneNumber}</span>
-                    )}
-                  </div>
+                    </div>
+                  )}
                 </div>
               </div>
 
               {/* Movement Controls: Top, Up, Down, Bottom */}
-              <div className="flex shrink-0 items-center gap-1">
+              <div className="flex shrink-0 items-center justify-end gap-1 sm:justify-start">
                 <Button
                   variant="outline"
                   size="icon-xs"
