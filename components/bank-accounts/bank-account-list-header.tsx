@@ -80,7 +80,10 @@ export function BankAccountListHeader({
               className="h-9 gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-medium"
               aria-label="Sort Bank Accounts"
             >
-              <ArrowUpDown className="size-3.5 text-muted-foreground" aria-hidden="true" />
+              <ArrowUpDown
+                className="size-3.5 text-muted-foreground"
+                aria-hidden="true"
+              />
               <SelectValue placeholder="Sort by">
                 {(val) => BANK_SORT_LABELS[val as BankSortOption] || "Sort"}
               </SelectValue>

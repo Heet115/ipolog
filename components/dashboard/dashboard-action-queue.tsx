@@ -65,8 +65,8 @@ export function DashboardActionQueue({
             aria-hidden="true"
           />
           <span className="font-medium text-foreground">
-            All caught up — ASBA bank limits are healthy, allotments updated, and
-            partner payouts settled.
+            All caught up — ASBA bank limits are healthy, allotments updated,
+            and partner payouts settled.
           </span>
         </div>
         <Button
@@ -134,8 +134,7 @@ export function DashboardActionQueue({
               >
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="truncate font-semibold text-foreground">
-                    {w.nickname || w.bankName}{" "}
-                    {w.last4 ? `(••${w.last4})` : ""}
+                    {w.nickname || w.bankName} {w.last4 ? `(••${w.last4})` : ""}
                   </span>
                   <Badge
                     variant="destructive"
@@ -199,10 +198,14 @@ export function DashboardActionQueue({
                 variant="outline"
                 size="sm"
                 nativeButton={false}
-                render={<Link href={`/ipos/${actionableAllotmentIpos[0].id}`} />}
+                render={
+                  <Link href={`/ipos/${actionableAllotmentIpos[0].id}`} />
+                }
                 className="w-full rounded-lg bg-background/85"
               >
-                Check {actionableAllotmentIpos[0].companyName || actionableAllotmentIpos[0].name}
+                Check{" "}
+                {actionableAllotmentIpos[0].companyName ||
+                  actionableAllotmentIpos[0].name}
                 <ArrowRight data-icon="inline-end" />
               </Button>
             </div>
@@ -219,7 +222,8 @@ export function DashboardActionQueue({
                     Open for Bidding ({openIpos.length})
                   </p>
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    Active IPO subscription window{openIpos.length > 1 ? "s" : ""}:
+                    Active IPO subscription window
+                    {openIpos.length > 1 ? "s" : ""}:
                   </p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {openIpos.slice(0, 3).map((ipo) => (

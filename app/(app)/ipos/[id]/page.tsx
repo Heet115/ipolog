@@ -137,15 +137,15 @@ export default function IpoDetailPage() {
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
-              <Button
-                size="sm"
-                variant="outline"
-                className="rounded-lg"
-                nativeButton={false}
-                render={<Link href="/ipos" />}
-              >
-                Back to My IPOs
-              </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              className="rounded-lg"
+              nativeButton={false}
+              render={<Link href="/ipos" />}
+            >
+              Back to My IPOs
+            </Button>
           </EmptyContent>
         </Empty>
       </div>

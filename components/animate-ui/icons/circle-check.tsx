@@ -1,16 +1,16 @@
-'use client';
+"use client"
 
-import * as React from 'react';
-import { motion, type Variants } from 'motion/react';
+import * as React from "react"
+import { motion, type Variants } from "motion/react"
 
 import {
   getVariants,
   useAnimateIconContext,
   IconWrapper,
   type IconProps,
-} from '@animate-ui/react/icons';
+} from "@animate-ui/react/icons"
 
-type CircleCheckProps = IconProps<keyof typeof animations>;
+type CircleCheckProps = IconProps<keyof typeof animations>
 
 const animations = {
   default: {
@@ -27,16 +27,16 @@ const animations = {
         scale: [1, 1.1, 1],
         transition: {
           duration: 0.6,
-          ease: 'easeInOut',
+          ease: "easeInOut",
         },
       },
     },
   } satisfies Record<string, Variants>,
-} as const;
+} as const
 
 function IconComponent({ size, ...props }: CircleCheckProps) {
-  const { controls } = useAnimateIconContext();
-  const variants = getVariants(animations);
+  const { controls } = useAnimateIconContext()
+  const variants = getVariants(animations)
 
   return (
     <motion.svg
@@ -66,11 +66,11 @@ function IconComponent({ size, ...props }: CircleCheckProps) {
         animate={controls}
       />
     </motion.svg>
-  );
+  )
 }
 
 function CircleCheck(props: CircleCheckProps) {
-  return <IconWrapper icon={IconComponent} {...props} />;
+  return <IconWrapper icon={IconComponent} {...props} />
 }
 
 export {
@@ -79,4 +79,4 @@ export {
   CircleCheck as CircleCheckIcon,
   type CircleCheckProps,
   type CircleCheckProps as CircleCheckIconProps,
-};
+}

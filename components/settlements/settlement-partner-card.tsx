@@ -166,7 +166,10 @@ export function SettlementPartnerCard({
                 className="h-8 gap-1.5 rounded-lg text-xs font-medium"
                 title="Generate WhatsApp statement"
               >
-                <MessageSquare className="size-3.5 text-success" aria-hidden="true" />
+                <MessageSquare
+                  className="size-3.5 text-success"
+                  aria-hidden="true"
+                />
                 <span>WhatsApp</span>
               </Button>
 

@@ -38,7 +38,11 @@ export default function Error({
       </div>
       <div className="flex items-center gap-2.5">
         <Button size="sm" className="rounded-lg" onClick={handleRetry}>
-          <RefreshCw data-icon="inline-start" className="size-3.5" aria-hidden="true" />
+          <RefreshCw
+            data-icon="inline-start"
+            className="size-3.5"
+            aria-hidden="true"
+          />
           Try again
         </Button>
         <Button

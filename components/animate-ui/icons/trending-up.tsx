@@ -1,16 +1,16 @@
-'use client';
+"use client"
 
-import * as React from 'react';
-import { motion, type Variants } from 'motion/react';
+import * as React from "react"
+import { motion, type Variants } from "motion/react"
 
 import {
   getVariants,
   useAnimateIconContext,
   IconWrapper,
   type IconProps,
-} from '@animate-ui/react/icons';
+} from "@animate-ui/react/icons"
 
-type TrendingUpProps = IconProps<keyof typeof animations>;
+type TrendingUpProps = IconProps<keyof typeof animations>
 
 const animations = {
   default: {
@@ -19,24 +19,24 @@ const animations = {
       animate: {
         pathLength: [0, 1],
         opacity: [0, 1],
-        transition: { duration: 0.5, ease: 'easeInOut' },
+        transition: { duration: 0.5, ease: "easeInOut" },
       },
     },
     tip: {
-      initial: { opacity: 1, scale: 1, transformOrigin: '100% 0%' },
+      initial: { opacity: 1, scale: 1, transformOrigin: "100% 0%" },
       animate: {
         opacity: [0, 0, 1],
         scale: [0.3, 0.3, 1],
-        transformOrigin: '100% 0%',
-        transition: { duration: 0.6, ease: 'easeOut', times: [0, 0.6, 1] },
+        transformOrigin: "100% 0%",
+        transition: { duration: 0.6, ease: "easeOut", times: [0, 0.6, 1] },
       },
     },
   } satisfies Record<string, Variants>,
-} as const;
+} as const
 
 function IconComponent({ size, ...props }: TrendingUpProps) {
-  const { controls } = useAnimateIconContext();
-  const variants = getVariants(animations);
+  const { controls } = useAnimateIconContext()
+  const variants = getVariants(animations)
 
   return (
     <motion.svg
@@ -64,11 +64,11 @@ function IconComponent({ size, ...props }: TrendingUpProps) {
         animate={controls}
       />
     </motion.svg>
-  );
+  )
 }
 
 function TrendingUp(props: TrendingUpProps) {
-  return <IconWrapper icon={IconComponent} {...props} />;
+  return <IconWrapper icon={IconComponent} {...props} />
 }
 
 export {
@@ -77,4 +77,4 @@ export {
   TrendingUp as TrendingUpIcon,
   type TrendingUpProps,
   type TrendingUpProps as TrendingUpIconProps,
-};
+}

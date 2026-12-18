@@ -19,17 +19,16 @@ export interface SerializedTimestamp {
   nanoseconds: number
 }
 
-export interface ServerIpo
-  extends Omit<
-    Ipo,
-    | "openDate"
-    | "closeDate"
-    | "allotmentDate"
-    | "listingDate"
-    | "lastSyncedAt"
-    | "createdAt"
-    | "updatedAt"
-  > {
+export interface ServerIpo extends Omit<
+  Ipo,
+  | "openDate"
+  | "closeDate"
+  | "allotmentDate"
+  | "listingDate"
+  | "lastSyncedAt"
+  | "createdAt"
+  | "updatedAt"
+> {
   openDate?: SerializedTimestamp
   closeDate?: SerializedTimestamp
   allotmentDate?: SerializedTimestamp
@@ -77,7 +76,9 @@ function parseIsoDateToIsoTimestamp(val?: string): string | undefined {
   return date.toISOString()
 }
 
-function serializedTimestampToIso(ts?: SerializedTimestamp): string | undefined {
+function serializedTimestampToIso(
+  ts?: SerializedTimestamp
+): string | undefined {
   if (!ts || typeof ts.seconds !== "number") return undefined
   const ms = ts.seconds * 1000 + Math.floor((ts.nanoseconds || 0) / 1e6)
   const d = new Date(ms)
@@ -98,7 +99,9 @@ function encodeValue(val: unknown): FirestoreValue | undefined {
   if (val instanceof Date) return { timestampValue: val.toISOString() }
   if (typeof val === "object" && "timestampValue" in val) {
     return {
-      timestampValue: String((val as { timestampValue: string }).timestampValue),
+      timestampValue: String(
+        (val as { timestampValue: string }).timestampValue
+      ),
     }
   }
   return undefined

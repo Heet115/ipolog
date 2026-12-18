@@ -9,7 +9,10 @@ import {
   ArrowUpRight,
 } from "lucide-react"
 import { Card } from "@/components/ui/card"
-import { AnimatedCurrency, AnimatedCount } from "@/components/ui/animated-number"
+import {
+  AnimatedCurrency,
+  AnimatedCount,
+} from "@/components/ui/animated-number"
 import { GainBadge, GainText } from "@/components/ui/gain-badge"
 import { formatCurrency } from "@/lib/utils/ipo"
 import type { DashboardMetrics } from "@/lib/calculations/financials"

@@ -245,7 +245,7 @@ export function getApplicationTableColumns({
                     e.stopPropagation()
                     onToggleSettlement(app)
                   }}
-                  className="mt-0.5 inline-flex cursor-pointer items-center gap-1 rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40"
+                  className="mt-0.5 inline-flex cursor-pointer items-center gap-1 rounded-full focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-hidden"
                   title={
                     isSettled
                       ? "Click to revert to pending"

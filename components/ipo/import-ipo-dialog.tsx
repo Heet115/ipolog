@@ -245,7 +245,10 @@ export function ImportIpoDialog({
         <Empty className="rounded-xl border border-dashed border-border/80 bg-muted/15 py-12">
           <EmptyHeader>
             <EmptyMedia variant="icon">
-              <Building2 className="size-5 text-muted-foreground" aria-hidden="true" />
+              <Building2
+                className="size-5 text-muted-foreground"
+                aria-hidden="true"
+              />
             </EmptyMedia>
             <EmptyTitle>
               {searchQuery

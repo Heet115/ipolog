@@ -254,7 +254,7 @@ export function AccountReorderPanel({
                       e.target.value = `${index + 1}`
                     }
                   }}
-                  className="size-8 shrink-0 rounded-lg border border-border/80 bg-muted/35 text-center font-mono text-xs font-semibold text-foreground focus-visible:border-ring focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40"
+                  className="size-8 shrink-0 rounded-lg border border-border/80 bg-muted/35 text-center font-mono text-xs font-semibold text-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-hidden"
                   title="Edit number and press Enter to jump to position"
                   aria-label={`Position for ${account.name}`}
                 />

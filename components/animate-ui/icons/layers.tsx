@@ -1,16 +1,16 @@
-'use client';
+"use client"
 
-import * as React from 'react';
-import { motion, type Variants } from 'motion/react';
+import * as React from "react"
+import { motion, type Variants } from "motion/react"
 
 import {
   getVariants,
   useAnimateIconContext,
   IconWrapper,
   type IconProps,
-} from '@animate-ui/react/icons';
+} from "@animate-ui/react/icons"
 
-type LayersProps = IconProps<keyof typeof animations>;
+type LayersProps = IconProps<keyof typeof animations>
 
 const animations = {
   default: {
@@ -22,7 +22,7 @@ const animations = {
         y: 5,
         transition: {
           duration: 0.3,
-          ease: 'easeInOut',
+          ease: "easeInOut",
         },
       },
     },
@@ -35,12 +35,12 @@ const animations = {
         y: -5,
         transition: {
           duration: 0.3,
-          ease: 'easeInOut',
+          ease: "easeInOut",
         },
       },
     },
   } satisfies Record<string, Variants>,
-  'default-loop': {
+  "default-loop": {
     path1: {
       initial: {
         y: 0,
@@ -49,7 +49,7 @@ const animations = {
         y: [0, 5, 0],
         transition: {
           duration: 0.6,
-          ease: 'easeInOut',
+          ease: "easeInOut",
         },
       },
     },
@@ -62,16 +62,16 @@ const animations = {
         y: [0, -5, 0],
         transition: {
           duration: 0.6,
-          ease: 'easeInOut',
+          ease: "easeInOut",
         },
       },
     },
   } satisfies Record<string, Variants>,
-} as const;
+} as const
 
 function IconComponent({ size, ...props }: LayersProps) {
-  const { controls } = useAnimateIconContext();
-  const variants = getVariants(animations);
+  const { controls } = useAnimateIconContext()
+  const variants = getVariants(animations)
 
   return (
     <motion.svg
@@ -105,11 +105,11 @@ function IconComponent({ size, ...props }: LayersProps) {
         animate={controls}
       />
     </motion.svg>
-  );
+  )
 }
 
 function Layers(props: LayersProps) {
-  return <IconWrapper icon={IconComponent} {...props} />;
+  return <IconWrapper icon={IconComponent} {...props} />
 }
 
 export {
@@ -118,4 +118,4 @@ export {
   Layers as LayersIcon,
   type LayersProps,
   type LayersProps as LayersIconProps,
-};
+}

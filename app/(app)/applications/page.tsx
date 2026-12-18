@@ -107,7 +107,10 @@ export default function ApplicationsPage() {
       {fetchError ? (
         <Card className="rounded-xl border-destructive/40 bg-destructive/8">
           <CardContent className="flex flex-col items-center justify-center gap-3 p-8 text-center">
-            <AlertTriangle className="size-8 text-destructive" aria-hidden="true" />
+            <AlertTriangle
+              className="size-8 text-destructive"
+              aria-hidden="true"
+            />
             <div className="flex flex-col gap-1">
               <h2 className="font-heading text-base font-semibold text-foreground">
                 Failed to Load Applications Ledger

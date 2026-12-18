@@ -1,24 +1,24 @@
-'use client';
+"use client"
 
-import * as React from 'react';
-import { motion, type Variants } from 'motion/react';
+import * as React from "react"
+import { motion, type Variants } from "motion/react"
 
 import {
   getVariants,
   useAnimateIconContext,
   IconWrapper,
   type IconProps,
-} from '@animate-ui/react/icons';
+} from "@animate-ui/react/icons"
 
-type MoonProps = IconProps<keyof typeof animations>;
+type MoonProps = IconProps<keyof typeof animations>
 
 const animations = {
   default: {
     path: {
-      initial: { rotate: 0, transition: { duration: 0.5, ease: 'easeInOut' } },
+      initial: { rotate: 0, transition: { duration: 0.5, ease: "easeInOut" } },
       animate: {
         rotate: [0, -15, 8, -3, 0],
-        transition: { duration: 0.9, ease: 'easeInOut' },
+        transition: { duration: 0.9, ease: "easeInOut" },
       },
     },
   } satisfies Record<string, Variants>,
@@ -28,7 +28,7 @@ const animations = {
         rotate: 0,
         transition: {
           duration: 0.5,
-          ease: 'easeInOut',
+          ease: "easeInOut",
         },
       },
       animate: {
@@ -36,7 +36,7 @@ const animations = {
         transition: {
           duration: 1.2,
           times: [0, 0.25, 0.75, 1],
-          ease: ['easeInOut', 'easeInOut', 'easeInOut'],
+          ease: ["easeInOut", "easeInOut", "easeInOut"],
         },
       },
     },
@@ -47,23 +47,23 @@ const animations = {
         rotate: 0,
         transition: {
           duration: 0.5,
-          ease: 'easeInOut',
+          ease: "easeInOut",
         },
       },
       animate: {
         rotate: [0, -30, 25, -15, 10, -5, 0],
         transition: {
           duration: 1.2,
-          ease: 'easeInOut',
+          ease: "easeInOut",
         },
       },
     },
   } satisfies Record<string, Variants>,
-} as const;
+} as const
 
 function IconComponent({ size, ...props }: MoonProps) {
-  const { controls } = useAnimateIconContext();
-  const variants = getVariants(animations);
+  const { controls } = useAnimateIconContext()
+  const variants = getVariants(animations)
 
   return (
     <motion.svg
@@ -87,11 +87,11 @@ function IconComponent({ size, ...props }: MoonProps) {
         animate={controls}
       />
     </motion.svg>
-  );
+  )
 }
 
 function Moon(props: MoonProps) {
-  return <IconWrapper icon={IconComponent} {...props} />;
+  return <IconWrapper icon={IconComponent} {...props} />
 }
 
 export {
@@ -100,4 +100,4 @@ export {
   Moon as MoonIcon,
   type MoonProps,
   type MoonProps as MoonIconProps,
-};
+}

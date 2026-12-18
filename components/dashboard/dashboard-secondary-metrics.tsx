@@ -65,7 +65,8 @@ export function DashboardSecondaryMetrics({
                 >
                   <span>
                     {receivables.pendingAccountsCount} account
-                    {receivables.pendingAccountsCount === 1 ? "" : "s"} to settle
+                    {receivables.pendingAccountsCount === 1 ? "" : "s"} to
+                    settle
                   </span>
                   <ArrowUpRight className="size-3.5" aria-hidden="true" />
                 </Link>

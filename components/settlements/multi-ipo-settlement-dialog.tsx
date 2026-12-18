@@ -309,7 +309,10 @@ export function MultiIpoSettlementDialog({
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between">
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-            <MessageSquare className="size-3.5 text-primary" aria-hidden="true" />
+            <MessageSquare
+              className="size-3.5 text-primary"
+              aria-hidden="true"
+            />
             Message Preview
           </span>
           <Button

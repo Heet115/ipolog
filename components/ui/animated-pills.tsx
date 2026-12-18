@@ -91,7 +91,7 @@ export function AnimatedPillTabs<T extends string>({
                 }
                 transition={pressTransition}
                 className={cn(
-                  "relative z-10 inline-flex min-h-9 shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40 motion-reduce:transition-none",
+                  "relative z-10 inline-flex min-h-9 shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs transition-colors focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-hidden motion-reduce:transition-none",
                   active
                     ? variant === "solid"
                       ? "border-transparent font-semibold text-primary-foreground"
@@ -110,7 +110,9 @@ export function AnimatedPillTabs<T extends string>({
                     )}
                   />
                 )}
-                {Icon && <Icon className="size-3.5 shrink-0" aria-hidden="true" />}
+                {Icon && (
+                  <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+                )}
                 <span>{item.label}</span>
                 {item.count !== undefined && (
                   <span
@@ -205,7 +207,7 @@ export function AnimatedSegmentedControl<T extends string>({
                 }
                 transition={pressTransition}
                 className={cn(
-                  "relative z-10 inline-flex h-full items-center justify-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40 motion-reduce:transition-none",
+                  "relative z-10 inline-flex h-full items-center justify-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-hidden motion-reduce:transition-none",
                   active
                     ? "text-foreground"
                     : "text-muted-foreground hover:text-foreground",

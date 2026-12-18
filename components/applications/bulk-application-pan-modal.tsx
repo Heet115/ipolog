@@ -70,8 +70,8 @@ export function BulkApplicationPanModal({
               ))}
             </div>
             In Indian IPOs, SEBI regulations mandate that duplicate bids under
-            the same PAN may be rejected by the exchange registrar. Are you
-            sure you want to proceed?
+            the same PAN may be rejected by the exchange registrar. Are you sure
+            you want to proceed?
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="border-t border-border/60 pt-3">

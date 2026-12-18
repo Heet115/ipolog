@@ -31,7 +31,10 @@ function renderStatusBadge(ipo: ExternalIPO) {
   switch (ipo.status) {
     case "open":
       return (
-        <Badge variant="default" className="gap-1.5 font-mono text-[10px] uppercase">
+        <Badge
+          variant="default"
+          className="gap-1.5 font-mono text-[10px] uppercase"
+        >
           <span
             className="size-1.5 rounded-full bg-primary-foreground"
             aria-hidden="true"
@@ -108,7 +111,10 @@ export function ImportIpoCard({
               {ipo.name}
             </h4>
             {ipo.symbol && (
-              <Badge variant="outline" className="font-mono text-[10px] uppercase">
+              <Badge
+                variant="outline"
+                className="font-mono text-[10px] uppercase"
+              >
                 {ipo.symbol}
               </Badge>
             )}

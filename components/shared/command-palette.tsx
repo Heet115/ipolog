@@ -32,7 +32,12 @@ import { getIpos } from "@/lib/firebase/ipos"
 import { getApplicationAccounts } from "@/lib/firebase/accounts"
 import { getBankAccounts } from "@/lib/firebase/bank-accounts"
 import { formatCurrency, getIpoStatus } from "@/lib/utils/ipo"
-import { formatBankAccount, type Ipo, type ApplicationAccount, type BankAccount } from "@/types"
+import {
+  formatBankAccount,
+  type Ipo,
+  type ApplicationAccount,
+  type BankAccount,
+} from "@/types"
 
 interface CommandPaletteContextValue {
   open: boolean
@@ -94,13 +99,48 @@ export function useCommandPalette() {
 }
 
 const NAVIGATION_ITEMS = [
-  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, keywords: "home overview kpi" },
-  { label: "IPOs & Issues", href: "/ipos", icon: Briefcase, keywords: "mainboard sme gmp" },
-  { label: "All Applications", href: "/applications", icon: Layers, keywords: "ledger bids" },
-  { label: "Demat Accounts", href: "/accounts", icon: Users, keywords: "pan demat partners" },
-  { label: "Bank Accounts", href: "/bank-accounts", icon: Landmark, keywords: "asba upi limit" },
-  { label: "Settlements", href: "/settlements", icon: HandCoins, keywords: "payouts partners" },
-  { label: "Settings", href: "/settings", icon: Settings, keywords: "profile preferences password" },
+  {
+    label: "Dashboard",
+    href: "/dashboard",
+    icon: LayoutDashboard,
+    keywords: "home overview kpi",
+  },
+  {
+    label: "IPOs & Issues",
+    href: "/ipos",
+    icon: Briefcase,
+    keywords: "mainboard sme gmp",
+  },
+  {
+    label: "All Applications",
+    href: "/applications",
+    icon: Layers,
+    keywords: "ledger bids",
+  },
+  {
+    label: "Demat Accounts",
+    href: "/accounts",
+    icon: Users,
+    keywords: "pan demat partners",
+  },
+  {
+    label: "Bank Accounts",
+    href: "/bank-accounts",
+    icon: Landmark,
+    keywords: "asba upi limit",
+  },
+  {
+    label: "Settlements",
+    href: "/settlements",
+    icon: HandCoins,
+    keywords: "payouts partners",
+  },
+  {
+    label: "Settings",
+    href: "/settings",
+    icon: Settings,
+    keywords: "profile preferences password",
+  },
 ] as const
 
 export function CommandPalette() {
@@ -242,7 +282,10 @@ export function CommandPalette() {
                 >
                   <Icon aria-hidden="true" />
                   <span>{item.label}</span>
-                  <ArrowUpRight className="ml-auto size-3.5 text-muted-foreground opacity-60" aria-hidden="true" />
+                  <ArrowUpRight
+                    className="ml-auto size-3.5 text-muted-foreground opacity-60"
+                    aria-hidden="true"
+                  />
                 </CommandItem>
               )
             })}
@@ -260,7 +303,10 @@ export function CommandPalette() {
                       value={`ipo ${ipo.companyName || ipo.name} ${ipo.symbol || ""} ${status.label}`}
                       onSelect={() => runNavigation(`/ipos/${ipo.id}`)}
                     >
-                      <Briefcase className="text-muted-foreground" aria-hidden="true" />
+                      <Briefcase
+                        className="text-muted-foreground"
+                        aria-hidden="true"
+                      />
                       <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
                         <span className="truncate font-medium">
                           {ipo.companyName || ipo.name}
@@ -291,13 +337,19 @@ export function CommandPalette() {
                     value={`account ${account.name} ${account.pan || ""} ${account.type}`}
                     onSelect={() => runNavigation("/accounts")}
                   >
-                    <Users className="text-muted-foreground" aria-hidden="true" />
+                    <Users
+                      className="text-muted-foreground"
+                      aria-hidden="true"
+                    />
                     <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
                       <span className="truncate font-medium">
                         {account.name}
                       </span>
                       <span className="shrink-0 font-mono text-xs text-muted-foreground">
-                        {account.pan || (account.type === "my" ? "Personal" : `${account.profitSharePercent}% share`)}
+                        {account.pan ||
+                          (account.type === "my"
+                            ? "Personal"
+                            : `${account.profitSharePercent}% share`)}
                       </span>
                     </div>
                   </CommandItem>
@@ -316,7 +368,10 @@ export function CommandPalette() {
                     value={`bank ${bank.bankName} ${bank.nickname || ""} ${bank.last4 || ""}`}
                     onSelect={() => runNavigation("/bank-accounts")}
                   >
-                    <Landmark className="text-muted-foreground" aria-hidden="true" />
+                    <Landmark
+                      className="text-muted-foreground"
+                      aria-hidden="true"
+                    />
                     <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
                       <span className="truncate font-medium">
                         {formatBankAccount(bank)}

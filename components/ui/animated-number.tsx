@@ -23,7 +23,12 @@ export function AnimatedCount({
   suffix,
 }: AnimatedCountProps) {
   return (
-    <span className={cn("inline-flex items-baseline font-mono tabular-nums", className)}>
+    <span
+      className={cn(
+        "inline-flex items-baseline font-mono tabular-nums",
+        className
+      )}
+    >
       <SlidingNumber
         number={Number.isFinite(value) ? value : 0}
         decimalPlaces={decimalPlaces}
@@ -78,12 +83,7 @@ export function AnimatedCurrency({
     return () => controls.stop()
   }, [safeValue, shouldReduceMotion])
 
-  const sign =
-    showSign && displayValue > 0
-      ? "+"
-      : displayValue < 0
-        ? "-"
-        : ""
+  const sign = showSign && displayValue > 0 ? "+" : displayValue < 0 ? "-" : ""
   const formatted = formatCurrency(Math.abs(displayValue))
 
   return (

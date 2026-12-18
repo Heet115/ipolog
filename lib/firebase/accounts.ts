@@ -32,8 +32,7 @@ function docToAccount(
     userId: data.userId,
     name: data.name || "",
     type,
-    profitSharePercent:
-      type === "my" ? 0 : (rawProfitShare ?? 40),
+    profitSharePercent: type === "my" ? 0 : (rawProfitShare ?? 40),
     pan: data.pan || undefined,
     dematAccount: data.dematAccount || undefined,
     phoneNumber: data.phoneNumber || undefined,

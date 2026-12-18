@@ -10,8 +10,10 @@ import {
 import { toast } from "@/components/ui/toast"
 import { cn } from "@/lib/utils"
 
-interface CopyActionButtonProps
-  extends Omit<CopyButtonProps, "content" | "children"> {
+interface CopyActionButtonProps extends Omit<
+  CopyButtonProps,
+  "content" | "children"
+> {
   value: string
   label?: string
   successMessage?: string
@@ -46,7 +48,7 @@ export function CopyActionButton({
           onCopiedChange?.(nextCopied, content)
         }}
         className={cn(
-          "inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-border/80 bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40",
+          "inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-border/80 bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-hidden",
           copied && "border-success/40 bg-success/10 text-success",
           className
         )}

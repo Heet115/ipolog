@@ -259,7 +259,9 @@ export function MasterApplicationLedger({
                         {(app.status === "allotted" || app.status === "sold") &&
                           account?.type === "other" &&
                           ipo && (
-                            <DropdownMenuItem onClick={() => setAppToSettle(app)}>
+                            <DropdownMenuItem
+                              onClick={() => setAppToSettle(app)}
+                            >
                               <MessageSquare
                                 data-icon="inline-start"
                                 className="text-success"

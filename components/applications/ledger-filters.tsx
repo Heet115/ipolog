@@ -14,10 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { getBankDisplayName } from "@/lib/utils/bank-helpers"
-import {
-  ALL_CATEGORIES,
-  CATEGORY_CONFIG,
-} from "@/lib/calculations/categories"
+import { ALL_CATEGORIES, CATEGORY_CONFIG } from "@/lib/calculations/categories"
 import type {
   Ipo,
   ApplicationAccount,

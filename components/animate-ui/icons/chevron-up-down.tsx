@@ -1,48 +1,48 @@
-'use client';
+"use client"
 
-import * as React from 'react';
-import { motion, type Variants } from 'motion/react';
+import * as React from "react"
+import { motion, type Variants } from "motion/react"
 
 import {
   getVariants,
   useAnimateIconContext,
   IconWrapper,
   type IconProps,
-} from '@animate-ui/react/icons';
+} from "@animate-ui/react/icons"
 
-type ChevronUpDownProps = IconProps<keyof typeof animations>;
+type ChevronUpDownProps = IconProps<keyof typeof animations>
 
 const animations = {
   default: {
     path1: {
       initial: {
         y: 0,
-        transition: { duration: 0.3, ease: 'easeInOut' },
+        transition: { duration: 0.3, ease: "easeInOut" },
       },
       animate: {
         y: 3,
-        transition: { duration: 0.3, ease: 'easeInOut' },
+        transition: { duration: 0.3, ease: "easeInOut" },
       },
     },
     path2: {
       initial: {
         y: 0,
-        transition: { duration: 0.3, ease: 'easeInOut' },
+        transition: { duration: 0.3, ease: "easeInOut" },
       },
       animate: {
         y: -3,
-        transition: { duration: 0.3, ease: 'easeInOut' },
+        transition: { duration: 0.3, ease: "easeInOut" },
       },
     },
   } satisfies Record<string, Variants>,
-  'default-loop': {
+  "default-loop": {
     path1: {
       initial: {
         y: 0,
       },
       animate: {
         y: [0, 3, 0],
-        transition: { duration: 0.6, ease: 'easeInOut' },
+        transition: { duration: 0.6, ease: "easeInOut" },
       },
     },
     path2: {
@@ -51,15 +51,15 @@ const animations = {
       },
       animate: {
         y: [0, -3, 0],
-        transition: { duration: 0.6, ease: 'easeInOut' },
+        transition: { duration: 0.6, ease: "easeInOut" },
       },
     },
   } satisfies Record<string, Variants>,
-} as const;
+} as const
 
 function IconComponent({ size, ...props }: ChevronUpDownProps) {
-  const { controls } = useAnimateIconContext();
-  const variants = getVariants(animations);
+  const { controls } = useAnimateIconContext()
+  const variants = getVariants(animations)
 
   return (
     <motion.svg
@@ -87,11 +87,11 @@ function IconComponent({ size, ...props }: ChevronUpDownProps) {
         animate={controls}
       />
     </motion.svg>
-  );
+  )
 }
 
 function ChevronUpDown(props: ChevronUpDownProps) {
-  return <IconWrapper icon={IconComponent} {...props} />;
+  return <IconWrapper icon={IconComponent} {...props} />
 }
 
 export {
@@ -100,4 +100,4 @@ export {
   ChevronUpDown as ChevronUpDownIcon,
   type ChevronUpDownProps,
   type ChevronUpDownProps as ChevronUpDownIconProps,
-};
+}

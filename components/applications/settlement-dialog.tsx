@@ -193,7 +193,10 @@ function SettlementSheet({
               htmlFor={upiInputId}
               className="flex items-center gap-1.5 text-xs font-semibold text-foreground"
             >
-              <Landmark className="size-3.5 text-muted-foreground" aria-hidden="true" />
+              <Landmark
+                className="size-3.5 text-muted-foreground"
+                aria-hidden="true"
+              />
               Applied From Bank &amp; UPI ID
             </FieldLabel>
             {bankAccounts.length > 0 && (
@@ -248,7 +251,10 @@ function SettlementSheet({
                     aria-label="Copy UPI ID"
                   >
                     {copiedUpi ? (
-                      <Check className="size-3.5 text-success" aria-hidden="true" />
+                      <Check
+                        className="size-3.5 text-success"
+                        aria-hidden="true"
+                      />
                     ) : (
                       <Copy className="size-3.5" aria-hidden="true" />
                     )}

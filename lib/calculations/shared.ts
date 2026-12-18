@@ -12,7 +12,12 @@ import type { Application } from "@/types"
 export function resolveAllottedShares(
   app: Pick<
     Application,
-    "status" | "allottedShares" | "allottedLots" | "sharesApplied" | "lotsApplied" | "sharesSold"
+    | "status"
+    | "allottedShares"
+    | "allottedLots"
+    | "sharesApplied"
+    | "lotsApplied"
+    | "sharesSold"
   >,
   lotSize = 1
 ): number {

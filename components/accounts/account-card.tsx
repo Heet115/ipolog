@@ -83,7 +83,9 @@ export function AccountCard({
                 variant={isMy ? "secondary" : "default"}
                 className="h-5 px-2 text-[11px] font-medium"
               >
-                {isMy ? "My Account" : `Partner (${account.profitSharePercent}%)`}
+                {isMy
+                  ? "My Account"
+                  : `Partner (${account.profitSharePercent}%)`}
               </Badge>
               {summary.totalApplications > 0 && (
                 <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
@@ -238,7 +240,10 @@ export function AccountCard({
                 onClick={onSettleAll}
                 className="h-7 gap-1 rounded-lg border-warning/50 bg-background/80 text-xs font-semibold hover:bg-warning/20"
               >
-                <CheckCheck className="size-3.5 text-success" aria-hidden="true" />
+                <CheckCheck
+                  className="size-3.5 text-success"
+                  aria-hidden="true"
+                />
                 Settle All ({summary.unsettledSoldApplicationsCount})
               </Button>
             )}

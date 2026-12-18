@@ -168,7 +168,8 @@ export function DashboardCharts({ metrics }: DashboardChartsProps) {
             Portfolio Analytics
           </CardTitle>
           <CardDescription className="text-xs">
-            Visual breakdown of profits, capital deployed, and allotment hit rate
+            Visual breakdown of profits, capital deployed, and allotment hit
+            rate
           </CardDescription>
         </CardHeader>
 
@@ -183,8 +184,8 @@ export function DashboardCharts({ metrics }: DashboardChartsProps) {
             <TabsContent value="profit" className="flex flex-col gap-4">
               {profitSlices.length === 0 ? (
                 <div className="flex h-48 items-center justify-center rounded-xl border border-dashed border-border/80 bg-muted/20 p-4 text-center text-xs text-muted-foreground">
-                  Profit slices appear once allotted positions gain value or
-                  are sold.
+                  Profit slices appear once allotted positions gain value or are
+                  sold.
                 </div>
               ) : (
                 <>
@@ -242,7 +243,10 @@ export function DashboardCharts({ metrics }: DashboardChartsProps) {
             </TabsContent>
 
             <TabsContent value="capital" className="flex flex-col gap-3">
-              <ChartContainer config={capitalConfig} className="h-[210px] w-full">
+              <ChartContainer
+                config={capitalConfig}
+                className="h-[210px] w-full"
+              >
                 <BarChart
                   data={capitalData}
                   margin={{ top: 10, right: 8, left: 0, bottom: 0 }}
@@ -289,12 +293,16 @@ export function DashboardCharts({ metrics }: DashboardChartsProps) {
                   Allotment Hit Rate
                 </span>
                 <span className="font-mono text-sm font-bold text-primary tabular-nums">
-                  {hitRate}% ({metrics.allottedApplications + metrics.soldApplications}
-                  /{allotmentDenom})
+                  {hitRate}% (
+                  {metrics.allottedApplications + metrics.soldApplications}/
+                  {allotmentDenom})
                 </span>
               </div>
 
-              <ChartContainer config={outcomeConfig} className="h-[190px] w-full">
+              <ChartContainer
+                config={outcomeConfig}
+                className="h-[190px] w-full"
+              >
                 <BarChart
                   data={outcomeData}
                   margin={{ top: 10, right: 8, left: 0, bottom: 0 }}

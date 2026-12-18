@@ -1,72 +1,72 @@
-'use client';
+"use client"
 
-import * as React from 'react';
-import { motion, type Variants } from 'motion/react';
+import * as React from "react"
+import { motion, type Variants } from "motion/react"
 
 import {
   getVariants,
   useAnimateIconContext,
   IconWrapper,
   type IconProps,
-} from '@animate-ui/react/icons';
+} from "@animate-ui/react/icons"
 
-type LayoutDashboardProps = IconProps<keyof typeof animations>;
+type LayoutDashboardProps = IconProps<keyof typeof animations>
 
 const animations = {
   default: {
     rect1: {
       initial: {
         height: 9,
-        transition: { duration: 0.3, ease: 'easeInOut' },
+        transition: { duration: 0.3, ease: "easeInOut" },
       },
       animate: {
         height: 5,
-        transition: { duration: 0.3, ease: 'easeInOut' },
+        transition: { duration: 0.3, ease: "easeInOut" },
       },
     },
     rect2: {
       initial: {
         height: 5,
-        transition: { duration: 0.3, ease: 'easeInOut' },
+        transition: { duration: 0.3, ease: "easeInOut" },
       },
       animate: {
         height: 9,
-        transition: { duration: 0.3, ease: 'easeInOut' },
+        transition: { duration: 0.3, ease: "easeInOut" },
       },
     },
     rect3: {
       initial: {
         height: 9,
         y: 0,
-        transition: { duration: 0.3, ease: 'easeInOut' },
+        transition: { duration: 0.3, ease: "easeInOut" },
       },
       animate: {
         height: 5,
         y: 4,
-        transition: { duration: 0.3, ease: 'easeInOut' },
+        transition: { duration: 0.3, ease: "easeInOut" },
       },
     },
     rect4: {
       initial: {
         height: 5,
         y: 0,
-        transition: { duration: 0.3, ease: 'easeInOut' },
+        transition: { duration: 0.3, ease: "easeInOut" },
       },
       animate: {
         height: 9,
         y: -4,
-        transition: { duration: 0.3, ease: 'easeInOut' },
+        transition: { duration: 0.3, ease: "easeInOut" },
       },
     },
   } satisfies Record<string, Variants>,
-  'default-loop': {
+  "default-loop": {
     rect1: {
       initial: {
         height: 9,
       },
       animate: {
         height: [9, 5, 9],
-        transition: { duration: 0.6, ease: 'easeInOut' },
+        transition: { duration: 0.6, ease: "easeInOut" },
       },
     },
     rect2: {
@@ -75,7 +75,7 @@ const animations = {
       },
       animate: {
         height: [5, 9, 5],
-        transition: { duration: 0.6, ease: 'easeInOut' },
+        transition: { duration: 0.6, ease: "easeInOut" },
       },
     },
     rect3: {
@@ -86,7 +86,7 @@ const animations = {
       animate: {
         height: [9, 5, 9],
         y: [0, 4, 0],
-        transition: { duration: 0.6, ease: 'easeInOut' },
+        transition: { duration: 0.6, ease: "easeInOut" },
       },
     },
     rect4: {
@@ -97,15 +97,15 @@ const animations = {
       animate: {
         height: [5, 9, 5],
         y: [0, -4, 0],
-        transition: { duration: 0.6, ease: 'easeInOut' },
+        transition: { duration: 0.6, ease: "easeInOut" },
       },
     },
   } satisfies Record<string, Variants>,
-} as const;
+} as const
 
 function IconComponent({ size, ...props }: LayoutDashboardProps) {
-  const { controls } = useAnimateIconContext();
-  const variants = getVariants(animations);
+  const { controls } = useAnimateIconContext()
+  const variants = getVariants(animations)
 
   return (
     <motion.svg
@@ -165,11 +165,11 @@ function IconComponent({ size, ...props }: LayoutDashboardProps) {
         animate={controls}
       />
     </motion.svg>
-  );
+  )
 }
 
 function LayoutDashboard(props: LayoutDashboardProps) {
-  return <IconWrapper icon={IconComponent} {...props} />;
+  return <IconWrapper icon={IconComponent} {...props} />
 }
 
 export {
@@ -178,4 +178,4 @@ export {
   LayoutDashboard as LayoutDashboardIcon,
   type LayoutDashboardProps,
   type LayoutDashboardProps as LayoutDashboardIconProps,
-};
+}

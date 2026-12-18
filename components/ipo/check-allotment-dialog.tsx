@@ -95,7 +95,10 @@ export function CheckAllotmentDialog({
       footer={
         <div className="flex w-full items-center justify-between gap-3">
           <span className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground tabular-nums">
-            <CheckCircle2 className="size-3.5 text-primary" aria-hidden="true" />
+            <CheckCircle2
+              className="size-3.5 text-primary"
+              aria-hidden="true"
+            />
             {verifiedCount} of {totalCount} verified ({progressPercent}%)
           </span>
           <Button

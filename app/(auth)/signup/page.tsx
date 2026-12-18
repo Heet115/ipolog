@@ -129,8 +129,7 @@ export default function SignupPage() {
   }
 
   const busy = loading || googleLoading
-  const mismatch =
-    Boolean(confirmPassword) && password !== confirmPassword
+  const mismatch = Boolean(confirmPassword) && password !== confirmPassword
 
   return (
     <Card className="w-full rounded-2xl border-border/80 shadow-lg">
@@ -153,7 +152,11 @@ export default function SignupPage() {
           </Alert>
         )}
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+        <form
+          onSubmit={handleSubmit}
+          className="flex flex-col gap-4"
+          noValidate
+        >
           <FieldGroup>
             <Field>
               <FieldLabel htmlFor="email">Email address</FieldLabel>
@@ -189,7 +192,9 @@ export default function SignupPage() {
                   <InputGroupButton
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
                     className="size-8"
                   >
                     {showPassword ? (
@@ -200,9 +205,7 @@ export default function SignupPage() {
                   </InputGroupButton>
                 </InputGroupAddon>
               </InputGroup>
-              <FieldDescription>
-                Minimum 6 characters required
-              </FieldDescription>
+              <FieldDescription>Minimum 6 characters required</FieldDescription>
             </Field>
 
             <Field>
@@ -224,9 +227,7 @@ export default function SignupPage() {
                 <InputGroupAddon align="inline-end">
                   <InputGroupButton
                     type="button"
-                    onClick={() =>
-                      setShowConfirmPassword(!showConfirmPassword)
-                    }
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                     aria-label={
                       showConfirmPassword ? "Hide password" : "Show password"
                     }

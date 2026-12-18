@@ -256,7 +256,9 @@ export function DashboardActiveIpos({
                               {ipo.closeDate && (
                                 <>
                                   <span>·</span>
-                                  <span>Closes {formatDate(ipo.closeDate)}</span>
+                                  <span>
+                                    Closes {formatDate(ipo.closeDate)}
+                                  </span>
                                 </>
                               )}
                             </div>

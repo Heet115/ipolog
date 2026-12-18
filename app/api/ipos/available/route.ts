@@ -39,7 +39,8 @@ export async function GET(request: NextRequest) {
         issueTypeParam === "regular" || issueTypeParam === "sme"
           ? issueTypeParam
           : undefined,
-      pageNumber: Number.isFinite(parsedPage) && parsedPage >= 1 ? parsedPage : 1,
+      pageNumber:
+        Number.isFinite(parsedPage) && parsedPage >= 1 ? parsedPage : 1,
       records:
         Number.isFinite(parsedRecords) && parsedRecords >= 1
           ? Math.min(30, parsedRecords)

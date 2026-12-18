@@ -42,8 +42,7 @@ export function SettlementControlsBar({
       id: "pending",
       label: "Needs Settlement",
       count: pendingPartnersCount,
-      dotClass:
-        pendingPartnersCount > 0 ? "bg-warning" : "bg-muted-foreground",
+      dotClass: pendingPartnersCount > 0 ? "bg-warning" : "bg-muted-foreground",
     },
     { id: "settled", label: "Fully Settled", count: settledPartnersCount },
   ]

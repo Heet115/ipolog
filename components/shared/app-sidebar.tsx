@@ -94,7 +94,10 @@ function isRouteActive(href: string, pathname: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`)
 }
 
-function getInitials(displayName?: string | null, email?: string | null): string {
+function getInitials(
+  displayName?: string | null,
+  email?: string | null
+): string {
   const source = (displayName || email || "U").trim()
   const parts = source.split(/\s+/).filter(Boolean)
   if (parts.length >= 2) {
@@ -155,7 +158,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   }
 
   const initials = getInitials(user?.displayName, user?.email)
-  const displayName = user?.displayName || user?.email?.split("@")[0] || "Investor"
+  const displayName =
+    user?.displayName || user?.email?.split("@")[0] || "Investor"
 
   const renderNavGroup = (label: string, items: NavItem[]) => {
     return (
@@ -256,7 +260,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 onPointerEnter={() => setSearchHovered(true)}
                 onPointerLeave={() => setSearchHovered(false)}
                 tooltip="Quick search (⌘K)"
-                className="h-9 rounded-lg border border-border/80 bg-background/85 text-muted-foreground shadow-xs hover:border-primary/35 hover:bg-background hover:text-foreground group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:shadow-none"
+                className="h-9 rounded-lg border border-border/80 bg-background/85 text-muted-foreground shadow-xs group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:shadow-none hover:border-primary/35 hover:bg-background hover:text-foreground"
               >
                 <Search
                   animate={searchHovered}
@@ -336,7 +340,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                       <div className="flex items-center gap-2.5">
                         <Avatar className="size-8 rounded-lg border border-border/70">
                           {user?.photoURL && (
-                            <AvatarImage src={user.photoURL} alt={displayName} />
+                            <AvatarImage
+                              src={user.photoURL}
+                              alt={displayName}
+                            />
                           )}
                           <AvatarFallback className="rounded-lg bg-primary/12 text-xs font-semibold text-primary">
                             {initials}

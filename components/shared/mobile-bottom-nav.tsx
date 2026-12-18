@@ -64,7 +64,7 @@ export function MobileBottomNav() {
         className="flex w-full items-center justify-center gap-2"
       >
         {/* Floating Pill Dock */}
-        <div className="pointer-events-auto relative min-w-0 flex-1 rounded-full border border-border/85 bg-card/92 p-1.5 shadow-xl shadow-slate-950/12 ring-1 ring-black/5 backdrop-blur-xl dark:bg-card/88 dark:shadow-black/50 dark:ring-white/10">
+        <div className="pointer-events-auto relative min-w-0 flex-1 rounded-full border border-border/85 bg-card/92 p-1.5 shadow-xl ring-1 shadow-slate-950/12 ring-black/5 backdrop-blur-xl dark:bg-card/88 dark:shadow-black/50 dark:ring-white/10">
           <BottomNavigationHighlight className="inset-0 rounded-full bg-primary shadow-sm shadow-primary/25">
             <div className="grid grid-cols-4 items-center gap-1">
               {MOBILE_TABS.map((item) => {
@@ -81,7 +81,7 @@ export function MobileBottomNav() {
                       value={item.href}
                       asChild
                       className={cn(
-                        "relative z-10 flex min-h-11 w-full flex-col items-center justify-center gap-0.5 rounded-full px-1.5 py-1.5 text-[10.5px] leading-none transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/50",
+                        "relative z-10 flex min-h-11 w-full flex-col items-center justify-center gap-0.5 rounded-full px-1.5 py-1.5 text-[10.5px] leading-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-hidden",
                         isActive
                           ? "font-semibold text-primary-foreground"
                           : "font-medium text-muted-foreground hover:text-foreground"
@@ -119,7 +119,7 @@ export function MobileBottomNav() {
             whileTap={reduceMotion ? undefined : { transform: "scale(0.92)" }}
             transition={pressTransition}
             className={cn(
-              "relative flex size-[58px] flex-col items-center justify-center gap-0.5 rounded-full border bg-card/92 text-[10.5px] leading-none shadow-xl shadow-slate-950/12 ring-1 ring-black/5 backdrop-blur-xl transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/50 dark:bg-card/88 dark:shadow-black/50 dark:ring-white/10",
+              "relative flex size-[58px] flex-col items-center justify-center gap-0.5 rounded-full border bg-card/92 text-[10.5px] leading-none shadow-xl ring-1 shadow-slate-950/12 ring-black/5 backdrop-blur-xl transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-hidden dark:bg-card/88 dark:shadow-black/50 dark:ring-white/10",
               isSecondaryRoute || openMobile
                 ? "border-primary/50 font-semibold text-primary ring-primary/20"
                 : "border-border/85 font-medium text-muted-foreground hover:text-foreground"

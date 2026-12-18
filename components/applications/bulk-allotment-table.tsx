@@ -269,7 +269,10 @@ export function BulkAllotmentTable({
                             : "text-muted-foreground hover:text-foreground"
                         }`}
                       >
-                        <Check className="mr-1 inline size-3" aria-hidden="true" />
+                        <Check
+                          className="mr-1 inline size-3"
+                          aria-hidden="true"
+                        />
                         Allotted
                       </button>
                       <button
@@ -282,7 +285,10 @@ export function BulkAllotmentTable({
                             : "text-muted-foreground hover:text-foreground"
                         }`}
                       >
-                        <XCircle className="mr-1 inline size-3" aria-hidden="true" />
+                        <XCircle
+                          className="mr-1 inline size-3"
+                          aria-hidden="true"
+                        />
                         Not Allotted
                       </button>
                       <button

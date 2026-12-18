@@ -289,7 +289,9 @@ export function ApplicationTable({
                         {account?.name || "Unknown"}
                       </span>
                       <Badge
-                        variant={account?.type === "my" ? "secondary" : "default"}
+                        variant={
+                          account?.type === "my" ? "secondary" : "default"
+                        }
                         className="text-[10px]"
                       >
                         {account?.type === "my"
@@ -298,7 +300,10 @@ export function ApplicationTable({
                       </Badge>
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                      <Badge variant={meta.badgeVariant} className="text-[10px]">
+                      <Badge
+                        variant={meta.badgeVariant}
+                        className="text-[10px]"
+                      >
                         {meta.shortLabel}
                       </Badge>
                       <span>·</span>
@@ -352,27 +357,26 @@ export function ApplicationTable({
                             WhatsApp Settlement
                           </DropdownMenuItem>
                         )}
-                        {app.status === "sold" &&
-                          account?.type === "other" && (
-                            <DropdownMenuItem
-                              onClick={() => handleToggleSettlement(app)}
-                            >
-                              {isSettled ? (
-                                <>
-                                  <RotateCcw data-icon="inline-start" />
-                                  Revert to Pending
-                                </>
-                              ) : (
-                                <>
-                                  <CheckCheck
-                                    data-icon="inline-start"
-                                    className="text-success"
-                                  />
-                                  Mark as Settled
-                                </>
-                              )}
-                            </DropdownMenuItem>
-                          )}
+                        {app.status === "sold" && account?.type === "other" && (
+                          <DropdownMenuItem
+                            onClick={() => handleToggleSettlement(app)}
+                          >
+                            {isSettled ? (
+                              <>
+                                <RotateCcw data-icon="inline-start" />
+                                Revert to Pending
+                              </>
+                            ) : (
+                              <>
+                                <CheckCheck
+                                  data-icon="inline-start"
+                                  className="text-success"
+                                />
+                                Mark as Settled
+                              </>
+                            )}
+                          </DropdownMenuItem>
+                        )}
                         <DropdownMenuItem onClick={() => onEdit(app)}>
                           <Edit2 data-icon="inline-start" />
                           Edit Application
@@ -422,7 +426,8 @@ export function ApplicationTable({
                     />
                   ) : app.status === "allotted" ? (
                     <span className="font-mono font-semibold text-success tabular-nums">
-                      {app.allottedShares ?? (app.allottedLots || 0) * ipo.lotSize}{" "}
+                      {app.allottedShares ??
+                        (app.allottedLots || 0) * ipo.lotSize}{" "}
                       sh
                     </span>
                   ) : (

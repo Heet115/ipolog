@@ -86,8 +86,12 @@ export function useIpoForm({ userId, ipoToEdit, onSuccess }: UseIpoFormProps) {
       return
     }
 
-    const parsedBandMin = priceBandMin.trim() ? parseFloat(priceBandMin) : undefined
-    const parsedBandMax = priceBandMax.trim() ? parseFloat(priceBandMax) : undefined
+    const parsedBandMin = priceBandMin.trim()
+      ? parseFloat(priceBandMin)
+      : undefined
+    const parsedBandMax = priceBandMax.trim()
+      ? parseFloat(priceBandMax)
+      : undefined
 
     if (
       parsedBandMin !== undefined &&

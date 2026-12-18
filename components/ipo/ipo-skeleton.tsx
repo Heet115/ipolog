@@ -33,7 +33,10 @@ export function IpoListSkeleton() {
       {/* Grid of 6 IPO Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 6 }).map((_, i) => (
-          <Card key={i} className="rounded-xl border border-border/80 shadow-xs">
+          <Card
+            key={i}
+            className="rounded-xl border border-border/80 shadow-xs"
+          >
             <CardContent className="flex flex-col justify-between gap-4 p-5">
               <div className="flex flex-col gap-3">
                 <div className="flex items-start justify-between">

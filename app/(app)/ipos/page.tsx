@@ -25,11 +25,7 @@ import { isIpoSyncStale, getIpoStatus } from "@/lib/utils/ipo"
 import { usePageTitle } from "@/hooks/use-page-title"
 import type { Ipo, Application } from "@/types"
 
-function ImportQueryHandler({
-  onOpenImport,
-}: {
-  onOpenImport: () => void
-}) {
+function ImportQueryHandler({ onOpenImport }: { onOpenImport: () => void }) {
   const searchParams = useSearchParams()
   const router = useRouter()
 

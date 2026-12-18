@@ -1,16 +1,16 @@
-'use client';
+"use client"
 
-import * as React from 'react';
-import { motion, type Variants } from 'motion/react';
+import * as React from "react"
+import { motion, type Variants } from "motion/react"
 
 import {
   getVariants,
   useAnimateIconContext,
   IconWrapper,
   type IconProps,
-} from '@animate-ui/react/icons';
+} from "@animate-ui/react/icons"
 
-type UsersProps = IconProps<keyof typeof animations>;
+type UsersProps = IconProps<keyof typeof animations>
 
 const animations = {
   default: {
@@ -22,7 +22,7 @@ const animations = {
         y: [0, 2, -2, 0],
         transition: {
           duration: 0.6,
-          ease: 'easeInOut',
+          ease: "easeInOut",
           delay: 0.1,
         },
       },
@@ -35,7 +35,7 @@ const animations = {
         y: [0, 4, -2, 0],
         transition: {
           duration: 0.6,
-          ease: 'easeInOut',
+          ease: "easeInOut",
         },
       },
     },
@@ -47,7 +47,7 @@ const animations = {
         y: [0, 2, -2, 0],
         transition: {
           duration: 0.6,
-          ease: 'easeInOut',
+          ease: "easeInOut",
         },
       },
     },
@@ -59,7 +59,7 @@ const animations = {
         y: [0, 4, -2, 0],
         transition: {
           duration: 0.6,
-          ease: 'easeInOut',
+          ease: "easeInOut",
           delay: 0.1,
         },
       },
@@ -76,7 +76,7 @@ const animations = {
         x: 0,
         opacity: 1,
         transition: {
-          type: 'spring',
+          type: "spring",
           stiffness: 100,
           damping: 10,
         },
@@ -91,7 +91,7 @@ const animations = {
         x: 0,
         opacity: 1,
         transition: {
-          type: 'spring',
+          type: "spring",
           stiffness: 100,
           damping: 10,
         },
@@ -99,11 +99,11 @@ const animations = {
     },
     circle: {},
   } satisfies Record<string, Variants>,
-} as const;
+} as const
 
 function IconComponent({ size, ...props }: UsersProps) {
-  const { controls } = useAnimateIconContext();
-  const variants = getVariants(animations);
+  const { controls } = useAnimateIconContext()
+  const variants = getVariants(animations)
 
   return (
     <motion.svg
@@ -145,11 +145,11 @@ function IconComponent({ size, ...props }: UsersProps) {
         animate={controls}
       />
     </motion.svg>
-  );
+  )
 }
 
 function Users(props: UsersProps) {
-  return <IconWrapper icon={IconComponent} {...props} />;
+  return <IconWrapper icon={IconComponent} {...props} />
 }
 
 export {
@@ -158,4 +158,4 @@ export {
   Users as UsersIcon,
   type UsersProps,
   type UsersProps as UsersIconProps,
-};
+}

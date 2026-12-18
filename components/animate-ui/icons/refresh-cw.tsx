@@ -1,27 +1,27 @@
-'use client';
+"use client"
 
-import * as React from 'react';
-import { motion, type Variants } from 'motion/react';
+import * as React from "react"
+import { motion, type Variants } from "motion/react"
 
 import {
   getVariants,
   useAnimateIconContext,
   IconWrapper,
   type IconProps,
-} from '@animate-ui/react/icons';
+} from "@animate-ui/react/icons"
 
-type RefreshCwProps = IconProps<keyof typeof animations>;
+type RefreshCwProps = IconProps<keyof typeof animations>
 
 const animations = {
   default: {
     group: {
       initial: {
         rotate: 0,
-        transition: { type: 'spring', stiffness: 150, damping: 25 },
+        transition: { type: "spring", stiffness: 150, damping: 25 },
       },
       animate: {
         rotate: 45,
-        transition: { type: 'spring', stiffness: 150, damping: 25 },
+        transition: { type: "spring", stiffness: 150, damping: 25 },
       },
     },
     path1: {},
@@ -33,11 +33,11 @@ const animations = {
     group: {
       initial: {
         rotate: 0,
-        transition: { type: 'spring', stiffness: 100, damping: 25 },
+        transition: { type: "spring", stiffness: 100, damping: 25 },
       },
       animate: {
         rotate: 360,
-        transition: { type: 'spring', stiffness: 100, damping: 25 },
+        transition: { type: "spring", stiffness: 100, damping: 25 },
       },
     },
     path1: {},
@@ -45,11 +45,11 @@ const animations = {
     path3: {},
     path4: {},
   } satisfies Record<string, Variants>,
-} as const;
+} as const
 
 function IconComponent({ size, ...props }: RefreshCwProps) {
-  const { controls } = useAnimateIconContext();
-  const variants = getVariants(animations);
+  const { controls } = useAnimateIconContext()
+  const variants = getVariants(animations)
 
   return (
     <motion.svg
@@ -92,11 +92,11 @@ function IconComponent({ size, ...props }: RefreshCwProps) {
         animate={controls}
       />
     </motion.svg>
-  );
+  )
 }
 
 function RefreshCw(props: RefreshCwProps) {
-  return <IconWrapper icon={IconComponent} {...props} />;
+  return <IconWrapper icon={IconComponent} {...props} />
 }
 
 export {
@@ -105,4 +105,4 @@ export {
   RefreshCw as RefreshCwIcon,
   type RefreshCwProps,
   type RefreshCwProps as RefreshCwIconProps,
-};
+}

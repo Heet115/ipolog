@@ -117,7 +117,10 @@ export default function SettlementsPage() {
         <SettlementSkeleton />
       ) : fetchError ? (
         <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-border/80 bg-card p-12 text-center">
-          <AlertTriangle className="size-8 text-destructive" aria-hidden="true" />
+          <AlertTriangle
+            className="size-8 text-destructive"
+            aria-hidden="true"
+          />
           <div className="flex flex-col gap-1">
             <h2 className="font-heading text-base font-semibold text-foreground">
               Failed to load settlements

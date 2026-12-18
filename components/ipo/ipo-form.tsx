@@ -298,7 +298,7 @@ export function IpoForm({
                   onClick={() =>
                     handleQuickRegistrarSelect(reg.name, reg.checkUrl)
                   }
-                  className={`rounded-full border px-2.5 py-0.5 text-xs transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40 ${
+                  className={`rounded-full border px-2.5 py-0.5 text-xs transition-colors focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-hidden ${
                     registrar === reg.name
                       ? "border-primary bg-primary font-semibold text-primary-foreground"
                       : "border-border bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground"

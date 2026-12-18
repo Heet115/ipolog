@@ -315,7 +315,7 @@ export function DataTable<TData>({
                       setSearchTerm("")
                       setCurrentPage(1)
                     }}
-                    className="absolute top-1/2 right-1.5 flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40"
+                    className="absolute top-1/2 right-1.5 flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-hidden"
                   >
                     <X className="size-3.5" />
                   </button>
@@ -336,13 +336,15 @@ export function DataTable<TData>({
                     type="button"
                     aria-pressed={pill.active}
                     onClick={pill.onToggle}
-                    initial={reduceMotion ? undefined : { transform: "scale(1)" }}
+                    initial={
+                      reduceMotion ? undefined : { transform: "scale(1)" }
+                    }
                     whileTap={
                       reduceMotion ? undefined : { transform: "scale(0.96)" }
                     }
                     transition={pressTransition}
                     className={cn(
-                      "inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40 motion-reduce:transition-none",
+                      "inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-hidden motion-reduce:transition-none",
                       pill.active
                         ? "border-primary bg-primary text-primary-foreground shadow-xs"
                         : "border-border bg-card text-muted-foreground hover:bg-muted/60 hover:text-foreground"
@@ -398,14 +400,19 @@ export function DataTable<TData>({
                         ariaLabel: "Comfortable row density",
                         title: "Comfortable rows",
                         label: (
-                          <AlignJustify className="size-3.5" aria-hidden="true" />
+                          <AlignJustify
+                            className="size-3.5"
+                            aria-hidden="true"
+                          />
                         ),
                       },
                       {
                         value: "compact",
                         ariaLabel: "Compact row density",
                         title: "Compact rows",
-                        label: <Rows3 className="size-3.5" aria-hidden="true" />,
+                        label: (
+                          <Rows3 className="size-3.5" aria-hidden="true" />
+                        ),
                       },
                     ]}
                   />
@@ -551,7 +558,7 @@ export function DataTable<TData>({
                         type="button"
                         onClick={() => handleToggleSort(col.id)}
                         className={cn(
-                          "inline-flex items-center gap-1 rounded px-1 py-0.5 font-semibold transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40",
+                          "inline-flex items-center gap-1 rounded px-1 py-0.5 font-semibold transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-hidden",
                           col.align === "right" && "ml-auto flex-row-reverse",
                           col.align === "center" && "mx-auto",
                           isSorted && "text-foreground"
@@ -760,9 +767,7 @@ export function DataTable<TData>({
             <Button
               variant="outline"
               size="icon-sm"
-              onClick={() =>
-                setCurrentPage((p) => Math.min(totalPages, p + 1))
-              }
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               disabled={safeCurrentPage >= totalPages}
               title="Next Page"
               aria-label="Next Page"

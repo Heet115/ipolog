@@ -72,7 +72,10 @@ export function useImportIpo({
           }
         }
       } catch (err: unknown) {
-        if (!ignore && !(err instanceof DOMException && err.name === "AbortError")) {
+        if (
+          !ignore &&
+          !(err instanceof DOMException && err.name === "AbortError")
+        ) {
           setError(
             err instanceof Error
               ? err.message

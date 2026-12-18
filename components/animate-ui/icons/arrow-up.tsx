@@ -1,40 +1,40 @@
-'use client';
+"use client"
 
-import * as React from 'react';
-import { motion, type Variants } from 'motion/react';
+import * as React from "react"
+import { motion, type Variants } from "motion/react"
 
 import {
   getVariants,
   useAnimateIconContext,
   IconWrapper,
   type IconProps,
-} from '@animate-ui/react/icons';
+} from "@animate-ui/react/icons"
 
-type ArrowUpProps = IconProps<keyof typeof animations>;
+type ArrowUpProps = IconProps<keyof typeof animations>
 
 const animations = {
   default: {
     group: {
       initial: {
         y: 0,
-        transition: { ease: 'easeInOut', duration: 0.3 },
+        transition: { ease: "easeInOut", duration: 0.3 },
       },
       animate: {
-        y: '-25%',
-        transition: { ease: 'easeInOut', duration: 0.3 },
+        y: "-25%",
+        transition: { ease: "easeInOut", duration: 0.3 },
       },
     },
     path1: {},
     path2: {},
   } satisfies Record<string, Variants>,
-  'default-loop': {
+  "default-loop": {
     group: {
       initial: {
         y: 0,
       },
       animate: {
-        y: [0, '-25%', 0],
-        transition: { ease: 'easeInOut', duration: 0.6 },
+        y: [0, "-25%", 0],
+        transition: { ease: "easeInOut", duration: 0.6 },
       },
     },
     path1: {},
@@ -44,43 +44,43 @@ const animations = {
     group: {},
     path1: {
       initial: {
-        d: 'M12 19V5',
-        transition: { ease: 'easeInOut', duration: 0.3 },
+        d: "M12 19V5",
+        transition: { ease: "easeInOut", duration: 0.3 },
       },
       animate: {
-        d: 'M12 19V10',
-        transition: { ease: 'easeInOut', duration: 0.3 },
+        d: "M12 19V10",
+        transition: { ease: "easeInOut", duration: 0.3 },
       },
     },
     path2: {
       initial: {
-        d: 'm5 12 7-7 7 7',
-        transition: { ease: 'easeInOut', duration: 0.3 },
+        d: "m5 12 7-7 7 7",
+        transition: { ease: "easeInOut", duration: 0.3 },
       },
       animate: {
-        d: 'm5 16 7-7 7 7',
-        transition: { ease: 'easeInOut', duration: 0.3 },
+        d: "m5 16 7-7 7 7",
+        transition: { ease: "easeInOut", duration: 0.3 },
       },
     },
   } satisfies Record<string, Variants>,
-  'pointing-loop': {
+  "pointing-loop": {
     group: {},
     path1: {
       initial: {
-        d: 'M12 19V5',
+        d: "M12 19V5",
       },
       animate: {
-        d: ['M12 19V5', 'M12 19V10', 'M12 19V5'],
-        transition: { ease: 'easeInOut', duration: 0.6 },
+        d: ["M12 19V5", "M12 19V10", "M12 19V5"],
+        transition: { ease: "easeInOut", duration: 0.6 },
       },
     },
     path2: {
       initial: {
-        d: 'm5 12 7-7 7 7',
+        d: "m5 12 7-7 7 7",
       },
       animate: {
-        d: ['m5 12 7-7 7 7', 'm5 16 7-7 7 7', 'm5 12 7-7 7 7'],
-        transition: { ease: 'easeInOut', duration: 0.6 },
+        d: ["m5 12 7-7 7 7", "m5 16 7-7 7 7", "m5 12 7-7 7 7"],
+        transition: { ease: "easeInOut", duration: 0.6 },
       },
     },
   } satisfies Record<string, Variants>,
@@ -90,11 +90,11 @@ const animations = {
         y: 0,
       },
       animate: {
-        y: [0, '-150%', '150%', 0],
+        y: [0, "-150%", "150%", 0],
         transition: {
-          default: { ease: 'easeInOut', duration: 0.6 },
+          default: { ease: "easeInOut", duration: 0.6 },
           y: {
-            ease: 'easeInOut',
+            ease: "easeInOut",
             duration: 0.6,
             times: [0, 0.5, 0.5, 1],
           },
@@ -104,11 +104,11 @@ const animations = {
     path1: {},
     path2: {},
   } satisfies Record<string, Variants>,
-} as const;
+} as const
 
 function IconComponent({ size, ...props }: ArrowUpProps) {
-  const { controls } = useAnimateIconContext();
-  const variants = getVariants(animations);
+  const { controls } = useAnimateIconContext()
+  const variants = getVariants(animations)
 
   return (
     <motion.svg
@@ -138,11 +138,11 @@ function IconComponent({ size, ...props }: ArrowUpProps) {
         />
       </motion.g>
     </motion.svg>
-  );
+  )
 }
 
 function ArrowUp(props: ArrowUpProps) {
-  return <IconWrapper icon={IconComponent} {...props} />;
+  return <IconWrapper icon={IconComponent} {...props} />
 }
 
 export {
@@ -151,4 +151,4 @@ export {
   ArrowUp as ArrowUpIcon,
   type ArrowUpProps,
   type ArrowUpProps as ArrowUpIconProps,
-};
+}

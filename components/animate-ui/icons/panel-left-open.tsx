@@ -1,16 +1,16 @@
-'use client';
+"use client"
 
-import * as React from 'react';
-import { motion, type Variants } from 'motion/react';
+import * as React from "react"
+import { motion, type Variants } from "motion/react"
 
 import {
   getVariants,
   useAnimateIconContext,
   IconWrapper,
   type IconProps,
-} from '@animate-ui/react/icons';
+} from "@animate-ui/react/icons"
 
-type PanelLeftOpenProps = IconProps<keyof typeof animations>;
+type PanelLeftOpenProps = IconProps<keyof typeof animations>
 
 const animations = {
   default: {
@@ -22,22 +22,22 @@ const animations = {
         y1: 3,
         x2: 11,
         y2: 21,
-        transition: { type: 'spring', damping: 18, stiffness: 200 },
+        transition: { type: "spring", damping: 18, stiffness: 200 },
       },
     },
     arrow: {
       initial: { x: 0 },
       animate: {
         x: 2,
-        transition: { type: 'spring', damping: 18, stiffness: 200 },
+        transition: { type: "spring", damping: 18, stiffness: 200 },
       },
     },
   } satisfies Record<string, Variants>,
-} as const;
+} as const
 
 function IconComponent({ size, ...props }: PanelLeftOpenProps) {
-  const { controls } = useAnimateIconContext();
-  const variants = getVariants(animations);
+  const { controls } = useAnimateIconContext()
+  const variants = getVariants(animations)
 
   return (
     <motion.svg
@@ -79,11 +79,11 @@ function IconComponent({ size, ...props }: PanelLeftOpenProps) {
         animate={controls}
       />
     </motion.svg>
-  );
+  )
 }
 
 function PanelLeftOpen(props: PanelLeftOpenProps) {
-  return <IconWrapper icon={IconComponent} {...props} />;
+  return <IconWrapper icon={IconComponent} {...props} />
 }
 
 export {
@@ -92,4 +92,4 @@ export {
   PanelLeftOpen as PanelLeftOpenIcon,
   type PanelLeftOpenProps,
   type PanelLeftOpenProps as PanelLeftOpenIconProps,
-};
+}

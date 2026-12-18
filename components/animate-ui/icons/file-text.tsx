@@ -1,16 +1,16 @@
-'use client';
+"use client"
 
-import * as React from 'react';
-import { motion, type Variants } from 'motion/react';
+import * as React from "react"
+import { motion, type Variants } from "motion/react"
 
 import {
   getVariants,
   useAnimateIconContext,
   IconWrapper,
   type IconProps,
-} from '@animate-ui/react/icons';
+} from "@animate-ui/react/icons"
 
-type FileTextProps = IconProps<keyof typeof animations>;
+type FileTextProps = IconProps<keyof typeof animations>
 
 const animations = {
   default: {
@@ -21,7 +21,7 @@ const animations = {
       animate: {
         pathLength: [0, 1],
         opacity: [0, 1],
-        transition: { duration: 0.35, delay: 0.05, ease: 'easeOut' },
+        transition: { duration: 0.35, delay: 0.05, ease: "easeOut" },
       },
     },
     line2: {
@@ -29,7 +29,7 @@ const animations = {
       animate: {
         pathLength: [0, 1],
         opacity: [0, 1],
-        transition: { duration: 0.35, delay: 0.25, ease: 'easeOut' },
+        transition: { duration: 0.35, delay: 0.25, ease: "easeOut" },
       },
     },
     line3: {
@@ -37,15 +37,15 @@ const animations = {
       animate: {
         pathLength: [0, 1],
         opacity: [0, 1],
-        transition: { duration: 0.35, delay: 0.45, ease: 'easeOut' },
+        transition: { duration: 0.35, delay: 0.45, ease: "easeOut" },
       },
     },
   } satisfies Record<string, Variants>,
-} as const;
+} as const
 
 function IconComponent({ size, ...props }: FileTextProps) {
-  const { controls } = useAnimateIconContext();
-  const variants = getVariants(animations);
+  const { controls } = useAnimateIconContext()
+  const variants = getVariants(animations)
 
   return (
     <motion.svg
@@ -91,11 +91,11 @@ function IconComponent({ size, ...props }: FileTextProps) {
         animate={controls}
       />
     </motion.svg>
-  );
+  )
 }
 
 function FileText(props: FileTextProps) {
-  return <IconWrapper icon={IconComponent} {...props} />;
+  return <IconWrapper icon={IconComponent} {...props} />
 }
 
 export {
@@ -104,4 +104,4 @@ export {
   FileText as FileTextIcon,
   type FileTextProps,
   type FileTextProps as FileTextIconProps,
-};
+}

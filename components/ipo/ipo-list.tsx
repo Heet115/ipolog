@@ -158,8 +158,8 @@ export function IpoList({
               className="rounded-lg border border-warning/40 bg-warning/10 p-3 text-xs font-medium text-warning-foreground"
             >
               This IPO has {appCountMap.get(ipoToDelete!.id)} recorded
-              application(s). Deleting it will permanently remove all
-              associated applications as well.
+              application(s). Deleting it will permanently remove all associated
+              applications as well.
             </div>
           )}
           <AlertDialogFooter className="border-t border-border/60 pt-3">

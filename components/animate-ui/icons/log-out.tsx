@@ -1,52 +1,52 @@
-'use client';
+"use client"
 
-import * as React from 'react';
-import { motion, type Variants } from 'motion/react';
+import * as React from "react"
+import { motion, type Variants } from "motion/react"
 
 import {
   getVariants,
   useAnimateIconContext,
   IconWrapper,
   type IconProps,
-} from '@animate-ui/react/icons';
+} from "@animate-ui/react/icons"
 
-type LogOutProps = IconProps<keyof typeof animations>;
+type LogOutProps = IconProps<keyof typeof animations>
 
 const animations = {
   default: {
     group: {
       initial: {
         x: 0,
-        transition: { duration: 0.3, ease: 'easeInOut' },
+        transition: { duration: 0.3, ease: "easeInOut" },
       },
       animate: {
         x: 2,
-        transition: { duration: 0.3, ease: 'easeInOut' },
+        transition: { duration: 0.3, ease: "easeInOut" },
       },
     },
     path1: {},
     path2: {},
     path3: {},
   } satisfies Record<string, Variants>,
-  'default-loop': {
+  "default-loop": {
     group: {
       initial: {
         x: 0,
       },
       animate: {
         x: [0, 2, 0],
-        transition: { duration: 0.6, ease: 'easeInOut' },
+        transition: { duration: 0.6, ease: "easeInOut" },
       },
     },
     path1: {},
     path2: {},
     path3: {},
   } satisfies Record<string, Variants>,
-} as const;
+} as const
 
 function IconComponent({ size, ...props }: LogOutProps) {
-  const { controls } = useAnimateIconContext();
-  const variants = getVariants(animations);
+  const { controls } = useAnimateIconContext()
+  const variants = getVariants(animations)
 
   return (
     <motion.svg
@@ -82,11 +82,11 @@ function IconComponent({ size, ...props }: LogOutProps) {
         animate={controls}
       />
     </motion.svg>
-  );
+  )
 }
 
 function LogOut(props: LogOutProps) {
-  return <IconWrapper icon={IconComponent} {...props} />;
+  return <IconWrapper icon={IconComponent} {...props} />
 }
 
 export {
@@ -95,4 +95,4 @@ export {
   LogOut as LogOutIcon,
   type LogOutProps,
   type LogOutProps as LogOutIconProps,
-};
+}

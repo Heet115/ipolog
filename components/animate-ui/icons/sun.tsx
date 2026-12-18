@@ -1,22 +1,22 @@
-'use client';
+"use client"
 
-import * as React from 'react';
-import { motion, type Variants } from 'motion/react';
+import * as React from "react"
+import { motion, type Variants } from "motion/react"
 
 import {
   getVariants,
   useAnimateIconContext,
   IconWrapper,
   type IconProps,
-} from '@animate-ui/react/icons';
+} from "@animate-ui/react/icons"
 
-type SunProps = IconProps<keyof typeof animations>;
+type SunProps = IconProps<keyof typeof animations>
 
 const animations = {
   default: (() => {
     const animation: Record<string, Variants> = {
       circle: {},
-    };
+    }
 
     for (let i = 1; i <= 8; i++) {
       animation[`line${i}`] = {
@@ -26,20 +26,20 @@ const animations = {
           pathLength: [0, 1],
           transition: {
             duration: 0.6,
-            ease: 'easeInOut',
+            ease: "easeInOut",
             delay: (i - 1) * 0.15,
           },
         },
-      };
+      }
     }
 
-    return animation;
+    return animation
   })() satisfies Record<string, Variants>,
-} as const;
+} as const
 
 function IconComponent({ size, ...props }: SunProps) {
-  const { controls } = useAnimateIconContext();
-  const variants = getVariants(animations);
+  const { controls } = useAnimateIconContext()
+  const variants = getVariants(animations)
 
   return (
     <motion.svg
@@ -137,11 +137,11 @@ function IconComponent({ size, ...props }: SunProps) {
         animate={controls}
       />
     </motion.svg>
-  );
+  )
 }
 
 function Sun(props: SunProps) {
-  return <IconWrapper icon={IconComponent} {...props} />;
+  return <IconWrapper icon={IconComponent} {...props} />
 }
 
 export {
@@ -150,4 +150,4 @@ export {
   Sun as SunIcon,
   type SunProps,
   type SunProps as SunIconProps,
-};
+}

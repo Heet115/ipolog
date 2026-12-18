@@ -1,16 +1,16 @@
-'use client';
+"use client"
 
-import * as React from 'react';
-import { motion, type Variants } from 'motion/react';
+import * as React from "react"
+import { motion, type Variants } from "motion/react"
 
 import {
   getVariants,
   useAnimateIconContext,
   IconWrapper,
   type IconProps,
-} from '@animate-ui/react/icons';
+} from "@animate-ui/react/icons"
 
-type SearchProps = IconProps<keyof typeof animations>;
+type SearchProps = IconProps<keyof typeof animations>
 
 const animations = {
   default: {
@@ -19,9 +19,9 @@ const animations = {
         rotate: 0,
       },
       animate: {
-        transformOrigin: 'bottom right',
+        transformOrigin: "bottom right",
         rotate: [0, 17, -10, 5, -1, 0],
-        transition: { duration: 0.8, ease: 'easeInOut' },
+        transition: { duration: 0.8, ease: "easeInOut" },
       },
     },
     path: {},
@@ -34,19 +34,19 @@ const animations = {
         y: 0,
       },
       animate: {
-        x: [0, '-15%', 0, 0],
-        y: [0, 0, '-15%', 0],
-        transition: { duration: 1, ease: 'easeInOut' },
+        x: [0, "-15%", 0, 0],
+        y: [0, 0, "-15%", 0],
+        transition: { duration: 1, ease: "easeInOut" },
       },
     },
     path: {},
     circle: {},
   } satisfies Record<string, Variants>,
-} as const;
+} as const
 
 function IconComponent({ size, ...props }: SearchProps) {
-  const { controls } = useAnimateIconContext();
-  const variants = getVariants(animations);
+  const { controls } = useAnimateIconContext()
+  const variants = getVariants(animations)
 
   return (
     <motion.svg
@@ -79,11 +79,11 @@ function IconComponent({ size, ...props }: SearchProps) {
         animate={controls}
       />
     </motion.svg>
-  );
+  )
 }
 
 function Search(props: SearchProps) {
-  return <IconWrapper icon={IconComponent} {...props} />;
+  return <IconWrapper icon={IconComponent} {...props} />
 }
 
 export {
@@ -92,4 +92,4 @@ export {
   Search as SearchIcon,
   type SearchProps,
   type SearchProps as SearchIconProps,
-};
+}

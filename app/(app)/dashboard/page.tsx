@@ -72,8 +72,7 @@ export default function DashboardPage() {
     return <DashboardOnboarding />
   }
 
-  const userName =
-    user?.displayName || user?.email?.split("@")[0] || "Investor"
+  const userName = user?.displayName || user?.email?.split("@")[0] || "Investor"
   const partnerAccountsCount = accounts.filter(
     (a) => a.type === "other" && !a.archived
   ).length
