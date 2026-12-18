@@ -8,6 +8,7 @@ import {
   calculateRealizedGrossProfit,
   calculateProfitShared,
   calculateYourProfit,
+  resolveAllottedShares,
 } from "@/lib/calculations/financials"
 import type { Ipo, Application, ApplicationAccount } from "@/types"
 
@@ -65,8 +66,7 @@ export function useBulkSale({
     () => {
       const init: Record<string, SaleRowState> = {}
       for (const app of eligibleApps) {
-        const shares =
-          app.allottedShares || (app.allottedLots || 1) * ipo.lotSize
+        const shares = resolveAllottedShares(app, ipo.lotSize || 1)
         init[app.id] = {
           selected: true,
           salePrice: defaultPrice,
@@ -187,11 +187,11 @@ export function useBulkSale({
         )
         const shared = calculateProfitShared(
           gross,
-          account?.type === "my" ? 0 : (account?.profitSharePercent ?? 40)
+          account?.type === "my" ? 0 : (account?.profitSharePercent ?? 0)
         )
         const your = calculateYourProfit(
           gross,
-          account?.type === "my" ? 0 : (account?.profitSharePercent ?? 40)
+          account?.type === "my" ? 0 : (account?.profitSharePercent ?? 0)
         )
 
         totalGrossProfit += gross
@@ -248,7 +248,7 @@ export function useBulkSale({
         )
         const yourA = calculateYourProfit(
           grossA,
-          accA?.type === "my" ? 0 : (accA?.profitSharePercent ?? 40)
+          accA?.type === "my" ? 0 : (accA?.profitSharePercent ?? 0)
         )
         const grossB = calculateRealizedGrossProfit(
           stateB.sharesSold,
@@ -257,7 +257,7 @@ export function useBulkSale({
         )
         const yourB = calculateYourProfit(
           grossB,
-          accB?.type === "my" ? 0 : (accB?.profitSharePercent ?? 40)
+          accB?.type === "my" ? 0 : (accB?.profitSharePercent ?? 0)
         )
         res = yourA - yourB
       }
@@ -297,6 +297,12 @@ export function useBulkSale({
                 "Please ensure all selected rows have valid shares sold."
               )
             }
+            const maxShares = resolveAllottedShares(app, ipo.lotSize || 1)
+            if (maxShares > 0 && state.sharesSold > maxShares) {
+              throw new Error(
+                `Shares sold cannot exceed allotted shares (${maxShares}).`
+              )
+            }
 
             items.push({
               applicationId: app.id,
@@ -330,7 +336,7 @@ export function useBulkSale({
         setLoading(false)
       }
     },
-    [eligibleApps, rowStates, globalSaleDate, userId, onSuccess]
+    [eligibleApps, rowStates, globalSaleDate, userId, ipo.lotSize, onSuccess]
   )
 
   return {

@@ -279,6 +279,7 @@ export function DataTable<TData>({
                 {searchTerm && (
                   <button
                     type="button"
+                    aria-label="Clear search"
                     onClick={() => {
                       setSearchTerm("")
                       setCurrentPage(1)
@@ -575,6 +576,7 @@ export function DataTable<TData>({
               onClick={() => setCurrentPage(1)}
               disabled={currentPage <= 1}
               title="First Page"
+              aria-label="First Page"
             >
               <ChevronsLeft className="size-3.5" />
             </Button>
@@ -584,6 +586,7 @@ export function DataTable<TData>({
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               disabled={currentPage <= 1}
               title="Previous Page"
+              aria-label="Previous Page"
             >
               <ChevronLeft className="size-3.5" />
             </Button>
@@ -598,6 +601,7 @@ export function DataTable<TData>({
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               disabled={currentPage >= totalPages}
               title="Next Page"
+              aria-label="Next Page"
             >
               <ChevronRight className="size-3.5" />
             </Button>
@@ -607,6 +611,7 @@ export function DataTable<TData>({
               onClick={() => setCurrentPage(totalPages)}
               disabled={currentPage >= totalPages}
               title="Last Page"
+              aria-label="Last Page"
             >
               <ChevronsRight className="size-3.5" />
             </Button>

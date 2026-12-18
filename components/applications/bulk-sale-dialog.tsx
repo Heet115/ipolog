@@ -139,7 +139,10 @@ function BulkSaleForm({
       <div className="grid grid-cols-1 gap-3 rounded-none border bg-muted/40 p-3 text-xs sm:grid-cols-2">
         <div className="flex flex-col gap-1">
           <div className="flex items-center justify-between">
-            <label className="text-[11px] font-semibold text-muted-foreground">
+            <label
+              htmlFor="bulk-sale-exit-price"
+              className="text-[11px] font-semibold text-muted-foreground"
+            >
               Exit Price for Selected (₹)
             </label>
             {(ipo.currentPrice || ipo.listingPrice) && (
@@ -155,6 +158,7 @@ function BulkSaleForm({
           </div>
           <div className="flex items-center gap-2">
             <Input
+              id="bulk-sale-exit-price"
               type="number"
               step="0.01"
               min="0.01"
@@ -176,9 +180,9 @@ function BulkSaleForm({
         </div>
 
         <div className="flex flex-col gap-1">
-          <label className="text-[11px] font-semibold text-muted-foreground">
+          <span className="text-[11px] font-semibold text-muted-foreground">
             Sale Date
-          </label>
+          </span>
           <DatePicker
             date={globalSaleDate}
             onDateChange={setGlobalSaleDate}

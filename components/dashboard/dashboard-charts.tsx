@@ -1,5 +1,6 @@
 "use client"
 
+import { useMemo } from "react"
 import {
   Bar,
   BarChart,
@@ -74,51 +75,69 @@ interface DashboardChartsProps {
 }
 
 export function DashboardCharts({ metrics }: DashboardChartsProps) {
-  const financialData = [
-    {
-      name: "Blocked",
-      amount: metrics.totalBlocked,
-      fill: "var(--warning)",
-    },
-    {
-      name: "Invested",
-      amount: metrics.totalInvested,
-      fill: "var(--chart-2)",
-    },
-    {
-      name: "Net Profit",
-      amount: Math.max(0, metrics.totalYourRealizedProfit),
-      fill: "var(--success)",
-    },
-    {
-      name: "Shared",
-      amount: metrics.totalProfitShared,
-      fill: "var(--chart-4)",
-    },
-  ].filter((d) => d.amount > 0)
+  const financialData = useMemo(
+    () =>
+      [
+        {
+          name: "Blocked",
+          amount: metrics.totalBlocked,
+          fill: "var(--warning)",
+        },
+        {
+          name: "Invested",
+          amount: metrics.totalInvested,
+          fill: "var(--chart-2)",
+        },
+        {
+          name: "Net Profit",
+          amount: Math.max(0, metrics.totalYourRealizedProfit),
+          fill: "var(--success)",
+        },
+        {
+          name: "Shared",
+          amount: metrics.totalProfitShared,
+          fill: "var(--chart-4)",
+        },
+      ].filter((d) => d.amount > 0),
+    [
+      metrics.totalBlocked,
+      metrics.totalInvested,
+      metrics.totalYourRealizedProfit,
+      metrics.totalProfitShared,
+    ]
+  )
 
-  const statusData = [
-    {
-      name: "Pending",
-      value: metrics.pendingApplications,
-      fill: "var(--warning)",
-    },
-    {
-      name: "Allotted",
-      value: metrics.allottedApplications,
-      fill: "var(--success)",
-    },
-    {
-      name: "Not Allotted",
-      value: metrics.notAllottedApplications,
-      fill: "var(--muted-foreground)",
-    },
-    {
-      name: "Sold",
-      value: metrics.soldApplications,
-      fill: "var(--info)",
-    },
-  ].filter((d) => d.value > 0)
+  const statusData = useMemo(
+    () =>
+      [
+        {
+          name: "Pending",
+          value: metrics.pendingApplications,
+          fill: "var(--warning)",
+        },
+        {
+          name: "Allotted",
+          value: metrics.allottedApplications,
+          fill: "var(--success)",
+        },
+        {
+          name: "Not Allotted",
+          value: metrics.notAllottedApplications,
+          fill: "var(--muted-foreground)",
+        },
+        {
+          name: "Sold",
+          value: metrics.soldApplications,
+          fill: "var(--info)",
+        },
+      ].filter((d) => d.value > 0),
+    [
+      metrics.pendingApplications,
+      metrics.allottedApplications,
+      metrics.notAllottedApplications,
+      metrics.soldApplications,
+    ]
+  )
 
   if (financialData.length === 0 && statusData.length === 0) {
     return null

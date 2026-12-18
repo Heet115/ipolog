@@ -26,7 +26,6 @@ import { AccountCard } from "@/components/accounts/account-card"
 import { AccountListHeader } from "@/components/accounts/account-list-header"
 import { AccountReorderPanel } from "@/components/accounts/account-reorder-panel"
 import { AccountTableView } from "@/components/accounts/account-table-view"
-import { calculateAccountMoneySummary } from "@/lib/calculations/financials"
 import type { ApplicationAccount, Application, Ipo } from "@/types"
 
 interface AccountListProps {
@@ -88,7 +87,6 @@ export function AccountList({
     accountSummaryMap,
   } = useAccountList({ accounts, applications, ipos, userId, onRefresh })
 
-  const ipoMap = new Map(ipos.map((i) => [i.id, i]))
   const activeAccountsCount = accounts.filter((a) => !a.archived).length
 
   return (
@@ -184,12 +182,20 @@ export function AccountList({
             ) : (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {myAccounts.map((account) => {
-                  const summary = calculateAccountMoneySummary(
-                    account.id,
-                    applications,
-                    ipoMap,
-                    account
-                  )
+                  const summary = accountSummaryMap.get(account.id) || {
+                    totalApplications: 0,
+                    pendingCount: 0,
+                    allottedCount: 0,
+                    notAllottedCount: 0,
+                    soldCount: 0,
+                    totalApplied: 0,
+                    totalInvested: 0,
+                    totalRealizedGrossProfit: 0,
+                    totalRealizedProfitShared: 0,
+                    totalRealizedYourProfit: 0,
+                    pendingReceivables: 0,
+                    unsettledSoldApplicationsCount: 0,
+                  }
 
                   return (
                     <AccountCard
@@ -228,12 +234,20 @@ export function AccountList({
             ) : (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {otherAccounts.map((account) => {
-                  const summary = calculateAccountMoneySummary(
-                    account.id,
-                    applications,
-                    ipoMap,
-                    account
-                  )
+                  const summary = accountSummaryMap.get(account.id) || {
+                    totalApplications: 0,
+                    pendingCount: 0,
+                    allottedCount: 0,
+                    notAllottedCount: 0,
+                    soldCount: 0,
+                    totalApplied: 0,
+                    totalInvested: 0,
+                    totalRealizedGrossProfit: 0,
+                    totalRealizedProfitShared: 0,
+                    totalRealizedYourProfit: 0,
+                    pendingReceivables: 0,
+                    unsettledSoldApplicationsCount: 0,
+                  }
 
                   return (
                     <AccountCard

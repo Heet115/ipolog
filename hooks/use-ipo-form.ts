@@ -86,13 +86,32 @@ export function useIpoForm({ userId, ipoToEdit, onSuccess }: UseIpoFormProps) {
       return
     }
 
-    if (priceBandMin && priceBandMax) {
-      const min = parseFloat(priceBandMin)
-      const max = parseFloat(priceBandMax)
-      if (min > max) {
-        setError("Price band floor cannot exceed cap.")
-        return
-      }
+    const parsedBandMin = priceBandMin.trim() ? parseFloat(priceBandMin) : undefined
+    const parsedBandMax = priceBandMax.trim() ? parseFloat(priceBandMax) : undefined
+
+    if (
+      parsedBandMin !== undefined &&
+      (!Number.isFinite(parsedBandMin) || parsedBandMin < 0)
+    ) {
+      setError("Please enter a valid price band floor.")
+      return
+    }
+
+    if (
+      parsedBandMax !== undefined &&
+      (!Number.isFinite(parsedBandMax) || parsedBandMax < 0)
+    ) {
+      setError("Please enter a valid price band cap.")
+      return
+    }
+
+    if (
+      parsedBandMin !== undefined &&
+      parsedBandMax !== undefined &&
+      parsedBandMin > parsedBandMax
+    ) {
+      setError("Price band floor cannot exceed cap.")
+      return
     }
 
     if (openDate && closeDate && openDate > closeDate) {
@@ -109,8 +128,8 @@ export function useIpoForm({ userId, ipoToEdit, onSuccess }: UseIpoFormProps) {
         companyName: companyName.trim() || undefined,
         type,
         issuePrice: numIssuePrice,
-        priceBandMin: priceBandMin ? parseFloat(priceBandMin) : undefined,
-        priceBandMax: priceBandMax ? parseFloat(priceBandMax) : undefined,
+        priceBandMin: parsedBandMin,
+        priceBandMax: parsedBandMax,
         lotSize: numLotSize,
         openDate: openDate ? Timestamp.fromDate(openDate) : null,
         closeDate: closeDate ? Timestamp.fromDate(closeDate) : null,

@@ -1,5 +1,6 @@
 "use client"
 
+import { useMemo } from "react"
 import {
   MoreVertical,
   Edit2,
@@ -38,7 +39,8 @@ export function BankAccountTableView({
   onToggleArchive,
   onDelete,
 }: BankAccountTableViewProps) {
-  const columns: DataTableColumn<BankAccount>[] = [
+  const columns = useMemo<DataTableColumn<BankAccount>[]>(
+    () => [
     {
       id: "bank",
       header: "Bank Name / Nickname",
@@ -276,7 +278,9 @@ export function BankAccountTableView({
         </DropdownMenu>
       ),
     },
-  ]
+  ],
+    [bankSummaryMap, onEdit, onToggleArchive, onDelete]
+  )
 
   return (
     <DataTable

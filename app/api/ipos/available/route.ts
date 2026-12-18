@@ -1,9 +1,21 @@
 import { NextRequest, NextResponse } from "next/server"
+import { verifyServerAuth } from "@/lib/firebase/server-auth"
 import { upstoxProvider } from "@/lib/ipo"
 import type { IPOQueryParams } from "@/lib/ipo/types"
 
 export async function GET(request: NextRequest) {
   try {
+    const user = await verifyServerAuth(request)
+    if (!user) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Unauthorized: You must be logged in to browse IPOs.",
+        },
+        { status: 401 }
+      )
+    }
+
     const { searchParams } = new URL(request.url)
     const statusParam = searchParams.get("status") as IPOQueryParams["status"]
     const issueTypeParam = searchParams.get(
@@ -11,7 +23,10 @@ export async function GET(request: NextRequest) {
     ) as IPOQueryParams["issueType"]
     const pageParam = searchParams.get("page")
     const recordsParam = searchParams.get("records")
-    const queryParam = searchParams.get("q")?.toLowerCase().trim()
+    const queryParam = searchParams.get("q")?.toLowerCase().trim().slice(0, 100)
+
+    const parsedPage = pageParam ? parseInt(pageParam, 10) : 1
+    const parsedRecords = recordsParam ? parseInt(recordsParam, 10) : 30
 
     const params: IPOQueryParams = {
       status:
@@ -24,8 +39,11 @@ export async function GET(request: NextRequest) {
         issueTypeParam === "regular" || issueTypeParam === "sme"
           ? issueTypeParam
           : undefined,
-      pageNumber: pageParam ? parseInt(pageParam, 10) || 1 : 1,
-      records: recordsParam ? parseInt(recordsParam, 10) || 30 : 30,
+      pageNumber: Number.isFinite(parsedPage) && parsedPage >= 1 ? parsedPage : 1,
+      records:
+        Number.isFinite(parsedRecords) && parsedRecords >= 1
+          ? Math.min(30, parsedRecords)
+          : 30,
     }
 
     const result = await upstoxProvider.getIPOs(params)

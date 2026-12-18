@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo, useCallback } from "react"
+import { useState, useMemo, useCallback, useEffect, useRef } from "react"
 import { toast } from "@/components/ui/toast"
 import { useAuth } from "@/lib/firebase/auth-context"
 import { updateApplicationSettlement } from "@/lib/firebase/applications"
@@ -55,10 +55,25 @@ export function useSettlementForm({
   const [note, setNote] = useState<string>("")
   const [copied, setCopied] = useState(false)
   const [copiedUpi, setCopiedUpi] = useState(false)
-  const [settlementStatus, setSettlementStatus] = useState<
-    "pending" | "settled"
-  >(application.settlementStatus || "pending")
+  const baseSettlementStatus = application.settlementStatus || "pending"
+  const [settlementOverride, setSettlementOverride] = useState<{
+    base: "pending" | "settled"
+    next: "pending" | "settled"
+  } | null>(null)
+  const settlementStatus =
+    settlementOverride && settlementOverride.base === baseSettlementStatus
+      ? settlementOverride.next
+      : baseSettlementStatus
   const [updatingSettlement, setUpdatingSettlement] = useState(false)
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const copyUpiTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+      if (copyUpiTimerRef.current) clearTimeout(copyUpiTimerRef.current)
+    }
+  }, [])
 
   // Switch bank account handler
   const handleBankChange = useCallback(
@@ -79,12 +94,17 @@ export function useSettlementForm({
 
   // Calculate settlement
   const calculation = useMemo(() => {
+    const trimmedPrice = salePrice.trim()
+    const parsedPrice = trimmedPrice !== "" ? Number(trimmedPrice) : NaN
     return calculateSettlement({
       application,
       ipo,
       account,
       bankAccount: selectedBank,
-      customSalePrice: Number(salePrice) || ipo.issuePrice,
+      customSalePrice:
+        Number.isFinite(parsedPrice) && parsedPrice >= 0
+          ? parsedPrice
+          : ipo.issuePrice,
       customUpiId,
       senderName,
     })
@@ -112,7 +132,8 @@ export function useSettlementForm({
         description: "Ready to paste in WhatsApp.",
         type: "success",
       })
-      setTimeout(() => setCopied(false), 2500)
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+      copyTimerRef.current = setTimeout(() => setCopied(false), 2500)
     } catch {
       toast.add({
         title: "Failed to copy",
@@ -130,7 +151,8 @@ export function useSettlementForm({
         title: "UPI ID copied!",
         type: "success",
       })
-      setTimeout(() => setCopiedUpi(false), 2000)
+      if (copyUpiTimerRef.current) clearTimeout(copyUpiTimerRef.current)
+      copyUpiTimerRef.current = setTimeout(() => setCopiedUpi(false), 2000)
     } catch {
       toast.add({
         title: "Failed to copy UPI ID",
@@ -150,7 +172,7 @@ export function useSettlementForm({
     setUpdatingSettlement(true)
     try {
       await updateApplicationSettlement(user.uid, application.id, nextStatus)
-      setSettlementStatus(nextStatus)
+      setSettlementOverride({ base: baseSettlementStatus, next: nextStatus })
       toast.add({
         title:
           nextStatus === "settled"
@@ -175,6 +197,7 @@ export function useSettlementForm({
   }, [
     user,
     settlementStatus,
+    baseSettlementStatus,
     application.id,
     calculation.amountToSendUser,
     onSuccess,

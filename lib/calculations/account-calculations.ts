@@ -1,6 +1,10 @@
 import type { Timestamp } from "firebase/firestore"
 import type { Application, Ipo, ApplicationAccount } from "@/types"
-import { calculateInvestment } from "./shared"
+import {
+  calculateInvestment,
+  resolveAllottedShares,
+  resolveSoldShares,
+} from "./shared"
 import { calculateApplicationProfit } from "./ipo-calculations"
 
 export interface AccountReceivableItem {
@@ -85,17 +89,17 @@ export function calculateReceivablesSummary(
     const ipo = ipoMap.get(app.ipoId)
     const lotSize = ipo?.lotSize || 1
     const issuePrice = ipo?.issuePrice || 0
-    const allottedShares =
-      app.allottedShares !== undefined && app.allottedShares >= 0
-        ? app.allottedShares
-        : (app.allottedLots || 1) * lotSize
-    const investedAmount = Math.round(allottedShares * issuePrice)
+    const allottedShares = resolveAllottedShares(app, lotSize)
+    const soldShares = resolveSoldShares(app, allottedShares)
+    const investedAmount = Math.round(soldShares * issuePrice)
 
     const salePrice =
-      app.salePrice !== undefined && app.salePrice !== null
+      app.salePrice !== undefined &&
+      app.salePrice !== null &&
+      Number.isFinite(Number(app.salePrice))
         ? Number(app.salePrice)
         : ipo?.currentPrice || ipo?.listingPrice || issuePrice
-    const saleProceeds = Math.round(allottedShares * salePrice)
+    const saleProceeds = Math.round(soldShares * salePrice)
     const grossProfit = saleProceeds - investedAmount
 
     const profitSharePercent = account.profitSharePercent || 0
@@ -227,19 +231,14 @@ export function calculateAccountMoneySummary(
       pendingCount++
     } else if (app.status === "allotted") {
       allottedCount++
-      const shares =
-        app.allottedShares !== undefined && app.allottedShares >= 0
-          ? app.allottedShares
-          : (app.allottedLots || 1) * (ipo?.lotSize || 1)
+      const shares = resolveAllottedShares(app, ipo?.lotSize || 1)
       totalInvested += calculateInvestment(shares, issuePrice)
     } else if (app.status === "not_allotted") {
       notAllottedCount++
     } else if (app.status === "sold") {
       soldCount++
-      const shares =
-        app.allottedShares !== undefined && app.allottedShares >= 0
-          ? app.allottedShares
-          : (app.allottedLots || 1) * (ipo?.lotSize || 1)
+      const shares = resolveAllottedShares(app, ipo?.lotSize || 1)
+      const soldShares = resolveSoldShares(app, shares)
       totalInvested += calculateInvestment(shares, issuePrice)
 
       if (ipo) {
@@ -253,11 +252,19 @@ export function calculateAccountMoneySummary(
           if (!isSettled) {
             unsettledSoldApplicationsCount++
             const salePrice =
-              app.salePrice !== undefined && app.salePrice !== null
+              app.salePrice !== undefined &&
+              app.salePrice !== null &&
+              Number.isFinite(Number(app.salePrice))
                 ? Number(app.salePrice)
                 : ipo.currentPrice || ipo.listingPrice || issuePrice
-            const saleProceeds = Math.round(shares * salePrice)
-            const ownerShare = profit.realizedProfitShared
+            const saleProceeds = Math.round(soldShares * salePrice)
+            const investedForSold = Math.round(soldShares * issuePrice)
+            const grossForSold = saleProceeds - investedForSold
+            const profitSharePercent = account.profitSharePercent || 0
+            const ownerShare =
+              grossForSold > 0
+                ? Math.round((grossForSold * profitSharePercent) / 100)
+                : 0
             pendingReceivables += saleProceeds - ownerShare
           }
         }

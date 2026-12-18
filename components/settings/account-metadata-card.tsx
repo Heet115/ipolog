@@ -72,6 +72,7 @@ export function AccountMetadataCard({ user }: AccountMetadataCardProps) {
                 size="icon-xs"
                 onClick={handleCopyUid}
                 title="Copy UID"
+                aria-label="Copy UID"
               >
                 {copiedUid ? (
                   <Check className="size-3 text-success" />

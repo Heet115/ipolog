@@ -35,14 +35,17 @@ export function useImportIpo({
   }, [])
 
   useEffect(() => {
-    if (!open) return
+    if (!open || !user) return
+    const controller = new AbortController()
     let ignore = false
 
     async function loadData() {
+      if (!user) return
       setLoading(true)
       setError(null)
 
       try {
+        const token = await user.getIdToken()
         const params = new URLSearchParams({
           status,
         })
@@ -50,7 +53,12 @@ export function useImportIpo({
           params.set("issue_type", issueType)
         }
 
-        const res = await fetch(`/api/ipos/available?${params.toString()}`)
+        const res = await fetch(`/api/ipos/available?${params.toString()}`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          signal: controller.signal,
+        })
         const json = await res.json()
 
         if (!ignore) {
@@ -64,7 +72,7 @@ export function useImportIpo({
           }
         }
       } catch (err: unknown) {
-        if (!ignore) {
+        if (!ignore && !(err instanceof DOMException && err.name === "AbortError")) {
           setError(
             err instanceof Error
               ? err.message
@@ -82,8 +90,9 @@ export function useImportIpo({
 
     return () => {
       ignore = true
+      controller.abort()
     }
-  }, [open, status, issueType, fetchTrigger])
+  }, [open, user, status, issueType, fetchTrigger])
 
   // Client-side search filter
   const filteredIpos = useMemo(() => {

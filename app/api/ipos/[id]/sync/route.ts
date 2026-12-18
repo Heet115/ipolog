@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server"
-import { Timestamp } from "firebase/firestore"
 import { verifyServerAuth } from "@/lib/firebase/server-auth"
 import { upstoxProvider } from "@/lib/ipo"
-import { getIpoById, syncIpoPublicData } from "@/lib/firebase/ipos"
-import { inputValueToTimestamp } from "@/lib/utils/ipo"
+import {
+  getIpoByIdServer,
+  syncIpoFromExternalServer,
+} from "@/lib/firebase/server-firestore"
 
 export async function POST(
   request: NextRequest,
@@ -23,20 +24,20 @@ export async function POST(
     }
 
     const params = await props.params
-    const ipoId = params.id
+    const ipoId = params.id?.trim()
 
-    if (!ipoId) {
+    if (!ipoId || ipoId.includes("/")) {
       return NextResponse.json(
         {
           success: false,
-          error: "IPO ID parameter is required.",
+          error: "Valid IPO ID parameter is required.",
         },
         { status: 400 }
       )
     }
 
     // 2. Fetch existing IPO from user's Firestore collection
-    const existingIpo = await getIpoById(user.uid, ipoId)
+    const existingIpo = await getIpoByIdServer(user.uid, ipoId, user.token)
     if (!existingIpo) {
       return NextResponse.json(
         {
@@ -47,7 +48,7 @@ export async function POST(
       )
     }
 
-    if (existingIpo.userId !== user.uid) {
+    if (existingIpo.userId && existingIpo.userId !== user.uid) {
       return NextResponse.json(
         {
           success: false,
@@ -90,47 +91,18 @@ export async function POST(
       )
     }
 
-    // 5. Update only public IPO fields without altering applications, notes, or user accounts
-    const openDate = externalIpo.openDate
-      ? inputValueToTimestamp(externalIpo.openDate)
-      : existingIpo.openDate
-    const closeDate = externalIpo.closeDate
-      ? inputValueToTimestamp(externalIpo.closeDate)
-      : existingIpo.closeDate
-    const allotmentDate = externalIpo.allotmentDate
-      ? inputValueToTimestamp(externalIpo.allotmentDate)
-      : existingIpo.allotmentDate
-    const listingDate = externalIpo.listingDate
-      ? inputValueToTimestamp(externalIpo.listingDate)
-      : existingIpo.listingDate
-
-    await syncIpoPublicData(user.uid, ipoId, {
-      name: externalIpo.name,
-      companyName: externalIpo.companyName || "",
-      symbol: externalIpo.symbol,
-      isin: externalIpo.isin,
-      type: externalIpo.type,
-      issuePrice: externalIpo.issuePrice,
-      priceBandMin: externalIpo.priceBandMin,
-      priceBandMax: externalIpo.priceBandMax,
-      lotSize: externalIpo.lotSize,
-      issueSize: externalIpo.issueSize,
-      openDate,
-      closeDate,
-      allotmentDate,
-      listingDate,
-      listingPrice: externalIpo.listingPrice || existingIpo.listingPrice,
-      registrar: externalIpo.registrarName || existingIpo.registrar,
-      registrarUrl: externalIpo.registrarUrl || existingIpo.registrarUrl,
-      lastSyncedAt: Timestamp.now(),
-    })
-
-    const updatedIpo = await getIpoById(user.uid, ipoId)
+    // 5. Update only public IPO fields using user's authenticated token
+    const updatedIpo = await syncIpoFromExternalServer(
+      user.uid,
+      existingIpo,
+      externalIpo,
+      user.token
+    )
 
     return NextResponse.json({
       success: true,
       ipo: updatedIpo,
-      message: `${updatedIpo?.name || "IPO"} data refreshed successfully from Upstox.`,
+      message: `${updatedIpo.name || "IPO"} data refreshed successfully from Upstox.`,
     })
   } catch (error: unknown) {
     console.error("Error syncing IPO:", error)

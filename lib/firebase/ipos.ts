@@ -9,12 +9,18 @@ import {
   query,
   orderBy,
   where,
+  limit,
   serverTimestamp,
   type DocumentData,
   type DocumentSnapshot,
   type Timestamp,
 } from "firebase/firestore"
 import { db } from "@/lib/firebase/firebase"
+import {
+  assertValidDocId,
+  isMissingIndexError,
+  toOptionalNumber,
+} from "@/lib/firebase/utils"
 import {
   deleteApplicationsByIpo,
   getIpoApplicationsCount,
@@ -23,32 +29,29 @@ import type { Ipo, IpoType } from "@/types"
 
 function docToIpo(docSnap: DocumentSnapshot<DocumentData>): Ipo {
   const data = docSnap.data() || {}
+  const lotSize = toOptionalNumber(data.lotSize)
   return {
     id: docSnap.id,
-    userId: data.userId,
-    name: data.name,
+    userId: data.userId || "",
+    name: data.name || "",
     companyName: data.companyName || "",
     symbol: data.symbol || undefined,
-    type: (data.type as IpoType) || "mainboard",
-    issuePrice: Number(data.issuePrice) || 0,
-    priceBandMin:
-      data.priceBandMin != null ? Number(data.priceBandMin) : undefined,
-    priceBandMax:
-      data.priceBandMax != null ? Number(data.priceBandMax) : undefined,
-    lotSize: Number(data.lotSize) || 1,
-    issueSize: data.issueSize != null ? Number(data.issueSize) : undefined,
+    type: data.type === "sme" ? "sme" : ("mainboard" as IpoType),
+    issuePrice: toOptionalNumber(data.issuePrice) ?? 0,
+    priceBandMin: toOptionalNumber(data.priceBandMin),
+    priceBandMax: toOptionalNumber(data.priceBandMax),
+    lotSize: lotSize && lotSize > 0 ? lotSize : 1,
+    issueSize: toOptionalNumber(data.issueSize),
     openDate: data.openDate || undefined,
     closeDate: data.closeDate || undefined,
     allotmentDate: data.allotmentDate || undefined,
     listingDate: data.listingDate || undefined,
-    listingPrice:
-      data.listingPrice != null ? Number(data.listingPrice) : undefined,
-    currentPrice:
-      data.currentPrice != null ? Number(data.currentPrice) : undefined,
+    listingPrice: toOptionalNumber(data.listingPrice),
+    currentPrice: toOptionalNumber(data.currentPrice),
     isin: data.isin || undefined,
     registrar: data.registrar || undefined,
     registrarUrl: data.registrarUrl || undefined,
-    source: data.source || "manual",
+    source: data.source === "api" ? "api" : "manual",
     provider: data.provider || undefined,
     externalId: data.externalId || undefined,
     lastSyncedAt: data.lastSyncedAt || undefined,
@@ -84,6 +87,7 @@ export async function getIpos(
     const snap = await getDocs(q)
     return snap.docs.map(docToIpo)
   } catch (err) {
+    if (!isMissingIndexError(err)) throw err
     console.warn("Fallback to in-memory filter for getIpos:", err)
     const fallbackQ = query(iposRef, orderBy("createdAt", "desc"))
     const fallbackSnap = await getDocs(fallbackQ)
@@ -115,11 +119,13 @@ export async function findIpoByExternalId(
   provider: string,
   externalId: string
 ): Promise<Ipo | null> {
-  const iposRef = collection(db, "users", userId, "ipos")
+  const safeUserId = assertValidDocId(userId, "userId")
+  const iposRef = collection(db, "users", safeUserId, "ipos")
   const q = query(
     iposRef,
     where("provider", "==", provider),
-    where("externalId", "==", externalId)
+    where("externalId", "==", externalId),
+    limit(1)
   )
   const snap = await getDocs(q)
   if (snap.empty) {
@@ -159,15 +165,29 @@ export async function createIpo(
     notes?: string
   }
 ): Promise<string> {
-  const iposRef = collection(db, "users", userId, "ipos")
+  const safeUserId = assertValidDocId(userId, "userId")
+  const trimmedName = data.name.trim()
+  if (!trimmedName) {
+    throw new Error("IPO name is required")
+  }
+  const issuePrice = toOptionalNumber(data.issuePrice)
+  const lotSize = toOptionalNumber(data.lotSize)
+  if (issuePrice === undefined || issuePrice < 0) {
+    throw new Error("Valid issue price is required")
+  }
+  if (lotSize === undefined || lotSize <= 0) {
+    throw new Error("Valid lot size is required")
+  }
+
+  const iposRef = collection(db, "users", safeUserId, "ipos")
 
   const payload: Record<string, unknown> = {
-    userId,
-    name: data.name.trim(),
+    userId: safeUserId,
+    name: trimmedName,
     companyName: data.companyName?.trim() || "",
     type: data.type,
-    issuePrice: Number(data.issuePrice),
-    lotSize: Number(data.lotSize),
+    issuePrice,
+    lotSize,
     source: data.source || "manual",
     notes: data.notes?.trim() || "",
     archived: false,
@@ -183,25 +203,24 @@ export async function createIpo(
   if (data.externalId) payload.externalId = data.externalId
   if (data.lastSyncedAt) payload.lastSyncedAt = data.lastSyncedAt
 
-  if (data.issueSize !== undefined && !isNaN(data.issueSize)) {
-    payload.issueSize = Number(data.issueSize)
-  }
-  if (data.priceBandMin !== undefined && !isNaN(data.priceBandMin)) {
-    payload.priceBandMin = Number(data.priceBandMin)
-  }
-  if (data.priceBandMax !== undefined && !isNaN(data.priceBandMax)) {
-    payload.priceBandMax = Number(data.priceBandMax)
-  }
+  const issueSize = toOptionalNumber(data.issueSize)
+  if (issueSize !== undefined && issueSize >= 0) payload.issueSize = issueSize
+  const priceBandMin = toOptionalNumber(data.priceBandMin)
+  if (priceBandMin !== undefined && priceBandMin >= 0)
+    payload.priceBandMin = priceBandMin
+  const priceBandMax = toOptionalNumber(data.priceBandMax)
+  if (priceBandMax !== undefined && priceBandMax >= 0)
+    payload.priceBandMax = priceBandMax
   if (data.openDate) payload.openDate = data.openDate
   if (data.closeDate) payload.closeDate = data.closeDate
   if (data.allotmentDate) payload.allotmentDate = data.allotmentDate
   if (data.listingDate) payload.listingDate = data.listingDate
-  if (data.listingPrice !== undefined && !isNaN(data.listingPrice)) {
-    payload.listingPrice = Number(data.listingPrice)
-  }
-  if (data.currentPrice !== undefined && !isNaN(data.currentPrice)) {
-    payload.currentPrice = Number(data.currentPrice)
-  }
+  const listingPrice = toOptionalNumber(data.listingPrice)
+  if (listingPrice !== undefined && listingPrice >= 0)
+    payload.listingPrice = listingPrice
+  const currentPrice = toOptionalNumber(data.currentPrice)
+  if (currentPrice !== undefined && currentPrice >= 0)
+    payload.currentPrice = currentPrice
 
   const docRef = await addDoc(iposRef, payload)
   return docRef.id
@@ -237,13 +256,28 @@ export async function updateIpo(
     updatedAt: serverTimestamp(),
   }
 
-  if (data.name !== undefined) payload.name = data.name.trim()
+  if (data.name !== undefined) {
+    const trimmed = data.name.trim()
+    if (!trimmed) throw new Error("IPO name cannot be empty")
+    payload.name = trimmed
+  }
   if (data.companyName !== undefined)
     payload.companyName = data.companyName.trim()
   if (data.type !== undefined) payload.type = data.type
-  if (data.issuePrice !== undefined)
-    payload.issuePrice = Number(data.issuePrice)
-  if (data.lotSize !== undefined) payload.lotSize = Number(data.lotSize)
+  if (data.issuePrice !== undefined) {
+    const issuePrice = toOptionalNumber(data.issuePrice)
+    if (issuePrice === undefined || issuePrice < 0) {
+      throw new Error("Invalid issue price")
+    }
+    payload.issuePrice = issuePrice
+  }
+  if (data.lotSize !== undefined) {
+    const lotSize = toOptionalNumber(data.lotSize)
+    if (lotSize === undefined || lotSize <= 0) {
+      throw new Error("Invalid lot size")
+    }
+    payload.lotSize = lotSize
+  }
   if (data.notes !== undefined) payload.notes = data.notes.trim()
   if (data.archived !== undefined) payload.archived = data.archived
   if (data.registrar !== undefined)
@@ -252,12 +286,18 @@ export async function updateIpo(
     payload.registrarUrl = data.registrarUrl?.trim() || null
 
   if (data.priceBandMin !== undefined) {
-    payload.priceBandMin =
-      data.priceBandMin != null ? Number(data.priceBandMin) : null
+    const priceBandMin = toOptionalNumber(data.priceBandMin)
+    if (priceBandMin !== undefined && priceBandMin < 0) {
+      throw new Error("Price band minimum cannot be negative")
+    }
+    payload.priceBandMin = priceBandMin ?? null
   }
   if (data.priceBandMax !== undefined) {
-    payload.priceBandMax =
-      data.priceBandMax != null ? Number(data.priceBandMax) : null
+    const priceBandMax = toOptionalNumber(data.priceBandMax)
+    if (priceBandMax !== undefined && priceBandMax < 0) {
+      throw new Error("Price band maximum cannot be negative")
+    }
+    payload.priceBandMax = priceBandMax ?? null
   }
   if (data.openDate !== undefined) payload.openDate = data.openDate
   if (data.closeDate !== undefined) payload.closeDate = data.closeDate
@@ -359,9 +399,17 @@ export async function archiveIpo(
  * Permanently deletes an IPO document and all its associated applications.
  */
 export async function deleteIpo(userId: string, ipoId: string): Promise<void> {
-  await deleteApplicationsByIpo(userId, ipoId)
-  const ipoRef = doc(db, "users", userId, "ipos", ipoId)
-  await deleteDoc(ipoRef)
+  const safeUserId = assertValidDocId(userId, "userId")
+  const safeIpoId = assertValidDocId(ipoId, "ipoId")
+  const ipoRef = doc(db, "users", safeUserId, "ipos", safeIpoId)
+  const deletedApps = await deleteApplicationsByIpo(
+    safeUserId,
+    safeIpoId,
+    ipoRef
+  )
+  if (deletedApps === 0) {
+    await deleteDoc(ipoRef)
+  }
 }
 
 /**
@@ -375,18 +423,26 @@ export async function updateIpoPrices(
     currentPrice?: number
   }
 ): Promise<void> {
-  const ipoRef = doc(db, "users", userId, "ipos", ipoId)
+  const safeUserId = assertValidDocId(userId, "userId")
+  const safeIpoId = assertValidDocId(ipoId, "ipoId")
+  const ipoRef = doc(db, "users", safeUserId, "ipos", safeIpoId)
   const payload: Record<string, unknown> = {
     updatedAt: serverTimestamp(),
   }
 
   if (prices.listingPrice !== undefined) {
-    payload.listingPrice =
-      prices.listingPrice != null ? Number(prices.listingPrice) : null
+    const listingPrice = toOptionalNumber(prices.listingPrice)
+    if (listingPrice !== undefined && listingPrice < 0) {
+      throw new Error("Listing price cannot be negative")
+    }
+    payload.listingPrice = listingPrice ?? null
   }
   if (prices.currentPrice !== undefined) {
-    payload.currentPrice =
-      prices.currentPrice != null ? Number(prices.currentPrice) : null
+    const currentPrice = toOptionalNumber(prices.currentPrice)
+    if (currentPrice !== undefined && currentPrice < 0) {
+      throw new Error("Current price cannot be negative")
+    }
+    payload.currentPrice = currentPrice ?? null
   }
 
   await updateDoc(ipoRef, payload)

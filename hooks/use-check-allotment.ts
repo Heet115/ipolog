@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo } from "react"
+import { useState, useMemo, useRef, useEffect } from "react"
 import { toast } from "@/components/ui/toast"
 import {
   updateApplication,
@@ -59,6 +59,13 @@ export function useCheckAllotment({
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState("")
   const [statusFilter, setStatusFilter] = useState<AllotmentStatusFilter>("all")
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+    }
+  }, [])
 
   const portalUrl = getRegistrarPortalUrl(selectedRegistrar, ipo.registrarUrl)
   const activeRegistrarMeta =
@@ -78,7 +85,8 @@ export function useCheckAllotment({
         description: `${text} copied to clipboard.`,
         type: "success",
       })
-      setTimeout(() => setCopiedKey(null), 2000)
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+      copyTimerRef.current = setTimeout(() => setCopiedKey(null), 2000)
     } catch {
       toast.add({
         title: "Failed to copy",
@@ -106,7 +114,9 @@ export function useCheckAllotment({
       const allottedShares =
         status === "allotted"
           ? isShareBased
-            ? (app.allottedShares ?? app.sharesApplied)
+            ? app.allottedShares && app.allottedShares > 0
+              ? app.allottedShares
+              : app.sharesApplied
             : allottedLots * ipo.lotSize
           : 0
 
@@ -133,6 +143,7 @@ export function useCheckAllotment({
   }
 
   const handleSaveRegistrar = async (registrarName: string) => {
+    const previousSelection = userSelectedRegistrar
     setUserSelectedRegistrar({ ipoId: ipo.id, registrar: registrarName })
     const detectedReg = detectRegistrar(registrarName)
     try {
@@ -147,6 +158,12 @@ export function useCheckAllotment({
       onSuccess()
     } catch (err) {
       console.error(err)
+      setUserSelectedRegistrar(previousSelection)
+      toast.add({
+        title: "Failed to save registrar",
+        description: "Could not update the registrar. Please try again.",
+        type: "error",
+      })
     }
   }
 

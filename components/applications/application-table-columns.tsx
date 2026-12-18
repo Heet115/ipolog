@@ -199,17 +199,19 @@ export function getApplicationTableColumns({
         const account = accountMap.get(app.accountId)
         if (app.status === "allotted") {
           const shares =
-            app.allottedShares || (app.allottedLots || 1) * ipo.lotSize
+            app.allottedShares !== undefined && app.allottedShares >= 0
+              ? app.allottedShares
+              : (app.allottedLots || 0) * ipo.lotSize
           const currPrice = ipo.currentPrice || ipo.listingPrice
           return (
             <div className="flex flex-col items-end gap-0.5">
               <span className="text-xs font-semibold text-foreground">
                 {shares} sh
-                {app.allottedLots && app.allottedLots > 0
+                {app.allottedLots != null && app.allottedLots > 0
                   ? ` (${app.allottedLots} lot${app.allottedLots > 1 ? "s" : ""})`
                   : ""}
               </span>
-              {currPrice && (
+              {currPrice != null && currPrice > 0 && (
                 <span className="font-mono text-[10px] font-semibold text-success">
                   CMP: {formatCurrency(currPrice)}
                 </span>

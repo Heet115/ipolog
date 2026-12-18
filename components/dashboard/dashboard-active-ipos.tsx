@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 import {
@@ -48,6 +48,13 @@ export function DashboardActiveIpos({
         : activeIpos
 
   const activeAccountsCount = accounts.filter((a) => !a.archived).length
+  const appCountByIpo = useMemo(() => {
+    const map = new Map<string, number>()
+    for (const app of applications) {
+      map.set(app.ipoId, (map.get(app.ipoId) || 0) + 1)
+    }
+    return map
+  }, [applications])
 
   return (
     <Card className="rounded-none border border-border/70 shadow-xs">
@@ -134,7 +141,7 @@ export function DashboardActiveIpos({
               <TableBody>
                 {displayedIpos.map((ipo) => {
                   const derived = getIpoStatus(ipo)
-                  const ipoApps = applications.filter((a) => a.ipoId === ipo.id)
+                  const ipoAppCount = appCountByIpo.get(ipo.id) || 0
                   const minInvestment = ipo.issuePrice * ipo.lotSize
 
                   return (
@@ -192,7 +199,7 @@ export function DashboardActiveIpos({
 
                       <TableCell className="text-center text-xs">
                         <span className="font-mono font-semibold text-foreground">
-                          {ipoApps.length} / {activeAccountsCount}
+                          {ipoAppCount} / {activeAccountsCount}
                         </span>
                         <span className="block text-[10px] text-muted-foreground">
                           accounts applied

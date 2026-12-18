@@ -12,7 +12,6 @@ import {
 import { isShareBasedAllotment } from "@/lib/calculations/categories"
 import type { DataTableFilterPill } from "@/components/ui/data-table"
 import type {
-  Ipo,
   Application,
   ApplicationAccount,
   BankAccount,
@@ -23,7 +22,6 @@ interface UseApplicationTableProps {
   applications: Application[]
   accounts: ApplicationAccount[]
   bankAccounts: BankAccount[]
-  ipo: Ipo
   userId: string
   onRefresh: () => void
 }
@@ -177,6 +175,7 @@ export function useApplicationTable({
         title: "Application removed",
         type: "success",
       })
+      setSelectedIds((prev) => prev.filter((id) => id !== appToDelete.id))
       setAppToDelete(null)
       onRefresh()
     } catch (err) {

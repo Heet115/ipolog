@@ -93,12 +93,12 @@ function IpoPriceForm({
   const numCurrentPrice = parseFloat(currentPrice) || 0
 
   const listingGainPct =
-    numListingPrice > 0
+    numListingPrice > 0 && ipo.issuePrice > 0
       ? ((numListingPrice - ipo.issuePrice) / ipo.issuePrice) * 100
       : null
 
   const currentGainPct =
-    numCurrentPrice > 0
+    numCurrentPrice > 0 && ipo.issuePrice > 0
       ? ((numCurrentPrice - ipo.issuePrice) / ipo.issuePrice) * 100
       : null
 

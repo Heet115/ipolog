@@ -206,7 +206,7 @@ export function IpoDetailHeader({
                 </span>
               </div>
 
-              {ipo.listingPrice && (
+              {ipo.listingPrice != null && ipo.listingPrice > 0 && (
                 <div className="border-t border-border/60 pt-2 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
                   <span className="block text-[10px] tracking-wider text-muted-foreground uppercase">
                     Listing Price
@@ -214,18 +214,20 @@ export function IpoDetailHeader({
                   <span className="font-mono text-lg font-bold text-success sm:text-xl">
                     {formatCurrency(ipo.listingPrice)}
                   </span>
-                  <span className="block font-mono text-[11px] text-success">
-                    +
-                    {(
-                      ((ipo.listingPrice - ipo.issuePrice) / ipo.issuePrice) *
-                      100
-                    ).toFixed(1)}
-                    % Gain
-                  </span>
+                  {ipo.issuePrice > 0 && (
+                    <span className="block font-mono text-[11px] text-success">
+                      {ipo.listingPrice >= ipo.issuePrice ? "+" : ""}
+                      {(
+                        ((ipo.listingPrice - ipo.issuePrice) / ipo.issuePrice) *
+                        100
+                      ).toFixed(1)}
+                      % Gain
+                    </span>
+                  )}
                 </div>
               )}
 
-              {ipo.currentPrice && (
+              {ipo.currentPrice != null && ipo.currentPrice > 0 && (
                 <div className="border-t border-border/60 pt-2 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
                   <span className="block text-[10px] tracking-wider text-muted-foreground uppercase">
                     Current (CMP)
@@ -233,13 +235,15 @@ export function IpoDetailHeader({
                   <span className="font-mono text-lg font-bold text-foreground sm:text-xl">
                     {formatCurrency(ipo.currentPrice)}
                   </span>
-                  <span className="block font-mono text-[11px] text-muted-foreground">
-                    {(
-                      ((ipo.currentPrice - ipo.issuePrice) / ipo.issuePrice) *
-                      100
-                    ).toFixed(1)}
-                    % vs Issue
-                  </span>
+                  {ipo.issuePrice > 0 && (
+                    <span className="block font-mono text-[11px] text-muted-foreground">
+                      {(
+                        ((ipo.currentPrice - ipo.issuePrice) / ipo.issuePrice) *
+                        100
+                      ).toFixed(1)}
+                      % vs Issue
+                    </span>
+                  )}
                 </div>
               )}
             </div>
@@ -296,8 +300,8 @@ export function IpoDetailHeader({
                 Timeline & Milestones
               </span>
               <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
-                {timelineSteps.map((step, idx) => (
-                  <div key={idx} className="flex flex-col gap-0.5">
+                {timelineSteps.map((step) => (
+                  <div key={step.label} className="flex flex-col gap-0.5">
                     <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                       {step.done ? (
                         <Check className="size-3 shrink-0 text-success" />

@@ -18,5 +18,6 @@ export { formatBankAccount, BANK_SORT_LABELS } from "./bank-account"
 export type {
   Application,
   ApplicationStatus,
+  SettlementStatus,
   ApplicationCategory,
 } from "./application"

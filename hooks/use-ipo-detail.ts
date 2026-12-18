@@ -26,15 +26,19 @@ export function useIpoDetail() {
   const [applications, setApplications] = useState<Application[]>([])
   const [accounts, setAccounts] = useState<ApplicationAccount[]>([])
   const [bankAccounts, setBankAccounts] = useState<BankAccount[]>([])
-  const [loading, setLoading] = useState(true)
+  const [loadedKey, setLoadedKey] = useState<string | null>(null)
   const [notFound, setNotFound] = useState(false)
   const [fetchError, setFetchError] = useState(false)
 
   const [deleting, setDeleting] = useState(false)
   const [syncing, setSyncing] = useState(false)
 
+  const currentKey = user && ipoId ? `${user.uid}:${ipoId}` : null
+  const loading = Boolean(currentKey) && loadedKey !== currentKey
+
   const reloadData = useCallback(async () => {
     if (!user || !ipoId) return
+    const key = `${user.uid}:${ipoId}`
     try {
       const [ipoData, appsData, accountsData, banksData] = await Promise.all([
         getIpoById(user.uid, ipoId),
@@ -46,6 +50,8 @@ export function useIpoDetail() {
       if (!ipoData) {
         setNotFound(true)
       } else {
+        setNotFound(false)
+        setFetchError(false)
         setIpo(ipoData)
         setApplications(appsData)
         setAccounts(accountsData)
@@ -55,13 +61,14 @@ export function useIpoDetail() {
       console.error("Failed to load IPO details:", err)
       setFetchError(true)
     } finally {
-      setLoading(false)
+      setLoadedKey(key)
     }
   }, [user, ipoId])
 
   useEffect(() => {
     let ignore = false
     if (!user || !ipoId) return
+    const key = `${user.uid}:${ipoId}`
 
     Promise.all([
       getIpoById(user.uid, ipoId),
@@ -74,6 +81,8 @@ export function useIpoDetail() {
           if (!ipoData) {
             setNotFound(true)
           } else {
+            setNotFound(false)
+            setFetchError(false)
             setIpo(ipoData)
             setApplications(appsData)
             setAccounts(accountsData)
@@ -85,31 +94,35 @@ export function useIpoDetail() {
               !ipoData.archived &&
               isIpoSyncStale(ipoData, 24)
             ) {
-              user.getIdToken().then((token) => {
-                fetch(`/api/ipos/${ipoData.id}/sync`, {
-                  method: "POST",
-                  headers: {
-                    Authorization: `Bearer ${token}`,
-                  },
-                })
-                  .then((res) => res.json())
-                  .then((json) => {
-                    if (json.success && json.ipo && !ignore) {
-                      setIpo(json.ipo)
-                    }
+              user
+                .getIdToken()
+                .then((token) =>
+                  fetch(`/api/ipos/${ipoData.id}/sync`, {
+                    method: "POST",
+                    headers: {
+                      Authorization: `Bearer ${token}`,
+                    },
                   })
-                  .catch(() => {})
-              })
+                )
+                .then((res) => (res.ok ? res.json() : null))
+                .then((json) => {
+                  if (json?.success && json.ipo && !ignore) {
+                    setIpo(json.ipo)
+                  }
+                })
+                .catch((syncErr) => {
+                  console.warn("Background IPO sync skipped:", syncErr)
+                })
             }
           }
-          setLoading(false)
+          setLoadedKey(key)
         }
       })
       .catch((err) => {
         console.error("Failed to load IPO details:", err)
         if (!ignore) {
           setFetchError(true)
-          setLoading(false)
+          setLoadedKey(key)
         }
       })
 
@@ -157,7 +170,7 @@ export function useIpoDetail() {
         description: `${ipo.name} updated from Upstox.`,
         type: "success",
       })
-      reloadData()
+      await reloadData()
     } catch (err: unknown) {
       console.error("Failed to sync IPO data:", err)
       toast.add({
@@ -181,7 +194,7 @@ export function useIpoDetail() {
         title: ipo.archived ? "IPO restored" : "IPO archived",
         type: "success",
       })
-      reloadData()
+      await reloadData()
     } catch (err) {
       console.error(err)
       toast.add({

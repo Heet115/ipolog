@@ -147,7 +147,10 @@ export function BulkApplicationStepConfig({
       {/* Global Defaults Bar */}
       <div className="grid grid-cols-1 gap-3 rounded-none border bg-muted/40 p-3 text-xs sm:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-1">
-          <label className="block truncate text-[11px] font-semibold text-muted-foreground">
+          <label
+            htmlFor="bulk-global-quota"
+            className="block truncate text-[11px] font-semibold text-muted-foreground"
+          >
             Apply Quota to All
           </label>
           <Select
@@ -156,7 +159,10 @@ export function BulkApplicationStepConfig({
               val && onApplyGlobalCategory(val as ApplicationCategory)
             }
           >
-            <SelectTrigger className="h-8 w-full bg-background text-xs">
+            <SelectTrigger
+              id="bulk-global-quota"
+              className="h-8 w-full bg-background text-xs"
+            >
               <SelectValue>
                 {CATEGORY_CONFIG[defaultCategory].label}
               </SelectValue>
@@ -173,14 +179,20 @@ export function BulkApplicationStepConfig({
         </div>
 
         <div className="flex min-w-0 flex-col gap-1">
-          <label className="block truncate text-[11px] font-semibold text-muted-foreground">
+          <label
+            htmlFor="bulk-global-bank"
+            className="block truncate text-[11px] font-semibold text-muted-foreground"
+          >
             Apply Bank to All
           </label>
           <Select
             value={defaultBankId}
             onValueChange={(val) => val && onApplyGlobalBank(val)}
           >
-            <SelectTrigger className="h-8 w-full bg-background text-xs">
+            <SelectTrigger
+              id="bulk-global-bank"
+              className="h-8 w-full bg-background text-xs"
+            >
               <SelectValue placeholder="Select bank">
                 {(val) => {
                   const b = activeBankAccounts.find((acc) => acc.id === val)

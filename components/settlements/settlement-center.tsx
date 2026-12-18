@@ -160,6 +160,7 @@ export function SettlementCenter({
       {/* 4. Multi-IPO WhatsApp Dialog */}
       {selectedPartnerEntry && (
         <MultiIpoSettlementDialog
+          key={selectedPartnerEntry.account.id}
           open={dialogOpen}
           onOpenChange={setDialogOpen}
           account={selectedPartnerEntry.account}

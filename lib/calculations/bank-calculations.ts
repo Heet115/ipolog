@@ -1,5 +1,5 @@
 import type { Application, Ipo, BankAccount } from "@/types"
-import { calculateInvestment } from "./shared"
+import { calculateInvestment, resolveAllottedShares } from "./shared"
 
 export interface BankMoneySummary {
   totalApplied: number
@@ -40,11 +40,7 @@ export function calculateBankMoneySummary(
       activeApplicationsCount++
       blockedAmount += app.amountApplied || 0
     } else if (app.status === "allotted" || app.status === "sold") {
-      const shares =
-        app.allottedShares ??
-        (app.allottedLots !== undefined
-          ? app.allottedLots * (ipo?.lotSize || 1)
-          : 0)
+      const shares = resolveAllottedShares(app, ipo?.lotSize || 1)
       investedAmount += calculateInvestment(shares, issuePrice)
     }
   }

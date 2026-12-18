@@ -1,5 +1,6 @@
 "use client"
 
+import { useMemo } from "react"
 import Link from "next/link"
 import {
   MoreVertical,
@@ -39,7 +40,8 @@ export function IpoTableView({
   onToggleArchive,
   onDelete,
 }: IpoTableViewProps) {
-  const columns: DataTableColumn<Ipo>[] = [
+  const columns = useMemo<DataTableColumn<Ipo>[]>(
+    () => [
     {
       id: "name",
       header: "IPO / Company",
@@ -158,21 +160,26 @@ export function IpoTableView({
         const cmp = ipo.currentPrice || ipo.listingPrice
         if (!cmp)
           return <span className="text-xs text-muted-foreground">—</span>
-        const gainPct = ((cmp - ipo.issuePrice) / ipo.issuePrice) * 100
-        const isPos = gainPct >= 0
+        const gainPct =
+          ipo.issuePrice > 0
+            ? ((cmp - ipo.issuePrice) / ipo.issuePrice) * 100
+            : null
+        const isPos = gainPct !== null && gainPct >= 0
         return (
           <div className="flex flex-col items-end gap-0.5">
             <span className="font-mono text-xs font-bold text-foreground">
               {formatCurrency(cmp)}
             </span>
-            <span
-              className={`font-mono text-[10px] font-semibold ${
-                isPos ? "text-success" : "text-destructive"
-              }`}
-            >
-              {isPos ? "+" : ""}
-              {gainPct.toFixed(1)}%
-            </span>
+            {gainPct !== null && (
+              <span
+                className={`font-mono text-[10px] font-semibold ${
+                  isPos ? "text-success" : "text-destructive"
+                }`}
+              >
+                {isPos ? "+" : ""}
+                {gainPct.toFixed(1)}%
+              </span>
+            )}
           </div>
         )
       },
@@ -233,7 +240,9 @@ export function IpoTableView({
         </DropdownMenu>
       ),
     },
-  ]
+  ],
+    [appCountMap, onEdit, onToggleArchive, onDelete]
+  )
 
   return (
     <DataTable

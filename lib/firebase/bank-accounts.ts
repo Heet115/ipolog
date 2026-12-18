@@ -13,6 +13,7 @@ import {
   type QueryDocumentSnapshot,
 } from "firebase/firestore"
 import { db } from "@/lib/firebase/firebase"
+import { assertValidDocId, toOptionalNumber } from "@/lib/firebase/utils"
 import type { BankAccount } from "@/types"
 
 function docToBankAccount(
@@ -22,11 +23,11 @@ function docToBankAccount(
   return {
     id: docSnap.id,
     userId: data.userId,
-    bankName: data.bankName,
+    bankName: data.bankName || "",
     nickname: data.nickname || "",
     last4: data.last4 || "",
     upiId: data.upiId || "",
-    asbaLimit: data.asbaLimit != null ? Number(data.asbaLimit) : undefined,
+    asbaLimit: toOptionalNumber(data.asbaLimit),
     notes: data.notes || "",
     archived: Boolean(data.archived),
     createdAt: data.createdAt,
@@ -70,18 +71,26 @@ export async function createBankAccount(
     notes?: string
   }
 ): Promise<string> {
-  const bankAccountsRef = collection(db, "users", userId, "bankAccounts")
+  const safeUserId = assertValidDocId(userId, "userId")
+  const bankName = data.bankName.trim()
+  if (!bankName) {
+    throw new Error("Bank name is required")
+  }
+
+  const parsedLimit = toOptionalNumber(data.asbaLimit)
+  if (parsedLimit !== undefined && parsedLimit < 0) {
+    throw new Error("ASBA limit cannot be negative")
+  }
+
+  const bankAccountsRef = collection(db, "users", safeUserId, "bankAccounts")
 
   const docRef = await addDoc(bankAccountsRef, {
-    userId,
-    bankName: data.bankName.trim(),
+    userId: safeUserId,
+    bankName,
     nickname: data.nickname?.trim() || "",
     last4: data.last4?.trim() || "",
     upiId: data.upiId?.trim().toLowerCase() || "",
-    asbaLimit:
-      data.asbaLimit != null && !isNaN(data.asbaLimit)
-        ? Number(data.asbaLimit)
-        : null,
+    asbaLimit: parsedLimit ?? null,
     notes: data.notes?.trim() || "",
     archived: false,
     createdAt: serverTimestamp(),
@@ -107,22 +116,35 @@ export async function updateBankAccount(
     archived: boolean
   }>
 ): Promise<void> {
-  const bankAccountRef = doc(db, "users", userId, "bankAccounts", bankAccountId)
+  const safeUserId = assertValidDocId(userId, "userId")
+  const safeBankAccountId = assertValidDocId(bankAccountId, "bankAccountId")
+  const bankAccountRef = doc(
+    db,
+    "users",
+    safeUserId,
+    "bankAccounts",
+    safeBankAccountId
+  )
 
   const updatePayload: Record<string, unknown> = {
     updatedAt: serverTimestamp(),
   }
 
-  if (data.bankName !== undefined) updatePayload.bankName = data.bankName.trim()
+  if (data.bankName !== undefined) {
+    const trimmed = data.bankName.trim()
+    if (!trimmed) throw new Error("Bank name cannot be empty")
+    updatePayload.bankName = trimmed
+  }
   if (data.nickname !== undefined) updatePayload.nickname = data.nickname.trim()
   if (data.last4 !== undefined) updatePayload.last4 = data.last4.trim()
   if (data.upiId !== undefined)
     updatePayload.upiId = data.upiId.trim().toLowerCase()
   if (data.asbaLimit !== undefined) {
-    updatePayload.asbaLimit =
-      data.asbaLimit != null && !isNaN(data.asbaLimit)
-        ? Number(data.asbaLimit)
-        : null
+    const parsedLimit = toOptionalNumber(data.asbaLimit)
+    if (parsedLimit !== undefined && parsedLimit < 0) {
+      throw new Error("ASBA limit cannot be negative")
+    }
+    updatePayload.asbaLimit = parsedLimit ?? null
   }
   if (data.notes !== undefined) updatePayload.notes = data.notes.trim()
   if (data.archived !== undefined) updatePayload.archived = data.archived

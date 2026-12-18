@@ -8,6 +8,7 @@ import {
   calculateRealizedGrossProfit,
   calculateProfitShared,
   calculateYourProfit,
+  resolveAllottedShares,
 } from "@/lib/calculations/financials"
 import type { Ipo, Application, ApplicationAccount } from "@/types"
 
@@ -28,8 +29,7 @@ export function useRecordSaleForm({
   onOpenSettlement,
   onSuccess,
 }: UseRecordSaleFormProps) {
-  const maxShares =
-    application.allottedShares || (application.allottedLots || 1) * ipo.lotSize
+  const maxShares = resolveAllottedShares(application, ipo.lotSize || 1)
 
   const [salePrice, setSalePrice] = useState<string>(
     application.salePrice
@@ -59,7 +59,7 @@ export function useRecordSaleForm({
     numSalePrice,
     ipo.issuePrice
   )
-  const profitSharePct = account?.profitSharePercent ?? 40
+  const profitSharePct = account?.profitSharePercent ?? 0
   const isMyAccount = account?.type === "my"
   const profitShared = calculateProfitShared(
     grossProfit,

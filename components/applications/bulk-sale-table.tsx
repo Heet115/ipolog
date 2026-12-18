@@ -59,6 +59,7 @@ export function BulkSaleTable({
             <TableHead className="w-10 text-center">
               <Checkbox
                 checked={allSelected}
+                aria-label="Select all rows"
                 onCheckedChange={(checked) =>
                   onToggleSelectAll(Boolean(checked))
                 }

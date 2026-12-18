@@ -3,11 +3,109 @@
  * All calculations adhere strictly to Section 7, 8, 14, 15, 16, 17, 18, 19, and 20 of the product specification.
  */
 
+import type { Application } from "@/types"
+
+/**
+ * Resolves the authoritative allotted share count for an application.
+ * Preserves explicit `0` values without falling back to `1 * lotSize`.
+ */
+export function resolveAllottedShares(
+  app: Pick<
+    Application,
+    "status" | "allottedShares" | "allottedLots" | "sharesApplied" | "lotsApplied" | "sharesSold"
+  >,
+  lotSize = 1
+): number {
+  const safeLotSize = Number.isFinite(lotSize) && lotSize > 0 ? lotSize : 1
+
+  if (
+    app.allottedShares !== undefined &&
+    app.allottedShares !== null &&
+    Number.isFinite(app.allottedShares) &&
+    app.allottedShares >= 0
+  ) {
+    return app.allottedShares
+  }
+
+  if (
+    app.allottedLots !== undefined &&
+    app.allottedLots !== null &&
+    Number.isFinite(app.allottedLots) &&
+    app.allottedLots >= 0
+  ) {
+    return app.allottedLots * safeLotSize
+  }
+
+  if (app.status === "allotted") {
+    if (
+      app.sharesApplied !== undefined &&
+      Number.isFinite(app.sharesApplied) &&
+      app.sharesApplied > 0
+    ) {
+      return app.sharesApplied
+    }
+    if (
+      app.lotsApplied !== undefined &&
+      Number.isFinite(app.lotsApplied) &&
+      app.lotsApplied > 0
+    ) {
+      return app.lotsApplied * safeLotSize
+    }
+  }
+
+  if (app.status === "sold") {
+    if (
+      app.sharesSold !== undefined &&
+      app.sharesSold !== null &&
+      Number.isFinite(app.sharesSold) &&
+      app.sharesSold > 0
+    ) {
+      return app.sharesSold
+    }
+    if (
+      app.sharesApplied !== undefined &&
+      Number.isFinite(app.sharesApplied) &&
+      app.sharesApplied > 0
+    ) {
+      return app.sharesApplied
+    }
+  }
+
+  return 0
+}
+
+/**
+ * Resolves sold shares for a sold application, defaulting to allottedShares only when sharesSold is omitted.
+ */
+export function resolveSoldShares(
+  app: Pick<Application, "sharesSold">,
+  allottedShares: number
+): number {
+  if (
+    app.sharesSold !== undefined &&
+    app.sharesSold !== null &&
+    Number.isFinite(app.sharesSold) &&
+    app.sharesSold >= 0
+  ) {
+    return app.sharesSold
+  }
+  return Number.isFinite(allottedShares) && allottedShares >= 0
+    ? allottedShares
+    : 0
+}
+
 /**
  * Calculates total shares applied for given lots and lot size.
  */
 export function calculateSharesApplied(lots: number, lotSize: number): number {
-  if (!lots || lots < 0 || !lotSize || lotSize < 0) return 0
+  if (
+    !Number.isFinite(lots) ||
+    lots <= 0 ||
+    !Number.isFinite(lotSize) ||
+    lotSize <= 0
+  ) {
+    return 0
+  }
   return lots * lotSize
 }
 
@@ -20,12 +118,12 @@ export function calculateAmountApplied(
   issuePrice: number
 ): number {
   if (
-    !lots ||
-    lots < 0 ||
-    !lotSize ||
-    lotSize < 0 ||
-    !issuePrice ||
-    issuePrice < 0
+    !Number.isFinite(lots) ||
+    lots <= 0 ||
+    !Number.isFinite(lotSize) ||
+    lotSize <= 0 ||
+    !Number.isFinite(issuePrice) ||
+    issuePrice <= 0
   ) {
     return 0
   }
@@ -39,7 +137,12 @@ export function calculateInvestment(
   allottedShares: number,
   issuePrice: number
 ): number {
-  if (!allottedShares || allottedShares < 0 || !issuePrice || issuePrice < 0) {
+  if (
+    !Number.isFinite(allottedShares) ||
+    allottedShares <= 0 ||
+    !Number.isFinite(issuePrice) ||
+    issuePrice <= 0
+  ) {
     return 0
   }
   return allottedShares * issuePrice
@@ -52,7 +155,12 @@ export function calculateSaleValue(
   sharesSold: number,
   salePrice: number
 ): number {
-  if (!sharesSold || sharesSold < 0 || !salePrice || salePrice < 0) {
+  if (
+    !Number.isFinite(sharesSold) ||
+    sharesSold <= 0 ||
+    !Number.isFinite(salePrice) ||
+    salePrice < 0
+  ) {
     return 0
   }
   return sharesSold * salePrice
@@ -66,7 +174,16 @@ export function calculateRealizedGrossProfit(
   salePrice: number,
   issuePrice: number
 ): number {
-  if (!sharesSold || sharesSold < 0) return 0
+  if (
+    !Number.isFinite(sharesSold) ||
+    sharesSold <= 0 ||
+    !Number.isFinite(salePrice) ||
+    salePrice < 0 ||
+    !Number.isFinite(issuePrice) ||
+    issuePrice < 0
+  ) {
+    return 0
+  }
   const saleVal = calculateSaleValue(sharesSold, salePrice)
   const costVal = sharesSold * issuePrice
   return saleVal - costVal
@@ -81,9 +198,9 @@ export function calculateProfitShared(
   profitSharePercent: number
 ): number {
   if (
-    !grossProfit ||
+    !Number.isFinite(grossProfit) ||
     grossProfit <= 0 ||
-    !profitSharePercent ||
+    !Number.isFinite(profitSharePercent) ||
     profitSharePercent <= 0
   ) {
     return 0
@@ -98,7 +215,7 @@ export function calculateYourProfit(
   grossProfit: number,
   profitSharePercent: number
 ): number {
-  if (!grossProfit) return 0
+  if (!Number.isFinite(grossProfit) || grossProfit === 0) return 0
   const shared = calculateProfitShared(grossProfit, profitSharePercent)
   return grossProfit - shared
 }

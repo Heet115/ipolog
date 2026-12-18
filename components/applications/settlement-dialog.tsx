@@ -76,6 +76,7 @@ export function SettlementDialog({
 
         {application && (
           <SettlementForm
+            key={application.id}
             application={application}
             ipo={ipo}
             account={account}
@@ -217,6 +218,7 @@ function SettlementForm({
                     size="xs"
                     onClick={handleCopyUpi}
                     title="Copy UPI ID"
+                    aria-label="Copy UPI ID"
                   >
                     {copiedUpi ? (
                       <Check className="size-3 text-success" />

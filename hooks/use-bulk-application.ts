@@ -165,7 +165,7 @@ export function useBulkApplication({
     const newAmountByBank = new Map<string, number>()
     for (const id of selectedAccountIds) {
       const cfg = accountConfigs[id]
-      const lots = cfg?.lots || 1
+      const lots = cfg?.lots || defaultLots
       const bankId = cfg?.bankAccountId || defaultBankId
       if (!bankId) continue
       const amount = calculateAmountApplied(lots, ipo.lotSize, ipo.issuePrice)
@@ -204,6 +204,7 @@ export function useBulkApplication({
   }, [
     selectedAccountIds,
     accountConfigs,
+    defaultLots,
     defaultBankId,
     existingApplications,
     bankAccountMap,
@@ -361,93 +362,73 @@ export function useBulkApplication({
     (accountId: string) => {
       if (isAccountAppliedForCategory(accountId, defaultCategory)) return
 
-      setSelectedAccountIds((prev) => {
-        if (prev.includes(accountId)) {
-          const next = prev.filter((id) => id !== accountId)
-          setAccountConfigs((cfg) => {
-            const updated = { ...cfg }
-            delete updated[accountId]
-            return updated
-          })
-          return next
-        } else {
-          setAccountConfigs((cfg) => ({
-            ...cfg,
-            [accountId]: {
-              accountId,
+      if (selectedAccountIds.includes(accountId)) {
+        setSelectedAccountIds((prev) => prev.filter((id) => id !== accountId))
+        setAccountConfigs((cfg) => {
+          const updated = { ...cfg }
+          delete updated[accountId]
+          return updated
+        })
+      } else {
+        setSelectedAccountIds((prev) =>
+          prev.includes(accountId) ? prev : [...prev, accountId]
+        )
+        setAccountConfigs((cfg) => ({
+          ...cfg,
+          [accountId]: {
+            accountId,
+            bankAccountId: defaultBankId,
+            lots: defaultLots,
+            category: defaultCategory,
+          },
+        }))
+      }
+    },
+    [
+      selectedAccountIds,
+      isAccountAppliedForCategory,
+      defaultBankId,
+      defaultLots,
+      defaultCategory,
+    ]
+  )
+
+  const selectAccountsFromGroup = useCallback(
+    (targetAccounts: ApplicationAccount[]) => {
+      const available = targetAccounts
+        .filter((a) => !isAccountAppliedForCategory(a.id, defaultCategory))
+        .map((a) => a.id)
+
+      setSelectedAccountIds((prev) =>
+        Array.from(new Set([...prev, ...available]))
+      )
+      setAccountConfigs((cfg) => {
+        const nextCfg = { ...cfg }
+        for (const id of available) {
+          if (!nextCfg[id]) {
+            nextCfg[id] = {
+              accountId: id,
               bankAccountId: defaultBankId,
               lots: defaultLots,
               category: defaultCategory,
-            },
-          }))
-          return [...prev, accountId]
+            }
+          }
         }
+        return nextCfg
       })
     },
     [isAccountAppliedForCategory, defaultBankId, defaultLots, defaultCategory]
   )
 
-  const selectAllMy = useCallback(() => {
-    const available = myAccounts
-      .filter((a) => !isAccountAppliedForCategory(a.id, defaultCategory))
-      .map((a) => a.id)
+  const selectAllMy = useCallback(
+    () => selectAccountsFromGroup(myAccounts),
+    [selectAccountsFromGroup, myAccounts]
+  )
 
-    setSelectedAccountIds((prev) => {
-      const merged = Array.from(new Set([...prev, ...available]))
-      setAccountConfigs((cfg) => {
-        const nextCfg = { ...cfg }
-        for (const id of available) {
-          if (!nextCfg[id]) {
-            nextCfg[id] = {
-              accountId: id,
-              bankAccountId: defaultBankId,
-              lots: defaultLots,
-              category: defaultCategory,
-            }
-          }
-        }
-        return nextCfg
-      })
-      return merged
-    })
-  }, [
-    myAccounts,
-    isAccountAppliedForCategory,
-    defaultBankId,
-    defaultLots,
-    defaultCategory,
-  ])
-
-  const selectAllOther = useCallback(() => {
-    const available = otherAccounts
-      .filter((a) => !isAccountAppliedForCategory(a.id, defaultCategory))
-      .map((a) => a.id)
-
-    setSelectedAccountIds((prev) => {
-      const merged = Array.from(new Set([...prev, ...available]))
-      setAccountConfigs((cfg) => {
-        const nextCfg = { ...cfg }
-        for (const id of available) {
-          if (!nextCfg[id]) {
-            nextCfg[id] = {
-              accountId: id,
-              bankAccountId: defaultBankId,
-              lots: defaultLots,
-              category: defaultCategory,
-            }
-          }
-        }
-        return nextCfg
-      })
-      return merged
-    })
-  }, [
-    otherAccounts,
-    isAccountAppliedForCategory,
-    defaultBankId,
-    defaultLots,
-    defaultCategory,
-  ])
+  const selectAllOther = useCallback(
+    () => selectAccountsFromGroup(otherAccounts),
+    [selectAccountsFromGroup, otherAccounts]
+  )
 
   const selectAllAvailable = useCallback(() => {
     const available = activeAccounts
@@ -492,40 +473,36 @@ export function useBulkApplication({
       )
       setDefaultLots(recommendedLots)
 
-      // When switching category, deselect accounts that have already applied for this quota
-      setSelectedAccountIds((prev) => {
-        const eligible = prev.filter(
-          (id) => !isAccountAppliedForCategory(id, cat)
-        )
-        const deselected = prev.length - eligible.length
-        if (deselected > 0) {
-          toast.add({
-            title: `${deselected} account(s) deselected because they already applied in this quota.`,
-            type: "warning",
-          })
-        }
-        return eligible
-      })
+      const eligible = selectedAccountIds.filter(
+        (id) => !isAccountAppliedForCategory(id, cat)
+      )
+      const deselected = selectedAccountIds.length - eligible.length
+      if (deselected > 0) {
+        toast.add({
+          title: `${deselected} account(s) deselected because they already applied in this quota.`,
+          type: "warning",
+        })
+      }
+
+      setSelectedAccountIds(eligible)
 
       setAccountConfigs((prev) => {
         const updated: Record<string, AccountConfig> = {}
-        for (const id of selectedAccountIds) {
-          if (!isAccountAppliedForCategory(id, cat)) {
-            updated[id] = {
-              accountId: id,
-              bankAccountId: prev[id]?.bankAccountId || defaultBankId,
-              lots: recommendedLots,
-              category: cat,
-            }
+        for (const id of eligible) {
+          updated[id] = {
+            accountId: id,
+            bankAccountId: prev[id]?.bankAccountId || defaultBankId,
+            lots: recommendedLots,
+            category: cat,
           }
         }
         return updated
       })
     },
     [
+      selectedAccountIds,
       ipo.lotSize,
       ipo.issuePrice,
-      selectedAccountIds,
       defaultBankId,
       isAccountAppliedForCategory,
     ]
@@ -681,7 +658,7 @@ export function useBulkApplication({
 
       const applicationsToCreate = sanitizedAccountIds.map((accountId) => {
         const cfg = accountConfigs[accountId]
-        const lots = cfg?.lots || 1
+        const lots = cfg?.lots || defaultLots
         const bankAccountId = cfg?.bankAccountId || defaultBankId
         const category = cfg?.category || defaultCategory
 
@@ -724,6 +701,7 @@ export function useBulkApplication({
     accountConfigs,
     defaultBankId,
     defaultCategory,
+    defaultLots,
     ipo,
     userId,
     onSuccess,

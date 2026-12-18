@@ -1,7 +1,7 @@
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
-import { useRouter } from "next/navigation"
+import { useState, useEffect, useCallback, Suspense } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
 import { FileText, Download, RefreshCw, AlertTriangle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -25,6 +25,24 @@ import { isIpoSyncStale, getIpoStatus } from "@/lib/utils/ipo"
 import { usePageTitle } from "@/hooks/use-page-title"
 import type { Ipo, Application } from "@/types"
 
+function ImportQueryHandler({
+  onOpenImport,
+}: {
+  onOpenImport: () => void
+}) {
+  const searchParams = useSearchParams()
+  const router = useRouter()
+
+  useEffect(() => {
+    if (searchParams.get("import") === "true") {
+      onOpenImport()
+      router.replace("/ipos", { scroll: false })
+    }
+  }, [searchParams, onOpenImport, router])
+
+  return null
+}
+
 export default function IposPage() {
   usePageTitle("My IPOs")
   const { user } = useAuth()
@@ -34,12 +52,8 @@ export default function IposPage() {
   const [applications, setApplications] = useState<Application[]>([])
   const [loading, setLoading] = useState(true)
   const [dialogOpen, setDialogOpen] = useState(false)
-  const [importOpen, setImportOpen] = useState(() => {
-    if (typeof window !== "undefined") {
-      return window.location.search.includes("import=true")
-    }
-    return false
-  })
+  const [importOpen, setImportOpen] = useState(false)
+  const openImportDialog = useCallback(() => setImportOpen(true), [])
   const [ipoToEdit, setIpoToEdit] = useState<Ipo | null>(null)
   const [syncingAll, setSyncingAll] = useState(false)
   const [fetchError, setFetchError] = useState(false)
@@ -84,6 +98,8 @@ export default function IposPage() {
       ignore = true
     }
   }, [user, fetchTrigger])
+
+  const effectiveLoading = Boolean(user) && loading
 
   const handleSyncAll = async () => {
     if (!user) return
@@ -150,6 +166,9 @@ export default function IposPage() {
 
   return (
     <div className="flex flex-col gap-6">
+      <Suspense fallback={null}>
+        <ImportQueryHandler onOpenImport={openImportDialog} />
+      </Suspense>
       {/* Header */}
       <div className="flex flex-col gap-4 border-b border-border/60 pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-1">
@@ -210,7 +229,7 @@ export default function IposPage() {
       </div>
 
       {/* Quick Summary Strip (rendered when IPOs exist) */}
-      {!loading && !fetchError && ipos.length > 0 && (
+      {!effectiveLoading && !fetchError && ipos.length > 0 && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="flex flex-col gap-0.5 border border-border/70 bg-card p-3">
             <span className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
@@ -300,7 +319,7 @@ export default function IposPage() {
             </Button>
           </EmptyContent>
         </Empty>
-      ) : loading ? (
+      ) : effectiveLoading ? (
         <IpoListSkeleton />
       ) : ipos.length === 0 ? (
         <Empty className="border border-border/70">

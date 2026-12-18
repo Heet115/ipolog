@@ -159,15 +159,17 @@ export function IpoDetailDialogs({
         accounts={accounts}
         onSuccess={() => onReload()}
       />
-      <CheckAllotmentDialog
-        open={checkAllotmentOpen}
-        onOpenChange={setCheckAllotmentOpen}
-        userId={user.uid}
-        ipo={ipo}
-        applications={applications}
-        accounts={accounts}
-        onSuccess={() => onReload()}
-      />
+      {checkAllotmentOpen && (
+        <CheckAllotmentDialog
+          open={checkAllotmentOpen}
+          onOpenChange={setCheckAllotmentOpen}
+          userId={user.uid}
+          ipo={ipo}
+          applications={applications}
+          accounts={accounts}
+          onSuccess={() => onReload()}
+        />
+      )}
       {appToSell && (
         <RecordSaleDialog
           open={true}

@@ -66,16 +66,18 @@ export function useEditApplicationForm({
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const numLots = parseInt(lotsApplied, 10) || 1
-  const sharesApplied = calculateSharesApplied(numLots, ipo.lotSize)
+  const parsedLots = parseInt(lotsApplied, 10)
+  const numLots = Number.isFinite(parsedLots) ? parsedLots : 0
+  const safeLotCount = Math.max(0, numLots)
+  const sharesApplied = calculateSharesApplied(safeLotCount, ipo.lotSize)
   const amountApplied = calculateAmountApplied(
-    numLots,
+    safeLotCount,
     ipo.lotSize,
     ipo.issuePrice
   )
   const categoryValidation = validateCategoryLots(
     category,
-    numLots,
+    safeLotCount,
     ipo.lotSize,
     ipo.issuePrice
   )
@@ -134,10 +136,26 @@ export function useEditApplicationForm({
 
       if (status === "allotted" || status === "sold") {
         if (isShareBased) {
-          finalAllottedShares = parseInt(allottedShares, 10) || sharesApplied
+          const parsedShares = allottedShares.trim()
+            ? parseInt(allottedShares, 10)
+            : sharesApplied
+          if (!Number.isFinite(parsedShares) || parsedShares < 0) {
+            setError("Please enter valid allotted shares.")
+            setLoading(false)
+            return
+          }
+          finalAllottedShares = parsedShares
           finalAllottedLots = 0
         } else {
-          finalAllottedLots = parseInt(allottedLots, 10) || numLots
+          const parsedAllottedLots = allottedLots.trim()
+            ? parseInt(allottedLots, 10)
+            : numLots
+          if (!Number.isFinite(parsedAllottedLots) || parsedAllottedLots < 0) {
+            setError("Please enter valid allotted lots.")
+            setLoading(false)
+            return
+          }
+          finalAllottedLots = parsedAllottedLots
           finalAllottedShares = finalAllottedLots * ipo.lotSize
         }
       } else if (status === "not_allotted") {

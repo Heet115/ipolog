@@ -2,13 +2,18 @@ import {
   collection,
   doc,
   getDocs,
-  writeBatch,
   query,
   where,
   serverTimestamp,
+  type DocumentReference,
   type Timestamp,
 } from "firebase/firestore"
 import { db } from "@/lib/firebase/firebase"
+import {
+  assertValidDocId,
+  commitInChunks,
+  toOptionalNumber,
+} from "@/lib/firebase/utils"
 import type { ApplicationStatus, ApplicationCategory } from "@/types"
 import {
   inferCategoryFromAmount,
@@ -16,7 +21,7 @@ import {
 } from "@/lib/calculations/categories"
 
 /**
- * Creates multiple applications in a single batch write for efficiency.
+ * Creates multiple applications in chunked batch writes for efficiency.
  */
 export async function createApplicationsBatch(
   userId: string,
@@ -25,6 +30,7 @@ export async function createApplicationsBatch(
     accountId: string
     bankAccountId: string
     category?: ApplicationCategory
+    applicationNumber?: string
     lotsApplied: number
     sharesApplied: number
     amountApplied: number
@@ -33,48 +39,56 @@ export async function createApplicationsBatch(
   }>
 ): Promise<string[]> {
   if (applications.length === 0) return []
+  const safeUserId = assertValidDocId(userId, "userId")
 
-  // Ensure no duplicate applications within the same category group are inserted within the same batch
+  // Deduplicate per (ipoId, accountId, categoryGroup) within the batch
   const seenAccountCategoryKeys = new Set<string>()
   const uniqueApplications = applications.filter((app) => {
     const group = getCategoryGroup(app.category || "retail")
-    const key = `${app.accountId}_${group}`
+    const key = `${app.ipoId}_${app.accountId}_${group}`
     if (seenAccountCategoryKeys.has(key)) return false
     seenAccountCategoryKeys.add(key)
     return true
   })
 
-  const batch = writeBatch(db)
-  const appsRef = collection(db, "users", userId, "applications")
-  const createdIds: string[] = []
-
-  for (const app of uniqueApplications) {
+  const appsRef = collection(db, "users", safeUserId, "applications")
+  const prepared = uniqueApplications.map((app) => {
     const newDocRef = doc(appsRef)
-    createdIds.push(newDocRef.id)
+    const lotsApplied = toOptionalNumber(app.lotsApplied) ?? 1
+    const sharesApplied = toOptionalNumber(app.sharesApplied) ?? 0
+    const amountApplied = toOptionalNumber(app.amountApplied) ?? 0
+    return {
+      ref: newDocRef,
+      payload: {
+        userId: safeUserId,
+        ipoId: assertValidDocId(app.ipoId, "ipoId"),
+        accountId: assertValidDocId(app.accountId, "accountId"),
+        bankAccountId: assertValidDocId(app.bankAccountId, "bankAccountId"),
+        ...(app.applicationNumber?.trim()
+          ? { applicationNumber: app.applicationNumber.trim() }
+          : {}),
+        category:
+          app.category ||
+          (amountApplied > 0
+            ? inferCategoryFromAmount(amountApplied)
+            : "retail"),
+        lotsApplied: Math.max(0, lotsApplied),
+        sharesApplied: Math.max(0, sharesApplied),
+        amountApplied: Math.max(0, amountApplied),
+        status: "pending",
+        applicationDate: app.applicationDate || serverTimestamp(),
+        notes: app.notes?.trim() || "",
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      },
+    }
+  })
 
-    batch.set(newDocRef, {
-      userId,
-      ipoId: app.ipoId,
-      accountId: app.accountId,
-      bankAccountId: app.bankAccountId,
-      category:
-        app.category ||
-        (app.amountApplied > 0
-          ? inferCategoryFromAmount(app.amountApplied)
-          : "retail"),
-      lotsApplied: app.lotsApplied,
-      sharesApplied: app.sharesApplied,
-      amountApplied: app.amountApplied,
-      status: "pending",
-      applicationDate: app.applicationDate || serverTimestamp(),
-      notes: app.notes?.trim() || "",
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    })
-  }
+  await commitInChunks(prepared, (batch, item) => {
+    batch.set(item.ref, item.payload)
+  })
 
-  await batch.commit()
-  return createdIds
+  return prepared.map((item) => item.ref.id)
 }
 
 /**
@@ -86,43 +100,45 @@ export async function updateSettlementsBatch(
   settlementStatus: "pending" | "settled"
 ): Promise<void> {
   if (applicationIds.length === 0) return
+  const safeUserId = assertValidDocId(userId, "userId")
+  const now = serverTimestamp()
 
-  for (let i = 0; i < applicationIds.length; i += 450) {
-    const batch = writeBatch(db)
-    const chunk = applicationIds.slice(i, i + 450)
-    for (const appId of chunk) {
-      const appRef = doc(db, "users", userId, "applications", appId)
-      batch.update(appRef, {
-        settlementStatus,
-        settledAt: settlementStatus === "settled" ? serverTimestamp() : null,
-        updatedAt: serverTimestamp(),
-      })
-    }
-    await batch.commit()
-  }
+  await commitInChunks(applicationIds, (batch, appId) => {
+    const safeAppId = assertValidDocId(appId, "applicationId")
+    const appRef = doc(db, "users", safeUserId, "applications", safeAppId)
+    batch.update(appRef, {
+      settlementStatus,
+      settledAt: settlementStatus === "settled" ? now : null,
+      updatedAt: now,
+    })
+  })
 }
 
 /**
- * Permanently deletes all applications associated with an IPO.
+ * Permanently deletes all applications associated with an IPO (and optionally an extra doc ref, e.g. the IPO itself).
  */
 export async function deleteApplicationsByIpo(
   userId: string,
-  ipoId: string
+  ipoId: string,
+  additionalDeleteRef?: DocumentReference
 ): Promise<number> {
-  const appsRef = collection(db, "users", userId, "applications")
-  const q = query(appsRef, where("ipoId", "==", ipoId))
+  const safeUserId = assertValidDocId(userId, "userId")
+  const safeIpoId = assertValidDocId(ipoId, "ipoId")
+  const appsRef = collection(db, "users", safeUserId, "applications")
+  const q = query(appsRef, where("ipoId", "==", safeIpoId))
   const snap = await getDocs(q)
   if (snap.empty) return 0
 
-  const docs = snap.docs
-  for (let i = 0; i < docs.length; i += 450) {
-    const batch = writeBatch(db)
-    const chunk = docs.slice(i, i + 450)
-    chunk.forEach((d) => batch.delete(d.ref))
-    await batch.commit()
+  const refs = snap.docs.map((d) => d.ref)
+  if (additionalDeleteRef) {
+    refs.push(additionalDeleteRef)
   }
 
-  return docs.length
+  await commitInChunks(refs, (batch, ref) => {
+    batch.delete(ref)
+  })
+
+  return snap.docs.length
 }
 
 /**
@@ -132,26 +148,26 @@ export async function cleanupOrphanedApplications(
   userId: string,
   existingIpoIds: string[]
 ): Promise<number> {
-  const appsRef = collection(db, "users", userId, "applications")
+  const safeUserId = assertValidDocId(userId, "userId")
+  const appsRef = collection(db, "users", safeUserId, "applications")
   const snap = await getDocs(appsRef)
   if (snap.empty) return 0
 
   const validSet = new Set(existingIpoIds)
-  const orphanedDocs = snap.docs.filter((d) => {
-    const ipoId = d.data().ipoId
-    return !ipoId || !validSet.has(ipoId)
+  const orphanedRefs = snap.docs
+    .filter((d) => {
+      const ipoId = d.data().ipoId
+      return !ipoId || !validSet.has(ipoId)
+    })
+    .map((d) => d.ref)
+
+  if (orphanedRefs.length === 0) return 0
+
+  await commitInChunks(orphanedRefs, (batch, ref) => {
+    batch.delete(ref)
   })
 
-  if (orphanedDocs.length === 0) return 0
-
-  for (let i = 0; i < orphanedDocs.length; i += 450) {
-    const batch = writeBatch(db)
-    const chunk = orphanedDocs.slice(i, i + 450)
-    chunk.forEach((d) => batch.delete(d.ref))
-    await batch.commit()
-  }
-
-  return orphanedDocs.length
+  return orphanedRefs.length
 }
 
 export interface AllotmentUpdateItem {
@@ -162,37 +178,41 @@ export interface AllotmentUpdateItem {
 }
 
 /**
- * Updates allotment results (status, allotted lots, allotted shares) for multiple applications in a single batch.
+ * Updates allotment results (status, allotted lots, allotted shares) for multiple applications in chunked batches.
  */
 export async function updateAllotmentsBatch(
   userId: string,
   updates: AllotmentUpdateItem[]
 ): Promise<void> {
   if (updates.length === 0) return
+  const safeUserId = assertValidDocId(userId, "userId")
+  const now = serverTimestamp()
 
-  const batch = writeBatch(db)
-
-  for (const item of updates) {
-    const appRef = doc(db, "users", userId, "applications", item.applicationId)
+  await commitInChunks(updates, (batch, item) => {
+    const safeAppId = assertValidDocId(item.applicationId, "applicationId")
+    const appRef = doc(db, "users", safeUserId, "applications", safeAppId)
     const payload: Record<string, unknown> = {
       status: item.status,
-      updatedAt: serverTimestamp(),
+      updatedAt: now,
     }
 
     if (item.status === "allotted" || item.status === "sold") {
-      payload.allottedLots =
-        item.allottedLots !== undefined ? Number(item.allottedLots) : 1
-      payload.allottedShares =
-        item.allottedShares !== undefined ? Number(item.allottedShares) : 0
+      const lots = toOptionalNumber(item.allottedLots)
+      const shares = toOptionalNumber(item.allottedShares)
+      if (lots !== undefined && lots >= 0) payload.allottedLots = lots
+      if (shares !== undefined && shares >= 0) payload.allottedShares = shares
     } else {
       payload.allottedLots = 0
       payload.allottedShares = 0
+      payload.sharesSold = null
+      payload.salePrice = null
+      payload.saleDate = null
+      payload.settlementStatus = null
+      payload.settledAt = null
     }
 
     batch.update(appRef, payload)
-  }
-
-  await batch.commit()
+  })
 }
 
 export interface BulkSaleItem {
@@ -204,50 +224,56 @@ export interface BulkSaleItem {
 }
 
 /**
- * Records sales for multiple applications in a single atomic batch write.
+ * Records sales for multiple applications in chunked batch writes.
  */
 export async function recordSaleBulk(
   userId: string,
   sales: BulkSaleItem[]
 ): Promise<void> {
   if (sales.length === 0) return
-
-  const batch = writeBatch(db)
+  const safeUserId = assertValidDocId(userId, "userId")
+  const now = serverTimestamp()
 
   for (const item of sales) {
-    const appRef = doc(db, "users", userId, "applications", item.applicationId)
+    const sharesSold = toOptionalNumber(item.sharesSold)
+    const salePrice = toOptionalNumber(item.salePrice)
+    if (sharesSold === undefined || sharesSold <= 0) {
+      throw new Error("Shares sold must be greater than zero")
+    }
+    if (salePrice === undefined || salePrice < 0) {
+      throw new Error("Sale price cannot be negative")
+    }
+  }
+
+  await commitInChunks(sales, (batch, item) => {
+    const safeAppId = assertValidDocId(item.applicationId, "applicationId")
+    const appRef = doc(db, "users", safeUserId, "applications", safeAppId)
     batch.update(appRef, {
       status: "sold",
       sharesSold: Number(item.sharesSold),
       salePrice: Number(item.salePrice),
-      saleDate: item.saleDate || serverTimestamp(),
-      ...(item.notes ? { notes: item.notes.trim() } : {}),
-      updatedAt: serverTimestamp(),
+      saleDate: item.saleDate || now,
+      ...(item.notes !== undefined ? { notes: item.notes.trim() } : {}),
+      updatedAt: now,
     })
-  }
-
-  await batch.commit()
+  })
 }
 
 /**
- * Batch deletes multiple applications in a single atomic batch write.
+ * Batch deletes multiple applications in chunked batch writes.
  */
 export async function deleteApplicationsBatch(
   userId: string,
   applicationIds: string[]
 ): Promise<void> {
   if (applicationIds.length === 0) return
+  const safeUserId = assertValidDocId(userId, "userId")
 
-  const CHUNK_SIZE = 450
-  for (let i = 0; i < applicationIds.length; i += CHUNK_SIZE) {
-    const chunk = applicationIds.slice(i, i + CHUNK_SIZE)
-    const batch = writeBatch(db)
-    chunk.forEach((id) => {
-      const ref = doc(db, "users", userId, "applications", id)
-      batch.delete(ref)
-    })
-    await batch.commit()
-  }
+  await commitInChunks(applicationIds, (batch, id) => {
+    const safeAppId = assertValidDocId(id, "applicationId")
+    const ref = doc(db, "users", safeUserId, "applications", safeAppId)
+    batch.delete(ref)
+  })
 }
 
 /**
@@ -259,18 +285,15 @@ export async function updateApplicationsBankBatch(
   bankAccountId: string
 ): Promise<void> {
   if (applicationIds.length === 0) return
-
-  const CHUNK_SIZE = 450
+  const safeUserId = assertValidDocId(userId, "userId")
+  const safeBankId = assertValidDocId(bankAccountId, "bankAccountId")
   const now = serverTimestamp()
-  for (let i = 0; i < applicationIds.length; i += CHUNK_SIZE) {
-    const chunk = applicationIds.slice(i, i + CHUNK_SIZE)
-    const batch = writeBatch(db)
-    chunk.forEach((id) => {
-      const ref = doc(db, "users", userId, "applications", id)
-      batch.update(ref, { bankAccountId, updatedAt: now })
-    })
-    await batch.commit()
-  }
+
+  await commitInChunks(applicationIds, (batch, id) => {
+    const safeAppId = assertValidDocId(id, "applicationId")
+    const ref = doc(db, "users", safeUserId, "applications", safeAppId)
+    batch.update(ref, { bankAccountId: safeBankId, updatedAt: now })
+  })
 }
 
 export interface StatusUpdateBatchItem {
@@ -288,34 +311,30 @@ export async function updateApplicationsStatusBatch(
   updates: StatusUpdateBatchItem[]
 ): Promise<void> {
   if (updates.length === 0) return
-
-  const CHUNK_SIZE = 450
+  const safeUserId = assertValidDocId(userId, "userId")
   const now = serverTimestamp()
-  for (let i = 0; i < updates.length; i += CHUNK_SIZE) {
-    const chunk = updates.slice(i, i + CHUNK_SIZE)
-    const batch = writeBatch(db)
-    chunk.forEach((item) => {
-      const ref = doc(db, "users", userId, "applications", item.applicationId)
-      const payload: Record<string, unknown> = {
-        status: item.status,
-        updatedAt: now,
-      }
-      if (item.status === "allotted") {
-        if (item.allottedLots !== undefined)
-          payload.allottedLots = item.allottedLots
-        if (item.allottedShares !== undefined)
-          payload.allottedShares = item.allottedShares
-      } else if (item.status === "not_allotted" || item.status === "pending") {
-        payload.allottedLots = 0
-        payload.allottedShares = 0
-        payload.sharesSold = 0
-        payload.salePrice = 0
-        payload.saleDate = null
-        payload.settlementStatus = null
-        payload.settledAt = null
-      }
-      batch.update(ref, payload)
-    })
-    await batch.commit()
-  }
+
+  await commitInChunks(updates, (batch, item) => {
+    const safeAppId = assertValidDocId(item.applicationId, "applicationId")
+    const ref = doc(db, "users", safeUserId, "applications", safeAppId)
+    const payload: Record<string, unknown> = {
+      status: item.status,
+      updatedAt: now,
+    }
+    if (item.status === "allotted") {
+      const lots = toOptionalNumber(item.allottedLots)
+      const shares = toOptionalNumber(item.allottedShares)
+      if (lots !== undefined && lots >= 0) payload.allottedLots = lots
+      if (shares !== undefined && shares >= 0) payload.allottedShares = shares
+    } else if (item.status === "not_allotted" || item.status === "pending") {
+      payload.allottedLots = 0
+      payload.allottedShares = 0
+      payload.sharesSold = null
+      payload.salePrice = null
+      payload.saleDate = null
+      payload.settlementStatus = null
+      payload.settledAt = null
+    }
+    batch.update(ref, payload)
+  })
 }

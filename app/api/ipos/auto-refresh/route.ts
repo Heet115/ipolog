@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server"
-import { Timestamp } from "firebase/firestore"
 import { verifyServerAuth } from "@/lib/firebase/server-auth"
 import { upstoxProvider } from "@/lib/ipo"
-import { getIpos, syncIpoPublicData } from "@/lib/firebase/ipos"
-import { isIpoSyncStale, inputValueToTimestamp } from "@/lib/utils/ipo"
+import {
+  getActiveIposServer,
+  syncIpoFromExternalServer,
+} from "@/lib/firebase/server-firestore"
+import { isIpoSyncStale } from "@/lib/utils/ipo"
 
 export async function POST(request: NextRequest) {
   try {
@@ -23,7 +25,9 @@ export async function POST(request: NextRequest) {
     const body = await request.json().catch(() => ({}))
     const force = Boolean(body.force)
     const maxAgeHours =
-      typeof body.maxAgeHours === "number" && body.maxAgeHours > 0
+      typeof body.maxAgeHours === "number" &&
+      Number.isFinite(body.maxAgeHours) &&
+      body.maxAgeHours > 0
         ? body.maxAgeHours
         : 24
     const specificIpoId =
@@ -32,7 +36,7 @@ export async function POST(request: NextRequest) {
         : undefined
 
     // 3. Fetch active IPOs (excluding archived)
-    const activeIpos = await getIpos(user.uid, false)
+    const activeIpos = await getActiveIposServer(user.uid, user.token)
 
     // 4. Identify active imported IPOs that need a 24-hour sync (strictly excluding archived)
     let targetIpos = activeIpos.filter(
@@ -77,39 +81,7 @@ export async function POST(request: NextRequest) {
           continue
         }
 
-        const openDate = externalIpo.openDate
-          ? inputValueToTimestamp(externalIpo.openDate)
-          : ipo.openDate
-        const closeDate = externalIpo.closeDate
-          ? inputValueToTimestamp(externalIpo.closeDate)
-          : ipo.closeDate
-        const allotmentDate = externalIpo.allotmentDate
-          ? inputValueToTimestamp(externalIpo.allotmentDate)
-          : ipo.allotmentDate
-        const listingDate = externalIpo.listingDate
-          ? inputValueToTimestamp(externalIpo.listingDate)
-          : ipo.listingDate
-
-        await syncIpoPublicData(user.uid, ipo.id, {
-          name: externalIpo.name,
-          companyName: externalIpo.companyName || "",
-          symbol: externalIpo.symbol,
-          isin: externalIpo.isin,
-          type: externalIpo.type,
-          issuePrice: externalIpo.issuePrice,
-          priceBandMin: externalIpo.priceBandMin,
-          priceBandMax: externalIpo.priceBandMax,
-          lotSize: externalIpo.lotSize,
-          issueSize: externalIpo.issueSize,
-          openDate,
-          closeDate,
-          allotmentDate,
-          listingDate,
-          listingPrice: externalIpo.listingPrice || ipo.listingPrice,
-          registrar: externalIpo.registrarName || ipo.registrar,
-          registrarUrl: externalIpo.registrarUrl || ipo.registrarUrl,
-          lastSyncedAt: Timestamp.now(),
-        })
+        await syncIpoFromExternalServer(user.uid, ipo, externalIpo, user.token)
 
         refreshedIpos.push({
           id: ipo.id,

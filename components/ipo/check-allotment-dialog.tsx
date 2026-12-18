@@ -160,6 +160,7 @@ export function CheckAllotmentDialog({
                   type="button"
                   variant="ghost"
                   size="icon-xs"
+                  aria-label="Clear search"
                   onClick={() => setSearchQuery("")}
                   className="size-5 text-muted-foreground hover:text-foreground"
                 >

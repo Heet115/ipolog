@@ -3,6 +3,7 @@ import {
   calculateRealizedGrossProfit,
   calculateProfitShared,
   calculateInvestment,
+  resolveAllottedShares,
 } from "./shared"
 
 export interface ApplicationProfitResult {
@@ -26,6 +27,8 @@ export function calculateApplicationProfit(
 ): ApplicationProfitResult {
   const profitSharePercent =
     account?.type === "my" ? 0 : (account?.profitSharePercent ?? 0)
+  const issuePrice =
+    Number.isFinite(ipo.issuePrice) && ipo.issuePrice >= 0 ? ipo.issuePrice : 0
 
   let realizedGrossProfit = 0
   let realizedProfitShared = 0
@@ -36,14 +39,18 @@ export function calculateApplicationProfit(
   if (
     application.status === "sold" &&
     application.sharesSold !== undefined &&
+    Number.isFinite(application.sharesSold) &&
     application.sharesSold > 0 &&
-    application.salePrice !== undefined
+    application.salePrice !== undefined &&
+    application.salePrice !== null &&
+    Number.isFinite(application.salePrice) &&
+    application.salePrice >= 0
   ) {
     hasRealized = true
     realizedGrossProfit = calculateRealizedGrossProfit(
       application.sharesSold,
       application.salePrice,
-      ipo.issuePrice
+      issuePrice
     )
     realizedProfitShared = calculateProfitShared(
       realizedGrossProfit,
@@ -58,16 +65,16 @@ export function calculateApplicationProfit(
   let unrealizedYourProfit = 0
   let hasUnrealized = false
 
-  const totalAllottedShares =
-    application.allottedShares !== undefined && application.allottedShares >= 0
-      ? application.allottedShares
-      : application.allottedLots !== undefined && application.allottedLots >= 0
-        ? application.allottedLots * ipo.lotSize
-        : application.status === "allotted" || application.status === "sold"
-          ? application.sharesApplied ||
-            (application.lotsApplied || 1) * ipo.lotSize
-          : 0
-  const sharesSold = application.sharesSold || 0
+  const totalAllottedShares = resolveAllottedShares(
+    application,
+    ipo.lotSize || 1
+  )
+  const sharesSold =
+    application.sharesSold !== undefined &&
+    Number.isFinite(application.sharesSold) &&
+    application.sharesSold > 0
+      ? application.sharesSold
+      : 0
   const unsoldShares = Math.max(0, totalAllottedShares - sharesSold)
 
   const benchmarkPrice =
@@ -79,11 +86,12 @@ export function calculateApplicationProfit(
   if (
     unsoldShares > 0 &&
     benchmarkPrice !== undefined &&
+    Number.isFinite(benchmarkPrice) &&
     benchmarkPrice > 0 &&
     (application.status === "allotted" || application.status === "sold")
   ) {
     hasUnrealized = true
-    unrealizedGrossProfit = (benchmarkPrice - ipo.issuePrice) * unsoldShares
+    unrealizedGrossProfit = (benchmarkPrice - issuePrice) * unsoldShares
     unrealizedProfitShared = calculateProfitShared(
       unrealizedGrossProfit,
       profitSharePercent

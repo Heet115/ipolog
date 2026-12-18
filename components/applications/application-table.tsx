@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo } from "react"
+import { useCallback, useMemo } from "react"
 import {
   Layers,
   CheckCircle2,
@@ -88,7 +88,6 @@ export function ApplicationTable({
     applications,
     accounts,
     bankAccounts,
-    ipo,
     userId,
     onRefresh,
   })
@@ -132,6 +131,105 @@ export function ApplicationTable({
     [accountMap, bankMap]
   )
 
+  const batchActions = useCallback(
+    () => (
+      <div className="flex flex-wrap items-center gap-1.5">
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                variant="outline"
+                size="xs"
+                disabled={updatingStatus}
+                className="h-8 gap-1.5 text-xs font-semibold"
+              >
+                {updatingStatus ? (
+                  <Spinner className="size-3.5" />
+                ) : (
+                  <CheckCircle2 className="size-3.5 text-success" />
+                )}
+                Mark Status
+                <ChevronDown className="size-3 opacity-60" />
+              </Button>
+            }
+          />
+          <DropdownMenuContent align="end" className="w-48 text-xs">
+            <DropdownMenuGroup>
+              <DropdownMenuItem onClick={() => handleBulkStatus("allotted")}>
+                <CheckCircle2
+                  data-icon="inline-start"
+                  className="text-success"
+                />
+                Mark Allotted
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => handleBulkStatus("not_allotted")}
+              >
+                <XCircle
+                  data-icon="inline-start"
+                  className="text-muted-foreground"
+                />
+                Mark Not Allotted
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleBulkStatus("pending")}>
+                <Clock
+                  data-icon="inline-start"
+                  className="text-warning-foreground"
+                />
+                Revert to Pending
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        <Button
+          variant="outline"
+          size="xs"
+          onClick={() => {
+            setTargetBankId(activeBankAccounts[0]?.id || "")
+            setBankDialogOpen(true)
+          }}
+          disabled={activeBankAccounts.length === 0}
+          className="h-8 gap-1.5 text-xs font-semibold"
+        >
+          <Landmark className="size-3.5" />
+          Change Bank
+        </Button>
+
+        <Button
+          variant="outline"
+          size="xs"
+          onClick={() => setBulkDeleteOpen(true)}
+          className="h-8 gap-1.5 border-destructive/40 text-xs font-semibold text-destructive hover:bg-destructive/10"
+        >
+          <Trash2 className="size-3.5" />
+          Delete ({selectedIds.length})
+        </Button>
+
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          onClick={() => setSelectedIds([])}
+          title="Clear selection"
+          aria-label="Clear selection"
+          className="size-8"
+        >
+          <X className="size-3.5" />
+        </Button>
+      </div>
+    ),
+    [
+      updatingStatus,
+      handleBulkStatus,
+      activeBankAccounts,
+      selectedIds.length,
+      setTargetBankId,
+      setBankDialogOpen,
+      setBulkDeleteOpen,
+      setSelectedIds,
+    ]
+  )
+
   return (
     <div className="flex w-full min-w-0 flex-col gap-3">
       <DataTable
@@ -141,94 +239,7 @@ export function ApplicationTable({
         selectable={true}
         selectedIds={selectedIds}
         onSelectionChange={setSelectedIds}
-        batchActions={() => (
-          <div className="flex flex-wrap items-center gap-1.5">
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    variant="outline"
-                    size="xs"
-                    disabled={updatingStatus}
-                    className="h-8 gap-1.5 text-xs font-semibold"
-                  >
-                    {updatingStatus ? (
-                      <Spinner className="size-3.5" />
-                    ) : (
-                      <CheckCircle2 className="size-3.5 text-success" />
-                    )}
-                    Mark Status
-                    <ChevronDown className="size-3 opacity-60" />
-                  </Button>
-                }
-              />
-              <DropdownMenuContent align="end" className="w-48 text-xs">
-                <DropdownMenuGroup>
-                  <DropdownMenuItem
-                    onClick={() => handleBulkStatus("allotted")}
-                  >
-                    <CheckCircle2
-                      data-icon="inline-start"
-                      className="text-success"
-                    />
-                    Mark Allotted
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => handleBulkStatus("not_allotted")}
-                  >
-                    <XCircle
-                      data-icon="inline-start"
-                      className="text-muted-foreground"
-                    />
-                    Mark Not Allotted
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => handleBulkStatus("pending")}>
-                    <Clock
-                      data-icon="inline-start"
-                      className="text-warning-foreground"
-                    />
-                    Revert to Pending
-                  </DropdownMenuItem>
-                </DropdownMenuGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            <Button
-              variant="outline"
-              size="xs"
-              onClick={() => {
-                setTargetBankId(activeBankAccounts[0]?.id || "")
-                setBankDialogOpen(true)
-              }}
-              disabled={activeBankAccounts.length === 0}
-              className="h-8 gap-1.5 text-xs font-semibold"
-            >
-              <Landmark className="size-3.5" />
-              Change Bank
-            </Button>
-
-            <Button
-              variant="outline"
-              size="xs"
-              onClick={() => setBulkDeleteOpen(true)}
-              className="h-8 gap-1.5 border-destructive/40 text-xs font-semibold text-destructive hover:bg-destructive/10"
-            >
-              <Trash2 className="size-3.5" />
-              Delete ({selectedIds.length})
-            </Button>
-
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              onClick={() => setSelectedIds([])}
-              title="Clear selection"
-              aria-label="Clear selection"
-              className="size-8"
-            >
-              <X className="size-3.5" />
-            </Button>
-          </div>
-        )}
+        batchActions={batchActions}
         searchable={true}
         searchPlaceholder="Search accounts, banks, notes..."
         searchFields={searchFields}

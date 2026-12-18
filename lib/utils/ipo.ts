@@ -2,6 +2,96 @@ import { Timestamp } from "firebase/firestore"
 import type { Ipo, IpoStatus } from "@/types"
 export { formatBankAccount } from "@/types"
 
+export type TimestampLike =
+  | Timestamp
+  | Date
+  | { seconds: number; nanoseconds?: number }
+  | { toMillis: () => number }
+  | string
+  | null
+  | undefined
+
+/**
+ * Safely converts a Firestore Timestamp, serialized { seconds } object, Date, or ISO string to milliseconds.
+ */
+export function toTimestampMillis(value: TimestampLike): number | null {
+  if (!value) return null
+  if (value instanceof Timestamp) {
+    return value.toMillis()
+  }
+  if (value instanceof Date) {
+    const ms = value.getTime()
+    return Number.isNaN(ms) ? null : ms
+  }
+  if (typeof value === "object") {
+    if (
+      "toMillis" in value &&
+      typeof (value as { toMillis: unknown }).toMillis === "function"
+    ) {
+      const ms = (value as { toMillis: () => number }).toMillis()
+      return Number.isFinite(ms) ? ms : null
+    }
+    if (
+      "seconds" in value &&
+      typeof (value as { seconds: unknown }).seconds === "number"
+    ) {
+      const ns =
+        "nanoseconds" in value &&
+        typeof (value as { nanoseconds?: unknown }).nanoseconds === "number"
+          ? (value as { nanoseconds: number }).nanoseconds
+          : 0
+      const ms =
+        (value as { seconds: number }).seconds * 1000 + Math.floor(ns / 1e6)
+      return Number.isFinite(ms) ? ms : null
+    }
+    return null
+  }
+  if (typeof value === "string") {
+    const ms = new Date(value).getTime()
+    return Number.isNaN(ms) ? null : ms
+  }
+  return null
+}
+
+/**
+ * Safely converts a TimestampLike value to a valid Date, or null if invalid/empty.
+ */
+export function toJsDate(value: TimestampLike): Date | null {
+  const ms = toTimestampMillis(value)
+  if (ms === null) return null
+  const date = new Date(ms)
+  return Number.isNaN(date.getTime()) ? null : date
+}
+
+function parseStrictIsoDate(val: string): Date | null {
+  const cleanVal = val.trim().slice(0, 10)
+  const parts = cleanVal.split("-")
+  if (parts.length !== 3) return null
+  const year = Number(parts[0])
+  const month = Number(parts[1])
+  const day = Number(parts[2])
+  if (
+    !Number.isInteger(year) ||
+    !Number.isInteger(month) ||
+    !Number.isInteger(day) ||
+    month < 1 ||
+    month > 12 ||
+    day < 1 ||
+    day > 31
+  ) {
+    return null
+  }
+  const date = new Date(year, month - 1, day, 12, 0, 0)
+  if (
+    date.getFullYear() !== year ||
+    date.getMonth() !== month - 1 ||
+    date.getDate() !== day
+  ) {
+    return null
+  }
+  return date
+}
+
 /**
  * Derives IPO lifecycle status based on dates.
  */
@@ -12,10 +102,10 @@ export function getIpoStatus(ipo: Ipo): {
 } {
   const now = Date.now()
 
-  const openTime = ipo.openDate?.toMillis?.() ?? null
-  const closeTime = ipo.closeDate?.toMillis?.() ?? null
-  const allotmentTime = ipo.allotmentDate?.toMillis?.() ?? null
-  const listingTime = ipo.listingDate?.toMillis?.() ?? null
+  const openTime = toTimestampMillis(ipo.openDate)
+  const closeTime = toTimestampMillis(ipo.closeDate)
+  const allotmentTime = toTimestampMillis(ipo.allotmentDate)
+  const listingTime = toTimestampMillis(ipo.listingDate)
 
   if (listingTime && now >= listingTime) {
     return { status: "listed", label: "Listed", variant: "default" }
@@ -66,22 +156,9 @@ export function formatCurrency(amount: number | null | undefined): string {
 /**
  * Formats a Firestore Timestamp or Date object into a readable date string (e.g. 15 Sep 2026).
  */
-export function formatDate(date: Timestamp | Date | null | undefined): string {
-  if (!date) return "—"
-
-  let jsDate: Date
-  if (date instanceof Timestamp) {
-    jsDate = date.toDate()
-  } else if (date instanceof Date) {
-    jsDate = date
-  } else if (
-    typeof date === "object" &&
-    "seconds" in (date as { seconds: number })
-  ) {
-    jsDate = new Date((date as { seconds: number }).seconds * 1000)
-  } else {
-    return "—"
-  }
+export function formatDate(date: TimestampLike): string {
+  const jsDate = toJsDate(date)
+  if (!jsDate) return "—"
 
   return new Intl.DateTimeFormat("en-IN", {
     day: "numeric",
@@ -93,24 +170,9 @@ export function formatDate(date: Timestamp | Date | null | undefined): string {
 /**
  * Converts a Timestamp or Date into YYYY-MM-DD string for HTML date input.
  */
-export function dateToInputValue(
-  date: Timestamp | Date | null | undefined
-): string {
-  if (!date) return ""
-
-  let jsDate: Date
-  if (date instanceof Timestamp) {
-    jsDate = date.toDate()
-  } else if (date instanceof Date) {
-    jsDate = date
-  } else if (
-    typeof date === "object" &&
-    "seconds" in (date as { seconds: number })
-  ) {
-    jsDate = new Date((date as { seconds: number }).seconds * 1000)
-  } else {
-    return ""
-  }
+export function dateToInputValue(date: TimestampLike): string {
+  const jsDate = toJsDate(date)
+  if (!jsDate) return ""
 
   const y = jsDate.getFullYear()
   const m = String(jsDate.getMonth() + 1).padStart(2, "0")
@@ -123,14 +185,8 @@ export function dateToInputValue(
  */
 export function inputValueToTimestamp(val: string): Timestamp | undefined {
   if (!val) return undefined
-  const cleanVal = val.trim().slice(0, 10)
-  const parts = cleanVal.split("-")
-  if (parts.length !== 3) return undefined
-  const year = Number(parts[0])
-  const month = Number(parts[1])
-  const day = Number(parts[2])
-  if (isNaN(year) || isNaN(month) || isNaN(day)) return undefined
-  const date = new Date(year, month - 1, day, 12, 0, 0)
+  const date = parseStrictIsoDate(val)
+  if (!date) return undefined
   return Timestamp.fromDate(date)
 }
 
@@ -142,54 +198,32 @@ export function formatIsoDate(
   includeYear = false
 ): string {
   if (!isoDate) return "—"
-  try {
-    const cleanVal = isoDate.trim().slice(0, 10)
-    const parts = cleanVal.split("-")
-    if (parts.length < 3) return isoDate
-    const year = Number(parts[0])
-    const month = Number(parts[1])
-    const day = Number(parts[2])
-    if (isNaN(year) || isNaN(month) || isNaN(day)) return isoDate
-    const date = new Date(year, month - 1, day, 12, 0, 0)
-    return new Intl.DateTimeFormat("en-IN", {
-      day: "numeric",
-      month: "short",
-      ...(includeYear ? { year: "numeric" } : {}),
-    }).format(date)
-  } catch {
-    return isoDate
-  }
+  const date = parseStrictIsoDate(isoDate)
+  if (!date) return isoDate
+  return new Intl.DateTimeFormat("en-IN", {
+    day: "numeric",
+    month: "short",
+    ...(includeYear ? { year: "numeric" } : {}),
+  }).format(date)
 }
 
 /**
  * Checks if an imported IPO's synced data is older than maxAgeHours (defaults to 24h).
  */
-export function isIpoSyncStale(ipo: Ipo, maxAgeHours = 24): boolean {
+export function isIpoSyncStale(
+  ipo: {
+    archived?: boolean
+    externalId?: string
+    lastSyncedAt?: TimestampLike
+  },
+  maxAgeHours = 24
+): boolean {
   if (ipo.archived) return false
   if (!ipo.externalId) return false
   if (!ipo.lastSyncedAt) return true
 
-  let lastSyncMillis: number
-  if (ipo.lastSyncedAt instanceof Timestamp) {
-    lastSyncMillis = ipo.lastSyncedAt.toMillis()
-  } else if (
-    typeof ipo.lastSyncedAt === "object" &&
-    ipo.lastSyncedAt !== null &&
-    "toMillis" in ipo.lastSyncedAt &&
-    typeof (ipo.lastSyncedAt as { toMillis: unknown }).toMillis === "function"
-  ) {
-    lastSyncMillis = (ipo.lastSyncedAt as { toMillis: () => number }).toMillis()
-  } else if (
-    typeof ipo.lastSyncedAt === "object" &&
-    ipo.lastSyncedAt !== null &&
-    "seconds" in ipo.lastSyncedAt
-  ) {
-    lastSyncMillis = (ipo.lastSyncedAt as { seconds: number }).seconds * 1000
-  } else {
-    lastSyncMillis = new Date(ipo.lastSyncedAt as unknown as string).getTime()
-  }
-
-  if (isNaN(lastSyncMillis)) return true
+  const lastSyncMillis = toTimestampMillis(ipo.lastSyncedAt)
+  if (lastSyncMillis === null) return true
   const ageMillis = Date.now() - lastSyncMillis
   return ageMillis >= maxAgeHours * 60 * 60 * 1000
 }
@@ -197,25 +231,11 @@ export function isIpoSyncStale(ipo: Ipo, maxAgeHours = 24): boolean {
 /**
  * Formats relative freshness of last sync (e.g. "Just now", "3h ago", "2d ago").
  */
-export function formatSyncFreshness(
-  timestamp?: Timestamp | Date | null
-): string {
+export function formatSyncFreshness(timestamp?: TimestampLike): string {
   if (!timestamp) return "Never synced"
-  let date: Date
-  if (timestamp instanceof Timestamp) {
-    date = timestamp.toDate()
-  } else if (timestamp instanceof Date) {
-    date = timestamp
-  } else if (
-    typeof timestamp === "object" &&
-    "seconds" in (timestamp as { seconds: number })
-  ) {
-    date = new Date((timestamp as { seconds: number }).seconds * 1000)
-  } else {
-    date = new Date(timestamp as unknown as string)
-  }
+  const date = toJsDate(timestamp)
+  if (!date) return "Unknown"
 
-  if (isNaN(date.getTime())) return "Unknown"
   const diffMs = Date.now() - date.getTime()
   if (diffMs < 0) return "Just now"
   const diffMins = Math.floor(diffMs / (1000 * 60))

@@ -219,7 +219,7 @@ export function useMasterLedger({
 
       const ipo = ipoMap.get(app.ipoId)
       const account = accountMap.get(app.accountId)
-      if (ipo && account) {
+      if (ipo) {
         const p = calculateApplicationProfit(app, ipo, account)
         if (p.hasRealized) {
           realizedGrossProfit += p.realizedGrossProfit

@@ -3,40 +3,66 @@ import { NextRequest } from "next/server"
 export interface AuthenticatedUser {
   uid: string
   email?: string
+  token: string
 }
 
 interface CachedAuth {
-  user: AuthenticatedUser
+  user: Omit<AuthenticatedUser, "token">
   expiresAt: number
 }
 
-// In-memory token verification cache (5-minute TTL)
+// In-memory token verification cache (capped at 5 minutes and token JWT exp)
 const authCache = new Map<string, CachedAuth>()
+
+function getTokenExpiryMs(idToken: string): number | null {
+  try {
+    const parts = idToken.split(".")
+    if (parts.length !== 3) return null
+    const payloadJson = Buffer.from(parts[1], "base64url").toString("utf8")
+    const payload = JSON.parse(payloadJson) as { exp?: unknown }
+    if (typeof payload.exp === "number" && Number.isFinite(payload.exp)) {
+      return payload.exp * 1000
+    }
+    return null
+  } catch {
+    return null
+  }
+}
 
 function getCachedAuth(token: string): AuthenticatedUser | null {
   const cached = authCache.get(token)
   if (!cached) return null
-  if (Date.now() > cached.expiresAt) {
+  if (Date.now() >= cached.expiresAt) {
     authCache.delete(token)
     return null
   }
-  return cached.user
+  return { ...cached.user, token }
 }
 
-function setCachedAuth(token: string, user: AuthenticatedUser): void {
+function setCachedAuth(
+  token: string,
+  user: Omit<AuthenticatedUser, "token">
+): void {
+  const now = Date.now()
+  const jwtExpMs = getTokenExpiryMs(token)
+  const ttlCapMs = now + 5 * 60 * 1000
+  const expiresAt =
+    jwtExpMs !== null ? Math.min(ttlCapMs, jwtExpMs - 5000) : ttlCapMs
+  if (expiresAt <= now) return
+
   if (authCache.size > 1000) {
     const oldestKey = authCache.keys().next().value
     if (oldestKey) authCache.delete(oldestKey)
   }
   authCache.set(token, {
     user,
-    expiresAt: Date.now() + 5 * 60 * 1000,
+    expiresAt,
   })
 }
 
 /**
  * Verifies a Firebase Auth ID Token sent in the Authorization Bearer header.
- * Uses Google's official Firebase Identity Toolkit REST API endpoint with in-memory caching.
+ * Uses Google's official Firebase Identity Toolkit REST API endpoint with expiry-aware in-memory caching.
  */
 export async function verifyServerAuth(
   request: NextRequest
@@ -83,13 +109,17 @@ export async function verifyServerAuth(
 
     const data = await res.json()
     const user = data.users?.[0]
-    const authenticatedUser: AuthenticatedUser = {
+    if (!user?.localId) {
+      return null
+    }
+
+    const baseUser: Omit<AuthenticatedUser, "token"> = {
       uid: user.localId,
       email: user.email,
     }
 
-    setCachedAuth(idToken, authenticatedUser)
-    return authenticatedUser
+    setCachedAuth(idToken, baseUser)
+    return { ...baseUser, token: idToken }
   } catch (error) {
     console.error("Server auth verification failed:", error)
     return null

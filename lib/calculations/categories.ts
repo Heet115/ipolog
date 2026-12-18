@@ -78,7 +78,7 @@ export function getCategoryMinLots(
   issuePrice: number
 ): number {
   const lotCost = lotSize * issuePrice
-  if (lotCost <= 0) return 1
+  if (!Number.isFinite(lotCost) || lotCost <= 0) return 1
 
   switch (category) {
     case "shni": {
@@ -106,16 +106,14 @@ export function getCategoryMaxLots(
   issuePrice: number
 ): number | undefined {
   const lotCost = lotSize * issuePrice
-  if (lotCost <= 0) return undefined
+  if (!Number.isFinite(lotCost) || lotCost <= 0) return undefined
 
   switch (category) {
     case "retail": {
-      const maxLots = Math.floor(RETAIL_MAX_AMOUNT / lotCost)
-      return Math.max(1, maxLots)
+      return Math.floor(RETAIL_MAX_AMOUNT / lotCost)
     }
     case "shni": {
-      const maxLots = Math.floor(SHNI_MAX_AMOUNT / lotCost)
-      return Math.max(1, maxLots)
+      return Math.floor(SHNI_MAX_AMOUNT / lotCost)
     }
     case "bhni":
     case "shareholder":
@@ -153,7 +151,7 @@ export function validateCategoryLots(
   issuePrice: number
 ): CategoryValidation {
   const amount = lots * lotSize * issuePrice
-  if (amount <= 0) return { isValid: true }
+  if (!Number.isFinite(amount) || amount <= 0) return { isValid: true }
 
   switch (category) {
     case "retail":

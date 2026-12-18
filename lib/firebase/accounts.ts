@@ -1,12 +1,11 @@
 import {
   collection,
   doc,
-  getDoc,
   getDocs,
   addDoc,
   updateDoc,
   deleteDoc,
-  writeBatch,
+  runTransaction,
   query,
   orderBy,
   where,
@@ -15,24 +14,31 @@ import {
   type QueryDocumentSnapshot,
 } from "firebase/firestore"
 import { db } from "@/lib/firebase/firebase"
+import {
+  assertValidDocId,
+  commitInChunks,
+  toOptionalNumber,
+} from "@/lib/firebase/utils"
 import type { ApplicationAccount } from "@/types"
 
 function docToAccount(
   docSnap: QueryDocumentSnapshot<DocumentData>
 ): ApplicationAccount {
   const data = docSnap.data()
+  const type = data.type === "my" ? "my" : "other"
+  const rawProfitShare = toOptionalNumber(data.profitSharePercent)
   return {
     id: docSnap.id,
     userId: data.userId,
-    name: data.name,
-    type: data.type,
+    name: data.name || "",
+    type,
     profitSharePercent:
-      data.profitSharePercent ?? (data.type === "my" ? 0 : 40),
+      type === "my" ? 0 : (rawProfitShare ?? 40),
     pan: data.pan || undefined,
     dematAccount: data.dematAccount || undefined,
     phoneNumber: data.phoneNumber || undefined,
     notes: data.notes || "",
-    sortIndex: data.sortIndex ?? undefined,
+    sortIndex: toOptionalNumber(data.sortIndex),
     archived: Boolean(data.archived),
     createdAt: data.createdAt,
     updatedAt: data.updatedAt,
@@ -94,14 +100,22 @@ export async function createApplicationAccount(
     sortIndex?: number
   }
 ): Promise<string> {
-  const accountsRef = collection(db, "users", userId, "applicationAccounts")
+  const safeUserId = assertValidDocId(userId, "userId")
+  const trimmedName = data.name.trim()
+  if (!trimmedName) {
+    throw new Error("Account name is required")
+  }
 
-  const profitSharePercent =
-    data.type === "my" ? 0 : (data.profitSharePercent ?? 40)
+  const accountsRef = collection(db, "users", safeUserId, "applicationAccounts")
+
+  const rawShare = toOptionalNumber(data.profitSharePercent)
+  const clampedShare =
+    rawShare !== undefined ? Math.min(100, Math.max(0, rawShare)) : 40
+  const profitSharePercent = data.type === "my" ? 0 : clampedShare
 
   const payload: Record<string, unknown> = {
-    userId,
-    name: data.name.trim(),
+    userId: safeUserId,
+    name: trimmedName,
     type: data.type,
     profitSharePercent,
     notes: data.notes?.trim() || "",
@@ -110,7 +124,9 @@ export async function createApplicationAccount(
     updatedAt: serverTimestamp(),
   }
 
-  if (data.sortIndex !== undefined) payload.sortIndex = data.sortIndex
+  if (data.sortIndex !== undefined && Number.isFinite(data.sortIndex)) {
+    payload.sortIndex = data.sortIndex
+  }
   if (data.pan) payload.pan = data.pan.trim().toUpperCase()
   if (data.dematAccount) payload.dematAccount = data.dematAccount.trim()
   if (data.phoneNumber) payload.phoneNumber = data.phoneNumber.trim()
@@ -120,7 +136,7 @@ export async function createApplicationAccount(
 }
 
 /**
- * Updates an application account.
+ * Updates an application account atomically, enforcing profitSharePercent = 0 for "my" accounts.
  */
 export async function updateApplicationAccount(
   userId: string,
@@ -137,15 +153,29 @@ export async function updateApplicationAccount(
     archived: boolean
   }>
 ): Promise<void> {
-  const accountRef = doc(db, "users", userId, "applicationAccounts", accountId)
+  const safeUserId = assertValidDocId(userId, "userId")
+  const safeAccountId = assertValidDocId(accountId, "accountId")
+  const accountRef = doc(
+    db,
+    "users",
+    safeUserId,
+    "applicationAccounts",
+    safeAccountId
+  )
 
   const updatePayload: Record<string, unknown> = {
     updatedAt: serverTimestamp(),
   }
 
-  if (data.sortIndex !== undefined) updatePayload.sortIndex = data.sortIndex
+  if (data.sortIndex !== undefined && Number.isFinite(data.sortIndex)) {
+    updatePayload.sortIndex = data.sortIndex
+  }
 
-  if (data.name !== undefined) updatePayload.name = data.name.trim()
+  if (data.name !== undefined) {
+    const trimmed = data.name.trim()
+    if (!trimmed) throw new Error("Account name cannot be empty")
+    updatePayload.name = trimmed
+  }
   if (data.type !== undefined) updatePayload.type = data.type
   if (data.pan !== undefined)
     updatePayload.pan = data.pan ? data.pan.trim().toUpperCase() : null
@@ -157,21 +187,28 @@ export async function updateApplicationAccount(
     updatePayload.phoneNumber = data.phoneNumber
       ? data.phoneNumber.trim()
       : null
-  if (data.profitSharePercent !== undefined) {
-    // Determine the effective type: use the incoming type if provided,
-    // otherwise read the current type from Firestore to enforce the rule.
-    let effectiveType = data.type
-    if (effectiveType === undefined) {
-      const snap = await getDoc(accountRef)
-      effectiveType = snap.exists() ? snap.data()?.type : undefined
-    }
-    updatePayload.profitSharePercent =
-      effectiveType === "my" ? 0 : data.profitSharePercent
-  }
   if (data.notes !== undefined) updatePayload.notes = data.notes.trim()
   if (data.archived !== undefined) updatePayload.archived = data.archived
 
-  await updateDoc(accountRef, updatePayload)
+  await runTransaction(db, async (tx) => {
+    const snap = await tx.get(accountRef)
+    if (!snap.exists()) {
+      throw new Error("Account not found")
+    }
+
+    const effectiveType = data.type ?? snap.data()?.type
+    if (effectiveType === "my") {
+      updatePayload.profitSharePercent = 0
+    } else if (data.profitSharePercent !== undefined) {
+      const parsedShare = toOptionalNumber(data.profitSharePercent)
+      if (parsedShare === undefined || parsedShare < 0 || parsedShare > 100) {
+        throw new Error("Profit share percentage must be between 0 and 100")
+      }
+      updatePayload.profitSharePercent = parsedShare
+    }
+
+    tx.update(accountRef, updatePayload)
+  })
 }
 
 /**
@@ -208,15 +245,20 @@ export async function updateAccountSortOrder(
   userId: string,
   orderedIds: string[]
 ): Promise<void> {
-  const batch = writeBatch(db)
+  const safeUserId = assertValidDocId(userId, "userId")
   const now = serverTimestamp()
 
-  orderedIds.forEach((accountId, index) => {
-    const ref = doc(db, "users", userId, "applicationAccounts", accountId)
+  await commitInChunks(orderedIds, (batch, accountId, index) => {
+    const safeAccountId = assertValidDocId(accountId, "accountId")
+    const ref = doc(
+      db,
+      "users",
+      safeUserId,
+      "applicationAccounts",
+      safeAccountId
+    )
     batch.update(ref, { sortIndex: index, updatedAt: now })
   })
-
-  await batch.commit()
 }
 
 export { getAccountApplicationsCount } from "@/lib/firebase/applications"

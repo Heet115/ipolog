@@ -1,4 +1,8 @@
 import type { Ipo, Application, ApplicationAccount, BankAccount } from "@/types"
+import {
+  resolveAllottedShares,
+  resolveSoldShares,
+} from "@/lib/calculations/shared"
 
 export interface SettlementParams {
   application: Application
@@ -16,6 +20,7 @@ export interface SettlementCalculation {
   profitSharingPercentage: number
   ipoName: string
   allottedShares: number
+  sharesSold: number
   allottedLots: number
   issuePrice: number
   investedAmount: number
@@ -54,27 +59,34 @@ export function calculateSettlement(
     customUpiId,
   } = params
 
-  const allottedShares =
-    application.allottedShares || (application.allottedLots || 1) * ipo.lotSize
+  const allottedShares = resolveAllottedShares(application, ipo.lotSize || 1)
+  const sharesSold = resolveSoldShares(application, allottedShares)
   const allottedLots = application.allottedLots ?? 0
-  const issuePrice = ipo.issuePrice || 0
-  const investedAmount = Math.round(allottedShares * issuePrice)
+  const issuePrice = Number.isFinite(ipo.issuePrice) ? ipo.issuePrice : 0
+  const investedAmount = Math.round(sharesSold * issuePrice)
 
   const effectiveSalePrice =
-    customSalePrice !== undefined && !isNaN(customSalePrice)
+    customSalePrice !== undefined &&
+    Number.isFinite(customSalePrice) &&
+    customSalePrice >= 0
       ? Number(customSalePrice)
-      : application.salePrice !== undefined && application.salePrice !== null
+      : application.salePrice !== undefined &&
+          application.salePrice !== null &&
+          Number.isFinite(Number(application.salePrice))
         ? Number(application.salePrice)
         : ipo.currentPrice || ipo.listingPrice || issuePrice
 
-  const saleProceeds = Math.round(allottedShares * effectiveSalePrice)
+  const saleProceeds = Math.round(sharesSold * effectiveSalePrice)
   const grossProfit = saleProceeds - investedAmount
   const isLoss = grossProfit < 0
 
   const profitSharingPercentage =
-    account?.profitSharePercent !== undefined
-      ? Number(account.profitSharePercent)
-      : 0
+    account?.type === "my"
+      ? 0
+      : account?.profitSharePercent !== undefined &&
+          Number.isFinite(Number(account.profitSharePercent))
+        ? Number(account.profitSharePercent)
+        : 0
 
   let ownerProfitShare = 0
   let yourProfitShare = 0
@@ -97,9 +109,9 @@ export function calculateSettlement(
   const upiId = (customUpiId || bankAccount?.upiId || "").trim()
 
   let upiPayUrl: string | undefined
-  if (upiId) {
+  if (upiId && amountToSendUser > 0) {
     const note = encodeURIComponent(`${ipo.name} IPO Settlement`)
-    upiPayUrl = `upi://pay?pa=${upiId}&pn=${encodeURIComponent("IPO Settlement")}&am=${amountToSendUser}&cu=INR&tn=${note}`
+    upiPayUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent("IPO Settlement")}&am=${amountToSendUser}&cu=INR&tn=${note}`
   }
 
   return {
@@ -108,6 +120,7 @@ export function calculateSettlement(
     profitSharingPercentage,
     ipoName: ipo.name,
     allottedShares,
+    sharesSold,
     allottedLots,
     issuePrice,
     investedAmount,
@@ -150,6 +163,9 @@ export function formatWhatsAppSettlementMessage(
       ? ` (${calc.allottedLots} lot${calc.allottedLots > 1 ? "s" : ""})`
       : ""
   lines.push(`• Allotted: ${calc.allottedShares} shares${lotText}`)
+  if (calc.sharesSold < calc.allottedShares) {
+    lines.push(`• Sold in this settlement: ${calc.sharesSold} shares`)
+  }
   lines.push(`• Issue Price: ₹${calc.issuePrice}`)
   lines.push(
     `• Capital Applied: ${formatInr(calc.investedAmount)} (Paid by ${funderName})`
@@ -229,6 +245,7 @@ export interface MultiIpoSettlementItem {
   applicationId: string
   ipoName: string
   allottedShares: number
+  sharesSold?: number
   allottedLots: number
   issuePrice: number
   investedAmount: number

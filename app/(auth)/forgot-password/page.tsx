@@ -18,8 +18,10 @@ import { Spinner } from "@/components/ui/spinner"
 import { toast } from "@/components/ui/toast"
 import { useAuth } from "@/lib/firebase/auth-context"
 import { getAuthErrorMessage } from "@/lib/firebase/auth-errors"
+import { usePageTitle } from "@/hooks/use-page-title"
 
 export default function ForgotPasswordPage() {
+  usePageTitle("Reset Password")
   const { sendPasswordReset } = useAuth()
 
   const [email, setEmail] = useState("")

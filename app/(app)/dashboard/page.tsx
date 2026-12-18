@@ -1,7 +1,9 @@
 "use client"
 
+import dynamic from "next/dynamic"
 import { AlertTriangle, RefreshCw } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
 import {
   Empty,
   EmptyHeader,
@@ -10,7 +12,6 @@ import {
   EmptyDescription,
   EmptyContent,
 } from "@/components/ui/empty"
-import { DashboardCharts } from "@/components/dashboard/dashboard-charts"
 import { DashboardSkeleton } from "@/components/dashboard/dashboard-skeleton"
 import { DashboardOnboarding } from "@/components/dashboard/dashboard-onboarding"
 import { DashboardHeader } from "@/components/dashboard/dashboard-header"
@@ -21,6 +22,17 @@ import { DashboardActiveIpos } from "@/components/dashboard/dashboard-active-ipo
 import { DashboardRecentApps } from "@/components/dashboard/dashboard-recent-apps"
 import { useDashboardData } from "@/hooks/use-dashboard-data"
 import { usePageTitle } from "@/hooks/use-page-title"
+
+const DashboardCharts = dynamic(
+  () =>
+    import("@/components/dashboard/dashboard-charts").then(
+      (mod) => mod.DashboardCharts
+    ),
+  {
+    ssr: false,
+    loading: () => <Skeleton className="h-[340px] w-full rounded-none" />,
+  }
+)
 
 export default function DashboardPage() {
   usePageTitle("Dashboard")

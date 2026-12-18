@@ -13,9 +13,13 @@ const PageTitleContext = React.createContext<PageTitleContextValue | undefined>(
 
 export function PageTitleProvider({ children }: { children: React.ReactNode }) {
   const [customTitle, setCustomTitle] = React.useState<string | null>(null)
+  const value = React.useMemo(
+    () => ({ customTitle, setCustomTitle }),
+    [customTitle]
+  )
 
   return (
-    <PageTitleContext.Provider value={{ customTitle, setCustomTitle }}>
+    <PageTitleContext.Provider value={value}>
       {children}
     </PageTitleContext.Provider>
   )

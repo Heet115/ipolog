@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server"
-import { Timestamp } from "firebase/firestore"
 import { verifyServerAuth } from "@/lib/firebase/server-auth"
 import { upstoxProvider } from "@/lib/ipo"
-import { createIpo, findIpoByExternalId, getIpoById } from "@/lib/firebase/ipos"
-import { inputValueToTimestamp } from "@/lib/utils/ipo"
+import {
+  createIpoFromExternalServer,
+  findIpoByExternalIdServer,
+} from "@/lib/firebase/server-firestore"
 
 export async function POST(request: NextRequest) {
   try {
@@ -28,21 +29,32 @@ export async function POST(request: NextRequest) {
         ? body.provider.trim()
         : "upstox"
 
-    if (!externalId) {
+    if (!externalId || externalId.includes("/")) {
       return NextResponse.json(
         {
           success: false,
-          error: "External IPO ID is required.",
+          error: "Valid External IPO ID is required.",
+        },
+        { status: 400 }
+      )
+    }
+
+    if (provider !== "upstox") {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `Unsupported IPO provider "${provider}".`,
         },
         { status: 400 }
       )
     }
 
     // 3. Duplicate prevention: Check if already imported
-    const existingIpo = await findIpoByExternalId(
+    const existingIpo = await findIpoByExternalIdServer(
       user.uid,
       provider,
-      externalId
+      externalId,
+      user.token
     )
     if (existingIpo) {
       return NextResponse.json({
@@ -66,45 +78,12 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // 5. Create IPO in the user's Firestore collection
-    const openDate = externalIpo.openDate
-      ? inputValueToTimestamp(externalIpo.openDate)
-      : undefined
-    const closeDate = externalIpo.closeDate
-      ? inputValueToTimestamp(externalIpo.closeDate)
-      : undefined
-    const allotmentDate = externalIpo.allotmentDate
-      ? inputValueToTimestamp(externalIpo.allotmentDate)
-      : undefined
-    const listingDate = externalIpo.listingDate
-      ? inputValueToTimestamp(externalIpo.listingDate)
-      : undefined
-
-    const ipoId = await createIpo(user.uid, {
-      name: externalIpo.name,
-      companyName: externalIpo.companyName || "",
-      symbol: externalIpo.symbol,
-      isin: externalIpo.isin,
-      type: externalIpo.type,
-      issuePrice: externalIpo.issuePrice,
-      priceBandMin: externalIpo.priceBandMin,
-      priceBandMax: externalIpo.priceBandMax,
-      lotSize: externalIpo.lotSize,
-      issueSize: externalIpo.issueSize,
-      openDate,
-      closeDate,
-      allotmentDate,
-      listingDate,
-      listingPrice: externalIpo.listingPrice,
-      registrar: externalIpo.registrarName,
-      registrarUrl: externalIpo.registrarUrl,
-      source: "api",
-      provider: "upstox",
-      externalId: externalIpo.externalId,
-      lastSyncedAt: Timestamp.now(),
-    })
-
-    const createdIpo = await getIpoById(user.uid, ipoId)
+    // 5. Create IPO in the user's Firestore collection using their authenticated token
+    const createdIpo = await createIpoFromExternalServer(
+      user.uid,
+      externalIpo,
+      user.token
+    )
 
     return NextResponse.json({
       success: true,

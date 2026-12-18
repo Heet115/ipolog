@@ -11,6 +11,7 @@ import {
   type QueryConstraint,
 } from "firebase/firestore"
 import { db } from "@/lib/firebase/firebase"
+import { isMissingIndexError, toOptionalNumber } from "@/lib/firebase/utils"
 import type {
   Application,
   ApplicationStatus,
@@ -22,36 +23,28 @@ export function docToApplication(
   docSnap: QueryDocumentSnapshot<DocumentData>
 ): Application {
   const data = docSnap.data()
-  const amountApplied =
-    data.amountApplied != null ? Number(data.amountApplied) : 0
+  const amountApplied = toOptionalNumber(data.amountApplied) ?? 0
   return {
     id: docSnap.id,
-    userId: data.userId,
-    ipoId: data.ipoId,
-    accountId: data.accountId,
-    bankAccountId: data.bankAccountId,
+    userId: data.userId || "",
+    ipoId: data.ipoId || "",
+    accountId: data.accountId || "",
+    bankAccountId: data.bankAccountId || "",
     applicationDate: data.applicationDate,
+    applicationNumber: data.applicationNumber || undefined,
     category:
       (data.category as ApplicationCategory) ||
       (amountApplied > 0 ? inferCategoryFromAmount(amountApplied) : "retail"),
-    lotsApplied: data.lotsApplied != null ? Number(data.lotsApplied) : 1,
-    sharesApplied: data.sharesApplied != null ? Number(data.sharesApplied) : 0,
+    lotsApplied: toOptionalNumber(data.lotsApplied) ?? 1,
+    sharesApplied: toOptionalNumber(data.sharesApplied) ?? 0,
     amountApplied,
     status: (data.status as ApplicationStatus) || "pending",
-    allottedLots:
-      data.allottedLots !== undefined ? Number(data.allottedLots) : undefined,
-    allottedShares:
-      data.allottedShares !== undefined
-        ? Number(data.allottedShares)
-        : undefined,
-    listingPrice:
-      data.listingPrice !== undefined ? Number(data.listingPrice) : undefined,
-    currentPrice:
-      data.currentPrice !== undefined ? Number(data.currentPrice) : undefined,
-    sharesSold:
-      data.sharesSold !== undefined ? Number(data.sharesSold) : undefined,
-    salePrice:
-      data.salePrice !== undefined ? Number(data.salePrice) : undefined,
+    allottedLots: toOptionalNumber(data.allottedLots),
+    allottedShares: toOptionalNumber(data.allottedShares),
+    listingPrice: toOptionalNumber(data.listingPrice),
+    currentPrice: toOptionalNumber(data.currentPrice),
+    sharesSold: toOptionalNumber(data.sharesSold),
+    salePrice: toOptionalNumber(data.salePrice),
     saleDate: data.saleDate || undefined,
     settlementStatus: data.settlementStatus || undefined,
     settledAt: data.settledAt || undefined,
@@ -125,6 +118,7 @@ export async function getApplications(
     const snap = await getDocs(q)
     return snap.docs.map(docToApplication)
   } catch (err) {
+    if (!isMissingIndexError(err)) throw err
     console.warn("Fallback to base query for getApplications:", err)
     const fallbackQ = query(appsRef, orderBy("createdAt", "desc"))
     const snap = await getDocs(fallbackQ)

@@ -12,7 +12,10 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { getBankDisplayName } from "@/lib/utils/bank-helpers"
-import { CATEGORY_CONFIG } from "@/lib/calculations/categories"
+import {
+  ALL_CATEGORIES,
+  CATEGORY_CONFIG,
+} from "@/lib/calculations/categories"
 import type {
   Ipo,
   ApplicationAccount,
@@ -264,15 +267,15 @@ export function LedgerFilters({
                 <SelectItem value="all" label="All Categories">
                   All Categories
                 </SelectItem>
-                <SelectItem value="retail" label="Retail (< ₹2L)">
-                  Retail (&lt; ₹2L)
-                </SelectItem>
-                <SelectItem value="shni" label="Small HNI (₹2L - ₹10L)">
-                  Small HNI (₹2L - ₹10L)
-                </SelectItem>
-                <SelectItem value="bhni" label="Big HNI (> ₹10L)">
-                  Big HNI (&gt; ₹10L)
-                </SelectItem>
+                {ALL_CATEGORIES.map((cat) => (
+                  <SelectItem
+                    key={cat}
+                    value={cat}
+                    label={`${CATEGORY_CONFIG[cat].shortLabel} (${CATEGORY_CONFIG[cat].amountLimitText})`}
+                  >
+                    {CATEGORY_CONFIG[cat].label} ({CATEGORY_CONFIG[cat].amountLimitText})
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>

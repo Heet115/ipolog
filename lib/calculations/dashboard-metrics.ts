@@ -1,5 +1,10 @@
 import type { Application, Ipo, ApplicationAccount } from "@/types"
-import { calculateInvestment } from "./shared"
+import { toTimestampMillis } from "@/lib/utils/ipo"
+import {
+  calculateInvestment,
+  resolveAllottedShares,
+  resolveSoldShares,
+} from "./shared"
 import { calculateApplicationProfit } from "./ipo-calculations"
 
 export interface DashboardMetrics {
@@ -64,12 +69,14 @@ export function calculateDashboardMetrics(
       totalBlocked += app.amountApplied || 0
     } else if (app.status === "allotted") {
       allottedApplications++
-      const shares =
-        app.allottedShares ??
-        (app.allottedLots !== undefined && ipo
-          ? app.allottedLots * ipo.lotSize
-          : (app.sharesApplied ?? 0))
-      const sharesSold = app.sharesSold ?? 0
+      const shares = resolveAllottedShares(app, ipo?.lotSize || 1)
+      const sharesSold =
+        app.sharesSold !== undefined &&
+        app.sharesSold !== null &&
+        Number.isFinite(app.sharesSold) &&
+        app.sharesSold >= 0
+          ? app.sharesSold
+          : 0
       const unsoldShares = Math.max(0, shares - sharesSold)
 
       activeInvested += calculateInvestment(unsoldShares, issuePrice)
@@ -88,12 +95,8 @@ export function calculateDashboardMetrics(
       notAllottedApplications++
     } else if (app.status === "sold") {
       soldApplications++
-      const shares =
-        app.allottedShares ??
-        (app.allottedLots !== undefined && ipo
-          ? app.allottedLots * ipo.lotSize
-          : (app.sharesSold ?? 0))
-      const sharesSold = app.sharesSold ?? shares
+      const shares = resolveAllottedShares(app, ipo?.lotSize || 1)
+      const sharesSold = resolveSoldShares(app, shares)
       const unsoldShares = Math.max(0, shares - sharesSold)
 
       activeInvested += calculateInvestment(unsoldShares, issuePrice)
@@ -129,7 +132,7 @@ export function calculateDashboardMetrics(
     }
 
     if (!ipo.archived) {
-      const listingTime = ipo.listingDate?.toMillis?.() ?? null
+      const listingTime = toTimestampMillis(ipo.listingDate)
       if (!listingTime || now < listingTime) {
         activeIposCount++
       }

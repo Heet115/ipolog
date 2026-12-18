@@ -132,7 +132,7 @@ export function RecordSaleForm({
               <Button
                 type="button"
                 variant="outline"
-                size="icon-xs"
+                size="xs"
                 onClick={handleAllShares}
                 className="h-5 px-1.5 text-[10px]"
               >
@@ -141,7 +141,7 @@ export function RecordSaleForm({
               <Button
                 type="button"
                 variant="outline"
-                size="icon-xs"
+                size="xs"
                 onClick={handleHalfShares}
                 className="h-5 px-1.5 text-[10px]"
               >

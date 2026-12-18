@@ -214,6 +214,10 @@ export function SettlementPartnerCard({
                 onClick={() => onToggleExpand(account.id)}
                 className="size-8 text-muted-foreground hover:text-foreground"
                 title={isExpanded ? "Collapse allotments" : "View allotments"}
+                aria-label={
+                  isExpanded ? "Collapse allotments" : "View allotments"
+                }
+                aria-expanded={isExpanded}
               >
                 {isExpanded ? (
                   <ChevronUp className="size-4" />

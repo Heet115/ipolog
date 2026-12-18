@@ -1,5 +1,6 @@
 "use client"
 
+import { useMemo } from "react"
 import {
   MoreVertical,
   Edit2,
@@ -46,7 +47,8 @@ export function AccountTableView({
   onSettleAll,
   onQuickMove,
 }: AccountTableViewProps) {
-  const columns: DataTableColumn<ApplicationAccount>[] = [
+  const columns = useMemo<DataTableColumn<ApplicationAccount>[]>(
+    () => [
     {
       id: "order",
       header: "#",
@@ -348,7 +350,17 @@ export function AccountTableView({
         </DropdownMenu>
       ),
     },
-  ]
+  ],
+    [
+      accountSummaryMap,
+      hasMultipleActiveAccounts,
+      onEdit,
+      onToggleArchive,
+      onDelete,
+      onSettleAll,
+      onQuickMove,
+    ]
+  )
 
   return (
     <DataTable

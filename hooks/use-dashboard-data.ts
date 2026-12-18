@@ -191,7 +191,7 @@ export function useDashboardData() {
     applications,
     accounts,
     bankAccounts,
-    loading,
+    loading: Boolean(user) && loading,
     fetchError,
     retry,
     metrics,
