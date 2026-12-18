@@ -89,7 +89,8 @@ export function BankAccountCard({
               )}
               {summary.totalApplicationsCount > 0 && (
                 <span className="font-mono text-[10px]">
-                  • {summary.totalApplicationsCount} apps
+                  • {summary.activeApplicationsCount} active /{" "}
+                  {summary.totalApplicationsCount} total
                 </span>
               )}
             </div>
@@ -151,7 +152,7 @@ export function BankAccountCard({
         <div className="grid grid-cols-2 gap-2 border-y border-border/50 py-2.5 text-xs">
           <div>
             <span className="block text-[10px] text-muted-foreground">
-              Blocked (Active)
+              Blocked (ASBA Hold)
             </span>
             <span
               className={cn(
@@ -174,16 +175,44 @@ export function BankAccountCard({
 
         {/* Total Capital Committed */}
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/70 bg-muted/30 px-3 py-2 text-xs">
-          <span className="font-medium text-muted-foreground">
-            Total Active Funds:
-          </span>
+          <div className="flex flex-col">
+            <span className="font-medium text-muted-foreground">
+              Total Capital Committed
+            </span>
+            <span className="text-[10px] text-muted-foreground/80">
+              ASBA hold + allotted debits
+            </span>
+          </div>
           <span className="font-mono font-bold text-foreground tabular-nums">
             {formatCurrency(summary.blockedAmount + summary.investedAmount)}
           </span>
         </div>
 
+        {/* Active Blocking IPOs Context */}
+        {summary.activeApplicationsCount > 0 &&
+          summary.relatedIpos.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <span className="font-medium text-muted-foreground">IPOs:</span>
+              {summary.relatedIpos.slice(0, 2).map((ipo) => (
+                <Badge
+                  key={ipo.id}
+                  variant="outline"
+                  className="max-w-[140px] truncate px-1.5 py-0 text-[10px]"
+                  title={ipo.name}
+                >
+                  {ipo.name}
+                </Badge>
+              ))}
+              {summary.relatedIpos.length > 2 && (
+                <span className="font-mono text-[10px] text-muted-foreground">
+                  +{summary.relatedIpos.length - 2} more
+                </span>
+              )}
+            </div>
+          )}
+
         {/* ASBA Capital Limit & Utilization Strip */}
-        {hasLimit && (
+        {hasLimit ? (
           <div
             className={cn(
               "flex flex-col gap-2 rounded-xl border p-3 text-xs",
@@ -247,6 +276,21 @@ export function BankAccountCard({
                   : `${formatCurrency(bank.asbaLimit! - summary.blockedAmount)} available`}
               </span>
             </div>
+          </div>
+        ) : (
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-dashed border-border/70 bg-muted/15 px-3 py-2 text-xs">
+            <span className="text-muted-foreground">
+              No ASBA limit configured
+            </span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              onClick={onEdit}
+              className="h-6 px-2 text-[11px] font-semibold text-primary"
+            >
+              Set Limit
+            </Button>
           </div>
         )}
 

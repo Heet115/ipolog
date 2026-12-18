@@ -120,6 +120,9 @@ export function BulkSaleTable({
               </button>
             </TableHead>
             <TableHead className="h-9 text-right text-xs font-semibold tracking-wider text-muted-foreground uppercase select-none">
+              Proceeds
+            </TableHead>
+            <TableHead className="h-9 text-right text-xs font-semibold tracking-wider text-muted-foreground uppercase select-none">
               <button
                 type="button"
                 onClick={() => onToggleSort("profit")}
@@ -159,6 +162,9 @@ export function BulkSaleTable({
               gross,
               account?.type === "my" ? 0 : (account?.profitSharePercent ?? 40)
             )
+            const partnerCut = gross - your
+            const saleProceeds =
+              (state.sharesSold || 0) * (state.salePrice || 0)
 
             return (
               <TableRow
@@ -193,19 +199,24 @@ export function BulkSaleTable({
                 </TableCell>
 
                 <TableCell>
-                  <Input
-                    type="number"
-                    min={1}
-                    max={maxShares}
-                    step={1}
-                    disabled={!state.selected}
-                    value={state.sharesSold}
-                    onChange={(e) =>
-                      onUpdateRowShares(app.id, Number(e.target.value))
-                    }
-                    aria-label={`Shares sold for ${account?.name || "account"}`}
-                    className="h-7 px-1.5 font-mono text-xs"
-                  />
+                  <div className="flex flex-col gap-0.5">
+                    <Input
+                      type="number"
+                      min={1}
+                      max={maxShares}
+                      step={1}
+                      disabled={!state.selected}
+                      value={state.sharesSold}
+                      onChange={(e) =>
+                        onUpdateRowShares(app.id, Number(e.target.value))
+                      }
+                      aria-label={`Shares sold for ${account?.name || "account"}`}
+                      className="h-7 px-1.5 font-mono text-xs"
+                    />
+                    <span className="font-mono text-[10px] text-muted-foreground">
+                      of {maxShares} sh
+                    </span>
+                  </div>
                 </TableCell>
 
                 <TableCell>
@@ -223,6 +234,10 @@ export function BulkSaleTable({
                   />
                 </TableCell>
 
+                <TableCell className="text-right font-mono text-xs text-muted-foreground tabular-nums">
+                  {state.selected ? formatCurrency(saleProceeds) : "—"}
+                </TableCell>
+
                 <TableCell
                   className={`text-right text-xs font-bold ${
                     your > 0
@@ -232,7 +247,14 @@ export function BulkSaleTable({
                         : "text-muted-foreground"
                   }`}
                 >
-                  {formatCurrency(your)}
+                  <div className="flex flex-col items-end gap-0.5">
+                    <span>{formatCurrency(your)}</span>
+                    {state.selected && partnerCut > 0 && (
+                      <span className="font-mono text-[10px] font-normal text-warning-foreground">
+                        Split -{formatCurrency(partnerCut)}
+                      </span>
+                    )}
+                  </div>
                 </TableCell>
               </TableRow>
             )

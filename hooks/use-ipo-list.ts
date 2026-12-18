@@ -4,6 +4,10 @@ import { useState, useMemo, useCallback } from "react"
 import { useLocalStorage } from "@/hooks/use-local-storage"
 import { toast } from "@/components/ui/toast"
 import { archiveIpo, deleteIpo } from "@/lib/firebase/ipos"
+import {
+  calculateIpoMoneySummary,
+  type IpoMoneySummary,
+} from "@/lib/calculations/financials"
 import { getIpoStatus } from "@/lib/utils/ipo"
 import type {
   Ipo,
@@ -40,14 +44,23 @@ export function useIpoList({
   const [ipoToDelete, setIpoToDelete] = useState<Ipo | null>(null)
   const [deleting, setDeleting] = useState(false)
 
-  // Map application counts per IPO
-  const appCountMap = useMemo(() => {
-    const map = new Map<string, number>()
+  // Group applications & compute money summary per IPO
+  const { appCountMap, ipoSummaryMap } = useMemo(() => {
+    const appsByIpo = new Map<string, Application[]>()
+    const counts = new Map<string, number>()
     for (const app of applications) {
-      map.set(app.ipoId, (map.get(app.ipoId) || 0) + 1)
+      counts.set(app.ipoId, (counts.get(app.ipoId) || 0) + 1)
+      const arr = appsByIpo.get(app.ipoId) || []
+      arr.push(app)
+      appsByIpo.set(app.ipoId, arr)
     }
-    return map
-  }, [applications])
+    const summaries = new Map<string, IpoMoneySummary>()
+    for (const ipo of ipos) {
+      const ipoApps = appsByIpo.get(ipo.id) || []
+      summaries.set(ipo.id, calculateIpoMoneySummary(ipoApps, ipo.issuePrice))
+    }
+    return { appCountMap: counts, ipoSummaryMap: summaries }
+  }, [applications, ipos])
 
   const filteredIpos = useMemo(() => {
     return ipos.filter((ipo) => {
@@ -75,6 +88,8 @@ export function useIpoList({
         return (
           ipo.name.toLowerCase().includes(q) ||
           (ipo.companyName && ipo.companyName.toLowerCase().includes(q)) ||
+          (ipo.symbol && ipo.symbol.toLowerCase().includes(q)) ||
+          (ipo.isin && ipo.isin.toLowerCase().includes(q)) ||
           (ipo.notes && ipo.notes.toLowerCase().includes(q))
         )
       }
@@ -219,6 +234,7 @@ export function useIpoList({
     setIpoToDelete,
     deleting,
     appCountMap,
+    ipoSummaryMap,
     filteredIpos,
     sortedIpos,
     statusCounts,

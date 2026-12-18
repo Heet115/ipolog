@@ -28,6 +28,7 @@ export default function DashboardPage() {
     metrics,
     ipoMap,
     accountMap,
+    bankMap,
     receivables,
     activeIpos,
     openIpos,
@@ -87,6 +88,7 @@ export default function DashboardPage() {
       <DashboardCommandCenter
         metrics={metrics}
         activeIposCount={activeIpos.length}
+        totalAsbaLimit={totalAsbaLimit}
       />
 
       <DashboardActionQueue
@@ -117,6 +119,7 @@ export default function DashboardPage() {
             soldApps={soldApps}
             ipoMap={ipoMap}
             accountMap={accountMap}
+            bankMap={bankMap}
           />
         </div>
 

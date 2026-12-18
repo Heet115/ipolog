@@ -15,7 +15,6 @@ export function DashboardSkeleton() {
           <Skeleton className="h-4 w-80 max-w-full rounded-md" />
         </div>
         <div className="flex items-center gap-2.5">
-          <Skeleton className="h-9 w-24 rounded-lg" />
           <Skeleton className="h-9 w-36 rounded-lg" />
         </div>
       </div>

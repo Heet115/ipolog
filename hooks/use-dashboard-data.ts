@@ -85,6 +85,10 @@ export function useDashboardData() {
     () => new Map(accounts.map((a) => [a.id, a])),
     [accounts]
   )
+  const bankMap = useMemo(
+    () => new Map(bankAccounts.map((b) => [b.id, b])),
+    [bankAccounts]
+  )
   const receivables = useMemo(
     () => calculateReceivablesSummary(applications, ipoMap, accountMap),
     [applications, ipoMap, accountMap]
@@ -197,6 +201,7 @@ export function useDashboardData() {
     metrics,
     ipoMap,
     accountMap,
+    bankMap,
     receivables,
     activeIpos,
     openIpos,

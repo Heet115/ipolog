@@ -99,6 +99,14 @@ export function getApplicationTableColumns({
                 {formatDate(app.applicationDate)}
               </span>
             )}
+            {app.notes && (
+              <span
+                className="block truncate text-[10px] text-muted-foreground/85 italic"
+                title={app.notes}
+              >
+                {app.notes}
+              </span>
+            )}
           </div>
         )
       },
@@ -204,6 +212,7 @@ export function getApplicationTableColumns({
               ? app.allottedShares
               : (app.allottedLots || 0) * ipo.lotSize
           const currPrice = ipo.currentPrice || ipo.listingPrice
+          const profit = calculateApplicationProfit(app, ipo, account)
           return (
             <div className="flex flex-col items-end gap-0.5">
               <span className="text-xs font-semibold text-foreground">
@@ -212,8 +221,18 @@ export function getApplicationTableColumns({
                   ? ` (${app.allottedLots} lot${app.allottedLots > 1 ? "s" : ""})`
                   : ""}
               </span>
+              {profit.hasUnrealized && (
+                <div className="flex items-center gap-1">
+                  <span className="text-[10px] text-muted-foreground">MTM</span>
+                  <GainText
+                    value={profit.unrealizedYourProfit}
+                    showSign
+                    className="text-xs font-semibold"
+                  />
+                </div>
+              )}
               {currPrice != null && currPrice > 0 && (
-                <span className="font-mono text-[10px] font-semibold text-success">
+                <span className="font-mono text-[10px] text-muted-foreground">
                   CMP: {formatCurrency(currPrice)}
                 </span>
               )}
@@ -225,6 +244,14 @@ export function getApplicationTableColumns({
           const profit = calculateApplicationProfit(app, ipo, account)
           const isOtherAccount = account?.type === "other"
           const isSettled = app.settlementStatus === "settled"
+          const allottedTotal =
+            app.allottedShares !== undefined && app.allottedShares >= 0
+              ? app.allottedShares
+              : (app.allottedLots || 0) * ipo.lotSize
+          const unsoldRemaining = Math.max(
+            0,
+            allottedTotal - (app.sharesSold || 0)
+          )
 
           return (
             <div className="flex flex-col items-end gap-1">
@@ -233,6 +260,18 @@ export function getApplicationTableColumns({
                 showSign
                 className="text-xs font-semibold"
               />
+              {app.sharesSold && app.salePrice ? (
+                <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
+                  {app.sharesSold} sh @ {formatCurrency(app.salePrice)}
+                </span>
+              ) : null}
+              {profit.hasUnrealized && unsoldRemaining > 0 && (
+                <span className="font-mono text-[10px] text-primary tabular-nums">
+                  +{unsoldRemaining} sh MTM{" "}
+                  {profit.unrealizedYourProfit >= 0 ? "+" : ""}
+                  {formatCurrency(profit.unrealizedYourProfit)}
+                </span>
+              )}
               {profit.realizedProfitShared > 0 && (
                 <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
                   Shared: {formatCurrency(profit.realizedProfitShared)}

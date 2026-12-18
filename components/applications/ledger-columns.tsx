@@ -275,22 +275,43 @@ export function getLedgerColumns({
         }
 
         const profit = calculateApplicationProfit(app, ipo, account)
+        const isPartner = account.type === "other"
+        const isSettled = app.settlementStatus === "settled"
 
         if (profit.hasRealized) {
           const isProfitable = profit.realizedYourProfit >= 0
           return (
             <div className="flex flex-col gap-0.5">
-              <span
-                className={`font-mono text-xs font-bold ${
-                  isProfitable ? "text-success" : "text-destructive"
-                }`}
-              >
-                {isProfitable ? "+" : ""}
-                {formatCurrency(profit.realizedYourProfit)}
-              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span
+                  className={`font-mono text-xs font-bold ${
+                    isProfitable ? "text-success" : "text-destructive"
+                  }`}
+                >
+                  {isProfitable ? "+" : ""}
+                  {formatCurrency(profit.realizedYourProfit)}
+                </span>
+                {isPartner && (
+                  <Badge
+                    variant={isSettled ? "success" : "warning"}
+                    className="h-4 px-1.5 text-[9px]"
+                  >
+                    {isSettled ? "Settled" : "Pending"}
+                  </Badge>
+                )}
+              </div>
               <span className="font-mono text-[10px] text-muted-foreground">
-                Net (Gross: {formatCurrency(profit.realizedGrossProfit)})
+                Gross {formatCurrency(profit.realizedGrossProfit)}
+                {app.sharesSold && app.salePrice
+                  ? ` · ${app.sharesSold}sh @ ${formatCurrency(app.salePrice)}`
+                  : ""}
               </span>
+              {profit.hasUnrealized && (
+                <span className="font-mono text-[10px] text-primary">
+                  Open MTM {profit.unrealizedYourProfit >= 0 ? "+" : ""}
+                  {formatCurrency(profit.unrealizedYourProfit)}
+                </span>
+              )}
             </div>
           )
         }
@@ -301,12 +322,28 @@ export function getLedgerColumns({
             (app.allottedLots !== undefined
               ? app.allottedLots * (ipo?.lotSize || 1)
               : 0)
+          const cmp = ipo.currentPrice || ipo.listingPrice
           return (
-            <span className="font-mono text-[10px] text-muted-foreground">
-              {app.allottedLots && app.allottedLots > 0
-                ? `${app.allottedLots} lot${app.allottedLots === 1 ? "" : "s"} held`
-                : `${shares} sh held`}
-            </span>
+            <div className="flex flex-col gap-0.5">
+              {profit.hasUnrealized ? (
+                <span
+                  className={`font-mono text-xs font-bold ${
+                    profit.unrealizedYourProfit >= 0
+                      ? "text-success"
+                      : "text-destructive"
+                  }`}
+                >
+                  MTM {profit.unrealizedYourProfit >= 0 ? "+" : ""}
+                  {formatCurrency(profit.unrealizedYourProfit)}
+                </span>
+              ) : null}
+              <span className="font-mono text-[10px] text-muted-foreground">
+                {app.allottedLots && app.allottedLots > 0
+                  ? `${app.allottedLots} lot${app.allottedLots === 1 ? "" : "s"} held`
+                  : `${shares} sh held`}
+                {cmp ? ` · CMP ${formatCurrency(cmp)}` : ""}
+              </span>
+            </div>
           )
         }
 
@@ -337,9 +374,19 @@ export function getLedgerColumns({
         return timeA - timeB
       },
       cell: (app) => (
-        <span className="font-mono text-[11px] whitespace-nowrap text-muted-foreground">
-          {formatDate(app.applicationDate)}
-        </span>
+        <div className="flex flex-col gap-0.5">
+          <span className="font-mono text-[11px] whitespace-nowrap text-muted-foreground">
+            {formatDate(app.applicationDate)}
+          </span>
+          {app.notes && (
+            <span
+              className="max-w-[130px] truncate text-[10px] text-muted-foreground/85 italic"
+              title={app.notes}
+            >
+              {app.notes}
+            </span>
+          )}
+        </div>
       ),
     },
     {

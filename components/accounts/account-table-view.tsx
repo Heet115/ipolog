@@ -115,6 +115,37 @@ export function AccountTableView({
         ),
       },
       {
+        id: "appsHit",
+        header: "Apps / Hit Rate",
+        align: "center",
+        sortable: true,
+        sortFn: (a, b) => {
+          const sumA = accountSummaryMap.get(a.id)?.totalApplications || 0
+          const sumB = accountSummaryMap.get(b.id)?.totalApplications || 0
+          return sumA - sumB
+        },
+        cell: (account) => {
+          const summary = accountSummaryMap.get(account.id)
+          if (!summary || summary.totalApplications === 0) {
+            return (
+              <span className="font-mono text-xs text-muted-foreground">0</span>
+            )
+          }
+          return (
+            <div className="flex flex-col items-center gap-0.5 font-mono tabular-nums">
+              <span className="text-xs font-semibold text-foreground">
+                {summary.totalApplications} apps
+              </span>
+              <span className="text-[10px] text-muted-foreground">
+                {summary.hitRatePercent !== null
+                  ? `${summary.hitRatePercent}% hit (${summary.allottedCount + summary.soldCount})`
+                  : `${summary.pendingCount} pending`}
+              </span>
+            </div>
+          )
+        },
+      },
+      {
         id: "totalApplied",
         header: "Total Applied",
         align: "right",
@@ -127,9 +158,16 @@ export function AccountTableView({
         cell: (account) => {
           const summary = accountSummaryMap.get(account.id)
           return (
-            <span className="font-mono text-xs font-semibold text-foreground">
-              {formatCurrency(summary?.totalApplied || 0)}
-            </span>
+            <div className="flex flex-col items-end gap-0.5 font-mono tabular-nums">
+              <span className="text-xs font-semibold text-foreground">
+                {formatCurrency(summary?.totalApplied || 0)}
+              </span>
+              {(summary?.blockedAmount || 0) > 0 && (
+                <span className="text-[10px] text-warning-foreground">
+                  {formatCurrency(summary!.blockedAmount)} blocked
+                </span>
+              )}
+            </div>
           )
         },
       },
@@ -165,19 +203,33 @@ export function AccountTableView({
         cell: (account) => {
           const summary = accountSummaryMap.get(account.id)
           const yourProfit = summary?.totalRealizedYourProfit || 0
+          const mtmProfit = summary?.unrealizedYourProfit || 0
           const isPos = yourProfit > 0
           return (
-            <span
-              className={`font-mono text-xs font-bold ${
-                isPos
-                  ? "text-success"
-                  : yourProfit < 0
-                    ? "text-destructive"
-                    : "text-muted-foreground"
-              }`}
-            >
-              {formatCurrency(yourProfit)}
-            </span>
+            <div className="flex flex-col items-end gap-0.5 font-mono tabular-nums">
+              <span
+                className={`text-xs font-bold ${
+                  isPos
+                    ? "text-success"
+                    : yourProfit < 0
+                      ? "text-destructive"
+                      : "text-muted-foreground"
+                }`}
+              >
+                {yourProfit > 0 ? "+" : ""}
+                {formatCurrency(yourProfit)}
+              </span>
+              {mtmProfit !== 0 && (
+                <span
+                  className={`text-[10px] font-medium ${
+                    mtmProfit > 0 ? "text-success" : "text-destructive"
+                  }`}
+                >
+                  MTM {mtmProfit > 0 ? "+" : ""}
+                  {formatCurrency(mtmProfit)}
+                </span>
+              )}
+            </div>
           )
         },
       },
@@ -377,10 +429,14 @@ export function AccountTableView({
       renderMobileCard={(account) => {
         const summary = accountSummaryMap.get(account.id) || {
           totalApplied: 0,
+          blockedAmount: 0,
           totalInvested: 0,
           totalRealizedYourProfit: 0,
           totalRealizedProfitShared: 0,
           totalRealizedGrossProfit: 0,
+          unrealizedGrossProfit: 0,
+          unrealizedYourProfit: 0,
+          hitRatePercent: null,
           totalApplications: 0,
           pendingCount: 0,
           allottedCount: 0,

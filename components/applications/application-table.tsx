@@ -419,22 +419,55 @@ export function ApplicationTable({
                     Outcome
                   </span>
                   {app.status === "sold" ? (
-                    <GainText
-                      value={profit.realizedYourProfit}
-                      showSign
-                      className="text-xs font-semibold"
-                    />
+                    <div className="flex flex-col items-end gap-0.5">
+                      <GainText
+                        value={profit.realizedYourProfit}
+                        showSign
+                        className="text-xs font-semibold"
+                      />
+                      {app.sharesSold && app.salePrice ? (
+                        <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
+                          {app.sharesSold}sh @ {formatCurrency(app.salePrice)}
+                        </span>
+                      ) : null}
+                      {profit.realizedProfitShared > 0 && (
+                        <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
+                          Shared {formatCurrency(profit.realizedProfitShared)}
+                        </span>
+                      )}
+                      {account?.type === "other" && (
+                        <Badge
+                          variant={isSettled ? "success" : "warning"}
+                          className="h-4 px-1.5 text-[9px]"
+                        >
+                          {isSettled ? "Settled" : "Pending"}
+                        </Badge>
+                      )}
+                    </div>
                   ) : app.status === "allotted" ? (
-                    <span className="font-mono font-semibold text-success tabular-nums">
-                      {app.allottedShares ??
-                        (app.allottedLots || 0) * ipo.lotSize}{" "}
-                      sh
-                    </span>
+                    <div className="flex flex-col items-end gap-0.5">
+                      <span className="font-mono font-semibold text-success tabular-nums">
+                        {app.allottedShares ??
+                          (app.allottedLots || 0) * ipo.lotSize}{" "}
+                        sh
+                      </span>
+                      {profit.hasUnrealized && (
+                        <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
+                          MTM {profit.unrealizedYourProfit >= 0 ? "+" : ""}
+                          {formatCurrency(profit.unrealizedYourProfit)}
+                        </span>
+                      )}
+                    </div>
                   ) : (
                     <span className="font-mono text-muted-foreground">—</span>
                   )}
                 </div>
               </div>
+              {app.notes && (
+                <p className="truncate text-[11px] text-muted-foreground italic">
+                  Note: {app.notes}
+                </p>
+              )}
             </div>
           )
         }}

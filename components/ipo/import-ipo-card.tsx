@@ -7,7 +7,7 @@ import {
   Building2,
   TrendingUp,
   TrendingDown,
-  Download,
+  DownloadCloud,
   FileSpreadsheet,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -183,7 +183,7 @@ export function ImportIpoCard({
                 </>
               ) : (
                 <>
-                  <Download data-icon="inline-start" />
+                  <DownloadCloud data-icon="inline-start" />
                   Import IPO
                 </>
               )}

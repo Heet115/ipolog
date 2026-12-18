@@ -56,6 +56,7 @@ export function IpoList({
     setIpoToDelete,
     deleting,
     appCountMap,
+    ipoSummaryMap,
     filteredIpos,
     sortedIpos,
     statusCounts,
@@ -109,6 +110,7 @@ export function IpoList({
         <IpoTableView
           ipos={sortedIpos}
           appCountMap={appCountMap}
+          ipoSummaryMap={ipoSummaryMap}
           onEdit={onEdit}
           onToggleArchive={handleToggleArchive}
           onDelete={(ipo) => setIpoToDelete(ipo)}
@@ -120,6 +122,7 @@ export function IpoList({
               key={ipo.id}
               ipo={ipo}
               appCount={appCountMap.get(ipo.id) || 0}
+              summary={ipoSummaryMap.get(ipo.id)}
               onEdit={() => onEdit(ipo)}
               onToggleArchive={() => handleToggleArchive(ipo)}
               onDelete={() => setIpoToDelete(ipo)}

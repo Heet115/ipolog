@@ -89,8 +89,11 @@ export function AccountCard({
               </Badge>
               {summary.totalApplications > 0 && (
                 <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-                  {summary.totalApplications} apps (
-                  {summary.allottedCount + summary.soldCount} allotted)
+                  {summary.totalApplications} apps ·{" "}
+                  {summary.allottedCount + summary.soldCount} allotted
+                  {summary.hitRatePercent !== null
+                    ? ` (${summary.hitRatePercent}% hit)`
+                    : ""}
                 </span>
               )}
             </div>
@@ -167,20 +170,34 @@ export function AccountCard({
         </div>
 
         {/* Money Metrics Strip */}
-        <div className="grid grid-cols-2 gap-2 border-y border-border/50 py-2.5 text-xs">
+        <div className="grid min-w-0 grid-cols-2 gap-2 border-y border-border/50 py-2.5 text-xs sm:grid-cols-3 [&>*]:min-w-0">
           <div>
             <span className="block text-[10px] text-muted-foreground">
               Total Applied
             </span>
-            <span className="font-mono font-bold text-foreground">
+            <span className="block truncate font-mono font-bold text-foreground tabular-nums">
               {formatCurrency(summary.totalApplied)}
             </span>
           </div>
           <div>
             <span className="block text-[10px] text-muted-foreground">
-              Invested (Allotted)
+              Blocked ({summary.pendingCount}p)
             </span>
-            <span className="font-mono font-bold text-foreground">
+            <span
+              className={`block truncate font-mono font-bold tabular-nums ${
+                summary.blockedAmount > 0
+                  ? "text-warning-foreground"
+                  : "text-muted-foreground"
+              }`}
+            >
+              {formatCurrency(summary.blockedAmount)}
+            </span>
+          </div>
+          <div className="col-span-2 sm:col-span-1">
+            <span className="block text-[10px] text-muted-foreground">
+              Invested
+            </span>
+            <span className="block truncate font-mono font-bold text-foreground tabular-nums">
               {formatCurrency(summary.totalInvested)}
             </span>
           </div>
@@ -205,6 +222,24 @@ export function AccountCard({
               {formatCurrency(summary.totalRealizedYourProfit)}
             </span>
           </div>
+
+          {summary.unrealizedYourProfit !== 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 border-t border-border/50 pt-1.5 font-mono text-[11px] tabular-nums">
+              <span className="font-sans text-muted-foreground">
+                Open MTM Profit (Yours):
+              </span>
+              <span
+                className={
+                  summary.unrealizedYourProfit > 0
+                    ? "font-semibold text-success"
+                    : "font-semibold text-destructive"
+                }
+              >
+                {summary.unrealizedYourProfit > 0 ? "+" : ""}
+                {formatCurrency(summary.unrealizedYourProfit)}
+              </span>
+            </div>
+          )}
 
           {!isMy && (
             <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 border-t border-border/50 pt-1.5 font-mono text-[11px] text-muted-foreground tabular-nums">

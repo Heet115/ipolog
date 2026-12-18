@@ -24,6 +24,7 @@ export interface AccountReceivableItem {
   yourProfitShare: number
   amountToSendUser: number
   settlementStatus: "pending" | "settled"
+  saleDate?: Timestamp | null
   settledAt?: Timestamp | null
   application?: Application
 }
@@ -31,10 +32,13 @@ export interface AccountReceivableItem {
 export interface PartnerAccountReceivables {
   account: ApplicationAccount
   pendingAmount: number
+  pendingPrincipal: number
   pendingProfit: number
   settledAmount: number
   unsettledCount: number
   settledCount: number
+  activeHoldingsCount: number
+  pendingBidsCount: number
   applications: AccountReceivableItem[]
 }
 
@@ -66,18 +70,7 @@ export function calculateReceivablesSummary(
   let settledCount = 0
 
   const items: AccountReceivableItem[] = []
-  const byAccount = new Map<
-    string,
-    {
-      account: ApplicationAccount
-      pendingAmount: number
-      pendingProfit: number
-      settledAmount: number
-      unsettledCount: number
-      settledCount: number
-      applications: AccountReceivableItem[]
-    }
-  >()
+  const byAccount = new Map<string, PartnerAccountReceivables>()
 
   const pendingAccountsSet = new Set<string>()
 
@@ -128,6 +121,7 @@ export function calculateReceivablesSummary(
       yourProfitShare,
       amountToSendUser,
       settlementStatus: isSettled ? "settled" : "pending",
+      saleDate: app.saleDate ?? null,
       settledAt: app.settledAt,
       application: app,
     }
@@ -147,10 +141,13 @@ export function calculateReceivablesSummary(
     const accEntry = byAccount.get(account.id) || {
       account,
       pendingAmount: 0,
+      pendingPrincipal: 0,
       pendingProfit: 0,
       settledAmount: 0,
       unsettledCount: 0,
       settledCount: 0,
+      activeHoldingsCount: 0,
+      pendingBidsCount: 0,
       applications: [],
     }
 
@@ -161,9 +158,20 @@ export function calculateReceivablesSummary(
     } else {
       accEntry.unsettledCount++
       accEntry.pendingAmount += amountToSendUser
+      accEntry.pendingPrincipal += investedAmount
       accEntry.pendingProfit += yourProfitShare
     }
     byAccount.set(account.id, accEntry)
+  }
+
+  for (const app of applications) {
+    const entry = byAccount.get(app.accountId)
+    if (!entry) continue
+    if (app.status === "allotted") {
+      entry.activeHoldingsCount++
+    } else if (app.status === "pending") {
+      entry.pendingBidsCount++
+    }
   }
 
   return {
@@ -186,10 +194,14 @@ export interface AccountMoneySummary {
   notAllottedCount: number
   soldCount: number
   totalApplied: number
+  blockedAmount: number
   totalInvested: number
   totalRealizedGrossProfit: number
   totalRealizedProfitShared: number
   totalRealizedYourProfit: number
+  unrealizedGrossProfit: number
+  unrealizedYourProfit: number
+  hitRatePercent: number | null
   pendingReceivables: number
   unsettledSoldApplicationsCount: number
 }
@@ -209,11 +221,14 @@ export function calculateAccountMoneySummary(
   let notAllottedCount = 0
   let soldCount = 0
   let totalApplied = 0
+  let blockedAmount = 0
   let totalInvested = 0
 
   let totalRealizedGrossProfit = 0
   let totalRealizedProfitShared = 0
   let totalRealizedYourProfit = 0
+  let unrealizedGrossProfit = 0
+  let unrealizedYourProfit = 0
 
   let pendingReceivables = 0
   let unsettledSoldApplicationsCount = 0
@@ -229,10 +244,16 @@ export function calculateAccountMoneySummary(
 
     if (app.status === "pending") {
       pendingCount++
+      blockedAmount += app.amountApplied || 0
     } else if (app.status === "allotted") {
       allottedCount++
       const shares = resolveAllottedShares(app, ipo?.lotSize || 1)
       totalInvested += calculateInvestment(shares, issuePrice)
+      if (ipo) {
+        const profit = calculateApplicationProfit(app, ipo, account)
+        unrealizedGrossProfit += profit.unrealizedGrossProfit
+        unrealizedYourProfit += profit.unrealizedYourProfit
+      }
     } else if (app.status === "not_allotted") {
       notAllottedCount++
     } else if (app.status === "sold") {
@@ -246,6 +267,8 @@ export function calculateAccountMoneySummary(
         totalRealizedGrossProfit += profit.realizedGrossProfit
         totalRealizedProfitShared += profit.realizedProfitShared
         totalRealizedYourProfit += profit.realizedYourProfit
+        unrealizedGrossProfit += profit.unrealizedGrossProfit
+        unrealizedYourProfit += profit.unrealizedYourProfit
 
         if (account?.type === "other") {
           const isSettled = app.settlementStatus === "settled"
@@ -272,6 +295,12 @@ export function calculateAccountMoneySummary(
     }
   }
 
+  const decidedCount = allottedCount + soldCount + notAllottedCount
+  const hitRatePercent =
+    decidedCount > 0
+      ? Math.round(((allottedCount + soldCount) / decidedCount) * 100)
+      : null
+
   return {
     totalApplications,
     pendingCount,
@@ -279,10 +308,14 @@ export function calculateAccountMoneySummary(
     notAllottedCount,
     soldCount,
     totalApplied,
+    blockedAmount,
     totalInvested,
     totalRealizedGrossProfit,
     totalRealizedProfitShared,
     totalRealizedYourProfit,
+    unrealizedGrossProfit,
+    unrealizedYourProfit,
+    hitRatePercent,
     pendingReceivables,
     unsettledSoldApplicationsCount,
   }

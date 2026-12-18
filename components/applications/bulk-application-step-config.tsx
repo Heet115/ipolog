@@ -188,7 +188,14 @@ export function BulkApplicationStepConfig({
             <SelectContent>
               {activeBankAccounts.map((b) => (
                 <SelectItem key={b.id} value={b.id}>
-                  {formatBankAccount(b)}
+                  <div className="flex items-center justify-between gap-2">
+                    <span>{formatBankAccount(b)}</span>
+                    {b.asbaLimit ? (
+                      <span className="font-mono text-[10px] text-muted-foreground">
+                        {formatCurrency(b.asbaLimit)}
+                      </span>
+                    ) : null}
+                  </div>
                 </SelectItem>
               ))}
             </SelectContent>
@@ -533,11 +540,8 @@ export function BulkApplicationStepConfig({
                         className="h-7 w-16 px-1.5 text-center text-xs font-bold"
                       />
                       {!validation.isValid && (
-                        <span
-                          className="max-w-[80px] truncate text-[9px] font-medium text-destructive"
-                          title={validation.warning}
-                        >
-                          ⚠️ Out of range
+                        <span className="mt-1 max-w-[150px] text-center text-[10px] leading-tight font-medium text-destructive">
+                          {validation.warning || "Out of category range"}
                         </span>
                       )}
                     </div>

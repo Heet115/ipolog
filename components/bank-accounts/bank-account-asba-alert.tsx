@@ -27,7 +27,10 @@ export function BankAccountAsbaAlert({ warnings }: BankAccountAsbaAlertProps) {
       </div>
       <div className="flex flex-col gap-1.5 sm:pl-6">
         {warnings.map((w) => (
-          <div key={w.bankId} className="flex min-w-0 flex-wrap items-center gap-2">
+          <div
+            key={w.bankId}
+            className="flex min-w-0 flex-wrap items-center gap-2"
+          >
             <span className="font-semibold text-foreground">
               {w.nickname ? `${w.bankName} (${w.nickname})` : w.bankName}:
             </span>

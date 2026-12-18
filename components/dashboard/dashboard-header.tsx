@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { DownloadCloud, Plus } from "lucide-react"
+import { DownloadCloud } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { getGreeting } from "@/lib/utils/greeting"
@@ -49,16 +49,6 @@ export function DashboardHeader({
       </div>
 
       <div className="flex flex-wrap items-center gap-2.5">
-        <Button
-          variant="outline"
-          size="sm"
-          nativeButton={false}
-          render={<Link href="/ipos" />}
-          className="h-9 rounded-lg"
-        >
-          <Plus data-icon="inline-start" />
-          New IPO
-        </Button>
         <Button
           size="sm"
           nativeButton={false}

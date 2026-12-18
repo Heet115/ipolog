@@ -155,7 +155,7 @@ function CommandIconFrame({
     <span
       data-slot="command-icon-frame"
       className={cn(
-        "flex size-8 shrink-0 items-center justify-center rounded-lg border transition-colors motion-reduce:transition-none group-data-[selected=true]/command-item:border-primary/30 group-data-[selected=true]/command-item:bg-primary/15 group-data-[selected=true]/command-item:text-primary",
+        "flex size-8 shrink-0 items-center justify-center rounded-lg border transition-colors group-data-[selected=true]/command-item:border-primary/30 group-data-[selected=true]/command-item:bg-primary/15 group-data-[selected=true]/command-item:text-primary motion-reduce:transition-none",
         accent
           ? "border-primary/20 bg-primary/10 text-primary"
           : "border-border/70 bg-muted/50 text-muted-foreground"
@@ -321,8 +321,7 @@ export function CommandPalette() {
       const primaryName = ipo.name || ipo.companyName
       const status = getIpoStatus(ipo)
       const baseValue =
-        `ipo ${primaryName} ${ipo.companyName || ""} ${ipo.symbol || ""} ${status.label}`
-          .trim()
+        `ipo ${primaryName} ${ipo.companyName || ""} ${ipo.symbol || ""} ${status.label}`.trim()
       const count = seen.get(baseValue) ?? 0
       seen.set(baseValue, count + 1)
       const value = count > 0 ? `${baseValue} ${count + 1}` : baseValue
@@ -334,8 +333,7 @@ export function CommandPalette() {
     const seen = new Map<string, number>()
     return banks.map((bank) => {
       const baseValue =
-        `bank ${bank.bankName} ${bank.nickname || ""} ${bank.last4 || ""} ${bank.upiId || ""}`
-          .trim()
+        `bank ${bank.bankName} ${bank.nickname || ""} ${bank.last4 || ""} ${bank.upiId || ""}`.trim()
       const count = seen.get(baseValue) ?? 0
       seen.set(baseValue, count + 1)
       const value = count > 0 ? `${baseValue} ${count + 1}` : baseValue

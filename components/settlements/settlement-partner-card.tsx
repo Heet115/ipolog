@@ -14,7 +14,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { formatCurrency } from "@/lib/utils/ipo"
+import { formatCurrency, formatDate } from "@/lib/utils/ipo"
 import { cn } from "@/lib/utils"
 import type {
   AccountReceivableItem,
@@ -47,8 +47,12 @@ export function SettlementPartnerCard({
   const {
     account,
     pendingAmount,
+    pendingPrincipal,
+    pendingProfit,
     settledAmount,
     unsettledCount,
+    activeHoldingsCount,
+    pendingBidsCount,
     applications: appItems,
   } = entry
   const isFullySettled = unsettledCount === 0
@@ -117,11 +121,28 @@ export function SettlementPartnerCard({
                   </div>
                 )}
                 <div className="flex items-center gap-1">
-                  <span>Total Allotments:</span>
+                  <span>Exits:</span>
                   <span className="font-mono font-semibold text-foreground">
                     {appItems.length}
                   </span>
                 </div>
+                {activeHoldingsCount > 0 && (
+                  <Badge
+                    variant="outline"
+                    className="px-1.5 py-0 font-mono text-[10px]"
+                  >
+                    {activeHoldingsCount} holding
+                  </Badge>
+                )}
+                {pendingBidsCount > 0 && (
+                  <Badge
+                    variant="outline"
+                    className="px-1.5 py-0 font-mono text-[10px]"
+                  >
+                    {pendingBidsCount} pending bid
+                    {pendingBidsCount === 1 ? "" : "s"}
+                  </Badge>
+                )}
               </div>
             </div>
           </div>
@@ -149,6 +170,13 @@ export function SettlementPartnerCard({
                   </span>
                 )}
               </div>
+              {!isFullySettled && (
+                <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
+                  Principal {formatCurrency(pendingPrincipal)} · Net Profit{" "}
+                  {pendingProfit >= 0 ? "+" : ""}
+                  {formatCurrency(pendingProfit)}
+                </span>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -225,14 +253,16 @@ export function SettlementPartnerCard({
             </div>
 
             <div className="w-full max-w-full min-w-0 overflow-x-auto rounded-xl border border-border/80 bg-background/60">
-              <table className="w-full min-w-[660px] text-left text-xs whitespace-nowrap">
+              <table className="w-full min-w-[780px] text-left text-xs whitespace-nowrap">
                 <thead className="border-b border-border/70 bg-muted/30 text-[11px] font-semibold text-muted-foreground uppercase">
                   <tr>
                     <th className="p-2.5">IPO</th>
                     <th className="p-2.5 text-right">Shares</th>
+                    <th className="p-2.5 text-right">Sale Price</th>
+                    <th className="p-2.5 text-right">Exit Date</th>
                     <th className="p-2.5 text-right">Applied</th>
                     <th className="p-2.5 text-right">Proceeds</th>
-                    <th className="p-2.5 text-right">Gross P&L</th>
+                    <th className="p-2.5 text-right">Gross P&amp;L</th>
                     <th className="p-2.5 text-right">Partner Share</th>
                     <th className="p-2.5 text-right">Transfer</th>
                     <th className="p-2.5 text-center">Status</th>
@@ -268,6 +298,12 @@ export function SettlementPartnerCard({
                             ? ` (${item.allottedLots}L)`
                             : " sh"}
                         </td>
+                        <td className="p-2.5 text-right text-foreground">
+                          {formatCurrency(item.salePrice)}
+                        </td>
+                        <td className="p-2.5 text-right text-muted-foreground">
+                          {item.saleDate ? formatDate(item.saleDate) : "—"}
+                        </td>
                         <td className="p-2.5 text-right text-muted-foreground">
                           {formatCurrency(item.investedAmount)}
                         </td>
@@ -292,12 +328,19 @@ export function SettlementPartnerCard({
                           {formatCurrency(item.amountToSendUser)}
                         </td>
                         <td className="p-2.5 text-center">
-                          <Badge
-                            variant={isItemSettled ? "success" : "warning"}
-                            className="px-1.5 py-0 text-[9px] uppercase"
-                          >
-                            {isItemSettled ? "Settled" : "Pending"}
-                          </Badge>
+                          <div className="flex flex-col items-center gap-0.5">
+                            <Badge
+                              variant={isItemSettled ? "success" : "warning"}
+                              className="px-1.5 py-0 text-[9px] uppercase"
+                            >
+                              {isItemSettled ? "Settled" : "Pending"}
+                            </Badge>
+                            {isItemSettled && item.settledAt && (
+                              <span className="font-mono text-[9px] text-muted-foreground">
+                                {formatDate(item.settledAt)}
+                              </span>
+                            )}
+                          </div>
                         </td>
                         <td className="p-2.5 text-right">
                           <Button

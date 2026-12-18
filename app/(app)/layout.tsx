@@ -3,7 +3,6 @@
 import * as React from "react"
 import { useEffect } from "react"
 import { useRouter } from "next/navigation"
-import { TrendingUp } from "lucide-react"
 import { useAuth } from "@/lib/firebase/auth-context"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/shared/app-sidebar"
@@ -14,8 +13,8 @@ import {
   CommandPalette,
   CommandPaletteProvider,
 } from "@/components/shared/command-palette"
+import { LoadingScreen } from "@/components/shared/loading-screen"
 import { MobileBottomNav } from "@/components/shared/mobile-bottom-nav"
-import { Spinner } from "@/components/ui/spinner"
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth()
@@ -29,19 +28,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   if (loading || !user) {
     return (
-      <div
-        role="status"
-        aria-live="polite"
-        className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-background"
-      >
-        <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-          <TrendingUp className="size-5" aria-hidden="true" />
-        </div>
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Spinner className="size-4" />
-          <span>Loading your workspace…</span>
-        </div>
-      </div>
+      <LoadingScreen
+        variant="workspace"
+        message={
+          !loading && !user
+            ? "Redirecting to sign in…"
+            : "Loading your workspace…"
+        }
+      />
     )
   }
 

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { ArrowRight, Calendar, Plus } from "lucide-react"
+import { ArrowRight, Calendar, DownloadCloud } from "lucide-react"
 import {
   Card,
   CardContent,
@@ -116,7 +116,7 @@ export function DashboardActiveIpos({
                 nativeButton={false}
                 render={<Link href="/ipos?import=true" />}
               >
-                <Plus data-icon="inline-start" />
+                <DownloadCloud data-icon="inline-start" />
                 Import Live IPO
               </Button>
             )}
@@ -134,6 +134,23 @@ export function DashboardActiveIpos({
                   accountMap
                 )
                 const status = getIpoStatus(ipo)
+                const cmp = ipo.currentPrice || ipo.listingPrice
+                const cmpPct =
+                  cmp && ipo.issuePrice > 0
+                    ? ((cmp - ipo.issuePrice) / ipo.issuePrice) * 100
+                    : null
+                const milestoneText =
+                  status.status === "listed" && ipo.listingDate
+                    ? `Listed ${formatDate(ipo.listingDate)}`
+                    : (status.status === "allotment_pending" ||
+                          status.status === "closed") &&
+                        ipo.allotmentDate
+                      ? `Allots ${formatDate(ipo.allotmentDate)}`
+                      : status.status === "upcoming" && ipo.openDate
+                        ? `Opens ${formatDate(ipo.openDate)}`
+                        : ipo.closeDate
+                          ? `Closes ${formatDate(ipo.closeDate)}`
+                          : null
 
                 return (
                   <Link
@@ -156,10 +173,22 @@ export function DashboardActiveIpos({
                           <span className="font-mono tabular-nums">
                             {formatCurrency(ipo.issuePrice)}
                           </span>
-                          {ipo.closeDate && (
+                          {cmpPct !== null && (
+                            <span
+                              className={`font-mono text-[11px] font-semibold tabular-nums ${
+                                cmpPct >= 0
+                                  ? "text-success"
+                                  : "text-destructive"
+                              }`}
+                            >
+                              ({cmpPct >= 0 ? "+" : ""}
+                              {cmpPct.toFixed(1)}%)
+                            </span>
+                          )}
+                          {milestoneText && (
                             <span className="inline-flex items-center gap-1">
                               <Calendar className="size-3" aria-hidden="true" />
-                              {formatDate(ipo.closeDate)}
+                              {milestoneText}
                             </span>
                           )}
                         </div>
@@ -178,12 +207,18 @@ export function DashboardActiveIpos({
                       </div>
                       <div>
                         <span className="block text-[11px] text-muted-foreground">
-                          Blocked/Inv
+                          {money.blockedAmount > 0 && money.investedAmount > 0
+                            ? "Blocked / Inv"
+                            : money.investedAmount > 0
+                              ? "Allotted"
+                              : "Blocked"}
                         </span>
                         <span className="font-mono font-semibold text-foreground tabular-nums">
-                          {formatCurrency(
-                            money.blockedAmount + money.investedAmount
-                          )}
+                          {money.blockedAmount > 0 && money.investedAmount > 0
+                            ? `${formatCurrency(money.blockedAmount)} / ${formatCurrency(money.investedAmount)}`
+                            : formatCurrency(
+                                money.blockedAmount + money.investedAmount
+                              )}
                         </span>
                       </div>
                       <div className="text-right">
@@ -236,6 +271,23 @@ export function DashboardActiveIpos({
                       accountMap
                     )
                     const status = getIpoStatus(ipo)
+                    const cmp = ipo.currentPrice || ipo.listingPrice
+                    const cmpPct =
+                      cmp && ipo.issuePrice > 0
+                        ? ((cmp - ipo.issuePrice) / ipo.issuePrice) * 100
+                        : null
+                    const milestoneText =
+                      status.status === "listed" && ipo.listingDate
+                        ? `Listed ${formatDate(ipo.listingDate)}`
+                        : (status.status === "allotment_pending" ||
+                              status.status === "closed") &&
+                            ipo.allotmentDate
+                          ? `Allots ${formatDate(ipo.allotmentDate)}`
+                          : status.status === "upcoming" && ipo.openDate
+                            ? `Opens ${formatDate(ipo.openDate)}`
+                            : ipo.closeDate
+                              ? `Closes ${formatDate(ipo.closeDate)}`
+                              : null
 
                     return (
                       <TableRow key={ipo.id} className="hover:bg-muted/30">
@@ -247,36 +299,74 @@ export function DashboardActiveIpos({
                             >
                               {ipo.companyName || ipo.name}
                             </Link>
-                            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                               <span className="uppercase">{ipo.type}</span>
                               <span>·</span>
                               <span className="font-mono tabular-nums">
                                 {formatCurrency(ipo.issuePrice)}
                               </span>
-                              {ipo.closeDate && (
-                                <>
-                                  <span>·</span>
-                                  <span>
-                                    Closes {formatDate(ipo.closeDate)}
-                                  </span>
-                                </>
+                              {cmpPct !== null && (
+                                <span
+                                  className={`font-mono text-[11px] font-semibold tabular-nums ${
+                                    cmpPct >= 0
+                                      ? "text-success"
+                                      : "text-destructive"
+                                  }`}
+                                >
+                                  ({cmpPct >= 0 ? "+" : ""}
+                                  {cmpPct.toFixed(1)}%)
+                                </span>
                               )}
                             </div>
                           </div>
                         </TableCell>
                         <TableCell>
-                          <Badge variant={status.variant}>{status.label}</Badge>
+                          <div className="flex flex-col gap-1">
+                            <Badge variant={status.variant}>
+                              {status.label}
+                            </Badge>
+                            {milestoneText && (
+                              <span className="font-mono text-[10px] text-muted-foreground">
+                                {milestoneText}
+                              </span>
+                            )}
+                          </div>
                         </TableCell>
                         <TableCell className="text-center font-mono text-sm tabular-nums">
                           {ipoApps.length}
                           <span className="ml-1 text-xs text-muted-foreground">
-                            ({money.pendingCount}p)
+                            ({money.pendingCount}p
+                            {money.allottedCount + money.soldCount > 0
+                              ? `/${money.allottedCount + money.soldCount}a`
+                              : ""}
+                            )
                           </span>
                         </TableCell>
-                        <TableCell className="text-right font-mono text-sm font-medium tabular-nums">
-                          {formatCurrency(
-                            money.blockedAmount + money.investedAmount
-                          )}
+                        <TableCell className="text-right font-mono tabular-nums">
+                          <div className="flex flex-col items-end gap-0.5">
+                            {money.blockedAmount > 0 && (
+                              <span className="text-xs font-medium text-foreground">
+                                {formatCurrency(money.blockedAmount)}{" "}
+                                <span className="font-sans text-[10px] text-muted-foreground">
+                                  blocked
+                                </span>
+                              </span>
+                            )}
+                            {money.investedAmount > 0 && (
+                              <span className="text-xs font-medium text-foreground">
+                                {formatCurrency(money.investedAmount)}{" "}
+                                <span className="font-sans text-[10px] text-muted-foreground">
+                                  allotted
+                                </span>
+                              </span>
+                            )}
+                            {money.blockedAmount === 0 &&
+                              money.investedAmount === 0 && (
+                                <span className="text-xs text-muted-foreground">
+                                  ₹0
+                                </span>
+                              )}
+                          </div>
                         </TableCell>
                         <TableCell className="text-right">
                           {profit.hasAnyProfit ? (

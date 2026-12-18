@@ -117,7 +117,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   const [hoveredHref, setHoveredHref] = React.useState<string | null>(null)
   const [brandHovered, setBrandHovered] = React.useState(false)
-  const [searchHovered, setSearchHovered] = React.useState(false)
   const [accountHovered, setAccountHovered] = React.useState(false)
   const [logoutOpen, setLogoutOpen] = React.useState(false)
   const [signingOut, setSigningOut] = React.useState(false)
@@ -163,12 +162,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   const renderNavGroup = (label: string, items: NavItem[]) => {
     return (
-      <SidebarGroup className="py-1.5">
-        <SidebarGroupLabel className="px-2.5 text-[10px] font-semibold tracking-widest text-muted-foreground/80">
+      <SidebarGroup className="py-1.5 group-data-[collapsible=icon]:px-2 group-data-[collapsible=icon]:py-1">
+        <SidebarGroupLabel className="px-2.5 text-[10px] font-semibold tracking-widest text-muted-foreground/80 group-data-[collapsible=icon]:pointer-events-none group-data-[collapsible=icon]:select-none">
           {label}
         </SidebarGroupLabel>
         <SidebarGroupContent>
-          <SidebarMenu className="gap-1">
+          <SidebarMenu className="gap-1 group-data-[collapsible=icon]:gap-1.5">
             {items.map((item) => {
               const Icon = item.icon
               const isActive = isRouteActive(item.href, pathname)
@@ -197,7 +196,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                       )
                     }
                     className={cn(
-                      "rounded-lg hover:bg-sidebar-accent/85",
+                      "rounded-lg group-data-[collapsible=icon]:rounded-xl hover:bg-sidebar-accent/85",
                       isActive &&
                         "bg-primary/10 font-semibold text-primary ring-1 ring-primary/20 dark:bg-primary/16 dark:ring-primary/30 [&_svg]:text-primary"
                     )}
@@ -208,7 +207,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                       className="size-4 shrink-0"
                       aria-hidden="true"
                     />
-                    <span className="truncate">{item.title}</span>
+                    <span className="truncate group-data-[collapsible=icon]:sr-only">
+                      {item.title}
+                    </span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               )
@@ -222,7 +223,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <>
       <Sidebar collapsible="icon" {...props}>
-      <SidebarHeader className="gap-2.5 p-2.5 pb-1.5">
+        <SidebarHeader className="gap-2.5 p-2.5 pb-1.5 group-data-[collapsible=icon]:px-2">
           <SidebarMenu className="in-data-[mobile=true]:pr-9">
             <SidebarMenuItem>
               <SidebarMenuButton
@@ -231,7 +232,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 onClick={handleNavClick}
                 onPointerEnter={() => setBrandHovered(true)}
                 onPointerLeave={() => setBrandHovered(false)}
-                className="rounded-xl hover:bg-sidebar-accent/70"
+                className="rounded-xl group-data-[collapsible=icon]:rounded-xl hover:bg-sidebar-accent/70"
                 render={<Link href="/dashboard" />}
               >
                 <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary/80 text-primary-foreground shadow-sm shadow-primary/20">
@@ -241,7 +242,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                     aria-hidden="true"
                   />
                 </div>
-                <div className="grid flex-1 text-left leading-tight">
+                <div className="grid min-w-0 flex-1 text-left leading-tight group-data-[collapsible=icon]:sr-only">
                   <span className="truncate font-heading text-sm font-bold tracking-tight text-foreground">
                     IPOLOG
                   </span>
@@ -252,40 +253,19 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
-
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                onClick={handleOpenSearch}
-                onPointerEnter={() => setSearchHovered(true)}
-                onPointerLeave={() => setSearchHovered(false)}
-                tooltip="Quick search (⌘K)"
-                className="h-9 rounded-lg border border-border/80 bg-background/85 text-muted-foreground shadow-xs group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:shadow-none hover:border-primary/35 hover:bg-background hover:text-foreground"
-              >
-                <Search
-                  animate={searchHovered}
-                  className="size-4 shrink-0"
-                  aria-hidden="true"
-                />
-                <span className="flex-1 truncate text-xs font-medium">
-                  Quick jump…
-                </span>
-                <Kbd className="group-data-[collapsible=icon]:hidden">⌘K</Kbd>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
         </SidebarHeader>
 
         <SidebarContent>
-          <SidebarHighlight className="gap-0.5 pt-1">
+          <SidebarHighlight className="gap-0.5 pt-1 group-data-[collapsible=icon]:gap-1">
             {renderNavGroup("Platform", platformNav)}
+            <SidebarSeparator className="mx-auto my-0.5 hidden w-5 opacity-60 group-data-[collapsible=icon]:block" />
             {renderNavGroup("Operations", managementNav)}
-            <SidebarSeparator className="my-1.5 opacity-60 group-data-[collapsible=icon]:hidden" />
+            <SidebarSeparator className="my-1.5 opacity-60 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:my-0.5 group-data-[collapsible=icon]:w-5" />
             {renderNavGroup("Preferences", secondaryNav)}
           </SidebarHighlight>
         </SidebarContent>
 
-        <SidebarFooter className="border-t border-sidebar-border/60 p-2.5 in-data-[mobile=true]:pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <SidebarFooter className="border-t border-sidebar-border/60 p-2.5 group-data-[collapsible=icon]:px-2 in-data-[mobile=true]:pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <SidebarMenu>
             <SidebarMenuItem>
               <DropdownMenu>
@@ -296,12 +276,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                       tooltip={displayName}
                       onPointerEnter={() => setAccountHovered(true)}
                       onPointerLeave={() => setAccountHovered(false)}
-                      className="rounded-xl border border-transparent hover:border-border/70 hover:bg-sidebar-accent data-[popup-open]:border-border/70 data-[popup-open]:bg-sidebar-accent"
+                      className="rounded-xl border border-transparent group-data-[collapsible=icon]:overflow-visible group-data-[collapsible=icon]:rounded-xl group-data-[collapsible=icon]:border-0 hover:border-border/70 hover:bg-sidebar-accent data-[popup-open]:border-border/70 data-[popup-open]:bg-sidebar-accent"
                     />
                   }
                 >
-                  <div className="relative shrink-0">
-                    <Avatar className="size-8 rounded-lg border border-border/70">
+                  <div className="relative size-8 shrink-0">
+                    <Avatar className="aspect-square size-8 shrink-0 rounded-lg border border-border/70">
                       {user?.photoURL && (
                         <AvatarImage src={user.photoURL} alt={displayName} />
                       )}
@@ -314,7 +294,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                       className="absolute -right-0.5 -bottom-0.5 size-2 rounded-full bg-success ring-2 ring-sidebar"
                     />
                   </div>
-                  <div className="grid flex-1 text-left leading-tight">
+                  <div className="grid min-w-0 flex-1 text-left leading-tight group-data-[collapsible=icon]:sr-only">
                     <span className="truncate text-sm font-medium text-foreground">
                       {displayName}
                     </span>
@@ -324,7 +304,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                   </div>
                   <ChevronUpDown
                     animate={accountHovered}
-                    className="ml-auto size-4 shrink-0 text-muted-foreground"
+                    className="ml-auto size-4 shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden"
                     aria-hidden="true"
                   />
                 </DropdownMenuTrigger>

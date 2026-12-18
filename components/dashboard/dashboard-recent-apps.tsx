@@ -23,15 +23,20 @@ import {
 import { GainText } from "@/components/ui/gain-badge"
 import { ApplicationStatusBadge } from "@/components/applications/application-status-badge"
 import { calculateApplicationProfit } from "@/lib/calculations/financials"
-import { formatCurrency } from "@/lib/utils/ipo"
+import { formatCurrency, formatBankAccount, formatDate } from "@/lib/utils/ipo"
+import {
+  CATEGORY_CONFIG,
+  inferCategoryFromAmount,
+} from "@/lib/calculations/categories"
 import { AnimatedSegmentedControl } from "@/components/ui/animated-pills"
-import type { Ipo, Application, ApplicationAccount } from "@/types"
+import type { Ipo, Application, ApplicationAccount, BankAccount } from "@/types"
 
 interface DashboardRecentAppsProps {
   recentApps: Application[]
   soldApps: Application[]
   ipoMap: Map<string, Ipo>
   accountMap: Map<string, ApplicationAccount>
+  bankMap?: Map<string, BankAccount>
 }
 
 export function DashboardRecentApps({
@@ -39,6 +44,7 @@ export function DashboardRecentApps({
   soldApps,
   ipoMap,
   accountMap,
+  bankMap,
 }: DashboardRecentAppsProps) {
   const [appTab, setAppTab] = useState<"recent" | "sold">("recent")
   const rows = appTab === "recent" ? recentApps : soldApps
@@ -94,32 +100,59 @@ export function DashboardRecentApps({
               {rows.map((app) => {
                 const account = accountMap.get(app.accountId)
                 const ipo = ipoMap.get(app.ipoId)
+                const bank = bankMap?.get(app.bankAccountId)
+                const cat =
+                  app.category || inferCategoryFromAmount(app.amountApplied)
+                const catMeta = CATEGORY_CONFIG[cat]
                 const profit = ipo
                   ? calculateApplicationProfit(app, ipo, account)
                   : {
                       hasRealized: false,
                       realizedYourProfit: 0,
                       realizedProfitShared: 0,
+                      hasUnrealized: false,
+                      unrealizedYourProfit: 0,
                     }
 
                 return (
                   <div key={app.id} className="flex flex-col gap-2 p-4">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-foreground">
-                          {account?.name || "Account"}
-                        </p>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <p className="truncate text-sm font-semibold text-foreground">
+                            {account?.name || "Account"}
+                          </p>
+                          <Badge
+                            variant={catMeta.badgeVariant}
+                            className="h-4.5 px-1.5 text-[10px]"
+                          >
+                            {catMeta.shortLabel}
+                          </Badge>
+                        </div>
                         <Link
                           href={`/ipos/${app.ipoId}`}
                           className="block truncate text-xs text-muted-foreground hover:text-primary hover:underline"
                         >
                           {ipo?.companyName || ipo?.name || "IPO"}
                         </Link>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-1.5 font-mono text-[10px] text-muted-foreground">
+                          {app.applicationDate && (
+                            <span>{formatDate(app.applicationDate)}</span>
+                          )}
+                          {bank && (
+                            <>
+                              {app.applicationDate && <span>·</span>}
+                              <span className="truncate">
+                                {formatBankAccount(bank)}
+                              </span>
+                            </>
+                          )}
+                        </div>
                       </div>
                       <ApplicationStatusBadge status={app.status} size="sm" />
                     </div>
 
-                    <div className="flex items-center justify-between text-xs text-muted-foreground">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
                       <span className="font-mono tabular-nums">
                         {app.lotsApplied} lots ·{" "}
                         <strong className="font-medium text-foreground">
@@ -127,13 +160,32 @@ export function DashboardRecentApps({
                         </strong>
                       </span>
 
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         {profit.hasRealized ? (
-                          <GainText
-                            value={profit.realizedYourProfit}
-                            showSign
-                            className="text-xs font-semibold"
-                          />
+                          <div className="flex items-center gap-1">
+                            <GainText
+                              value={profit.realizedYourProfit}
+                              showSign
+                              className="text-xs font-semibold"
+                            />
+                            {profit.realizedProfitShared > 0 && (
+                              <span className="font-mono text-[10px] text-muted-foreground">
+                                (Share:{" "}
+                                {formatCurrency(profit.realizedProfitShared)})
+                              </span>
+                            )}
+                          </div>
+                        ) : profit.hasUnrealized ? (
+                          <div className="flex items-center gap-1">
+                            <span className="text-[10px] font-medium text-muted-foreground">
+                              MTM
+                            </span>
+                            <GainText
+                              value={profit.unrealizedYourProfit}
+                              showSign
+                              className="text-xs font-semibold"
+                            />
+                          </div>
                         ) : (
                           <span className="font-mono">—</span>
                         )}
@@ -174,27 +226,52 @@ export function DashboardRecentApps({
                   {rows.map((app) => {
                     const account = accountMap.get(app.accountId)
                     const ipo = ipoMap.get(app.ipoId)
+                    const bank = bankMap?.get(app.bankAccountId)
+                    const cat =
+                      app.category || inferCategoryFromAmount(app.amountApplied)
+                    const catMeta = CATEGORY_CONFIG[cat]
                     const profit = ipo
                       ? calculateApplicationProfit(app, ipo, account)
                       : {
                           hasRealized: false,
                           realizedYourProfit: 0,
                           realizedProfitShared: 0,
+                          hasUnrealized: false,
+                          unrealizedYourProfit: 0,
                         }
 
                     return (
                       <TableRow key={app.id} className="hover:bg-muted/30">
                         <TableCell>
                           <div className="flex flex-col gap-0.5">
-                            <span className="font-medium text-foreground">
-                              {account?.name || "Account"}
-                            </span>
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-medium text-foreground">
+                                {account?.name || "Account"}
+                              </span>
+                              <Badge
+                                variant={catMeta.badgeVariant}
+                                className="h-4 px-1.5 text-[9px]"
+                              >
+                                {catMeta.shortLabel}
+                              </Badge>
+                            </div>
                             <Link
                               href={`/ipos/${app.ipoId}`}
                               className="text-xs text-muted-foreground hover:text-primary hover:underline"
                             >
                               {ipo?.companyName || ipo?.name || "IPO"}
                             </Link>
+                            <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px] text-muted-foreground">
+                              {app.applicationDate && (
+                                <span>{formatDate(app.applicationDate)}</span>
+                              )}
+                              {bank && (
+                                <>
+                                  {app.applicationDate && <span>·</span>}
+                                  <span>{formatBankAccount(bank)}</span>
+                                </>
+                              )}
+                            </div>
                           </div>
                         </TableCell>
 
@@ -212,12 +289,25 @@ export function DashboardRecentApps({
 
                         <TableCell className="text-right">
                           {profit.hasRealized ? (
-                            <div className="flex flex-col items-end gap-1">
+                            <div className="flex flex-col items-end gap-0.5">
                               <GainText
                                 value={profit.realizedYourProfit}
                                 showSign
                                 className="text-sm font-semibold"
                               />
+                              {profit.realizedProfitShared > 0 && (
+                                <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
+                                  Shared:{" "}
+                                  {formatCurrency(profit.realizedProfitShared)}
+                                </span>
+                              )}
+                              {profit.hasUnrealized && (
+                                <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
+                                  +{" "}
+                                  {formatCurrency(profit.unrealizedYourProfit)}{" "}
+                                  MTM
+                                </span>
+                              )}
                               {account?.type === "other" && (
                                 <Badge
                                   variant={
@@ -232,6 +322,17 @@ export function DashboardRecentApps({
                                     : "Unsettled"}
                                 </Badge>
                               )}
+                            </div>
+                          ) : profit.hasUnrealized ? (
+                            <div className="flex flex-col items-end gap-0.5">
+                              <GainText
+                                value={profit.unrealizedYourProfit}
+                                showSign
+                                className="text-sm font-semibold"
+                              />
+                              <span className="font-mono text-[10px] text-muted-foreground">
+                                Unrealized MTM
+                              </span>
                             </div>
                           ) : (
                             <span className="font-mono text-xs text-muted-foreground">

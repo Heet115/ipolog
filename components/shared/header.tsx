@@ -3,7 +3,6 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { DownloadCloud } from "lucide-react"
 import { AnimateIcon } from "@animate-ui/react/icons"
 import { Search } from "@/components/animate-ui/icons/search"
 import { SidebarTrigger } from "@/components/ui/sidebar"
@@ -115,21 +114,6 @@ export function Header() {
             <Search className="size-4" aria-hidden="true" />
           </Button>
         </AnimateIcon>
-
-        <Button
-          variant="outline"
-          size="sm"
-          className="h-9 gap-1.5 rounded-lg border-border/80"
-          render={<Link href="/ipos?import=true" />}
-          nativeButton={false}
-        >
-          <DownloadCloud
-            className="size-3.5 text-primary"
-            data-icon="inline-start"
-            aria-hidden="true"
-          />
-          <span className="hidden sm:inline">Import IPO</span>
-        </Button>
 
         <ThemeToggle />
       </div>

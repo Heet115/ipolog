@@ -186,7 +186,14 @@ export function MasterApplicationLedger({
           const catMeta = CATEGORY_CONFIG[cat]
           const profit = ipo
             ? calculateApplicationProfit(app, ipo, account)
-            : { hasRealized: false, realizedYourProfit: 0 }
+            : {
+                hasRealized: false,
+                realizedYourProfit: 0,
+                realizedProfitShared: 0,
+                hasUnrealized: false,
+                unrealizedYourProfit: 0,
+              }
+          const isSettled = app.settlementStatus === "settled"
 
           return (
             <div className="flex flex-col gap-3 rounded-xl border border-border/80 bg-card p-4 shadow-xs">
@@ -307,20 +314,55 @@ export function MasterApplicationLedger({
                     Your Return
                   </span>
                   {app.status === "sold" && profit.hasRealized ? (
-                    <GainText
-                      value={profit.realizedYourProfit}
-                      showSign
-                      className="text-xs font-semibold"
-                    />
+                    <div className="flex flex-col items-end gap-0.5">
+                      <GainText
+                        value={profit.realizedYourProfit}
+                        showSign
+                        className="text-xs font-semibold"
+                      />
+                      {app.sharesSold && app.salePrice ? (
+                        <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
+                          {app.sharesSold}sh @ {formatCurrency(app.salePrice)}
+                        </span>
+                      ) : null}
+                      {account?.type === "other" && (
+                        <Badge
+                          variant={isSettled ? "success" : "warning"}
+                          className="h-4 px-1.5 text-[9px]"
+                        >
+                          {isSettled ? "Settled" : "Pending"}
+                        </Badge>
+                      )}
+                    </div>
                   ) : app.status === "allotted" ? (
-                    <span className="font-mono font-semibold text-success tabular-nums">
-                      Allotted
-                    </span>
+                    <div className="flex flex-col items-end gap-0.5">
+                      {profit.hasUnrealized ? (
+                        <GainText
+                          value={profit.unrealizedYourProfit}
+                          showSign
+                          className="text-xs font-semibold"
+                        />
+                      ) : (
+                        <span className="font-mono font-semibold text-success tabular-nums">
+                          Allotted
+                        </span>
+                      )}
+                      <span className="font-mono text-[10px] text-muted-foreground">
+                        {app.allottedShares ??
+                          (app.allottedLots || 0) * (ipo?.lotSize || 1)}{" "}
+                        sh held
+                      </span>
+                    </div>
                   ) : (
                     <span className="font-mono text-muted-foreground">—</span>
                   )}
                 </div>
               </div>
+              {app.notes && (
+                <p className="truncate text-[11px] text-muted-foreground italic">
+                  Note: {app.notes}
+                </p>
+              )}
             </div>
           )
         }}

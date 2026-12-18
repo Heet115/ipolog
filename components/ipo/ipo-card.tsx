@@ -26,11 +26,13 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { getIpoStatus, formatCurrency, formatDate } from "@/lib/utils/ipo"
 import { cn } from "@/lib/utils"
+import type { IpoMoneySummary } from "@/lib/calculations/financials"
 import type { Ipo } from "@/types"
 
 export interface IpoCardProps {
   ipo: Ipo
   appCount: number
+  summary?: IpoMoneySummary
   onEdit: () => void
   onToggleArchive: () => void
   onDelete: () => void
@@ -39,11 +41,12 @@ export interface IpoCardProps {
 export function IpoCard({
   ipo,
   appCount,
+  summary,
   onEdit,
   onToggleArchive,
   onDelete,
 }: IpoCardProps) {
-  const { label, variant } = getIpoStatus(ipo)
+  const { status, label, variant } = getIpoStatus(ipo)
   const lotAmount = ipo.lotSize * ipo.issuePrice
 
   const hasCmp = Boolean(ipo.currentPrice || ipo.listingPrice)
@@ -53,6 +56,14 @@ export function IpoCard({
     ipo.issuePrice > 0 ? (gainPerShare / ipo.issuePrice) * 100 : 0
   const gainPerLot = gainPerShare * ipo.lotSize
   const isGain = gainPercent >= 0
+
+  const milestoneText =
+    status === "listed" && ipo.listingDate
+      ? `Listed ${formatDate(ipo.listingDate)}`
+      : (status === "closed" || status === "allotment_pending") &&
+          ipo.allotmentDate
+        ? `Allots ${formatDate(ipo.allotmentDate)}`
+        : `${formatDate(ipo.openDate)} – ${formatDate(ipo.closeDate)}`
 
   return (
     <Card
@@ -72,6 +83,14 @@ export function IpoCard({
             >
               {ipo.type}
             </Badge>
+            {ipo.symbol && (
+              <Badge
+                variant="outline"
+                className="font-mono text-[10px] uppercase"
+              >
+                {ipo.symbol}
+              </Badge>
+            )}
             {appCount > 0 && (
               <Badge variant="outline" className="gap-1 text-[11px]">
                 <Layers className="size-3" aria-hidden="true" />
@@ -138,10 +157,15 @@ export function IpoCard({
               {ipo.name}
             </h3>
           </Link>
-          {ipo.companyName && (
-            <p className="truncate text-xs text-muted-foreground">
-              {ipo.companyName}
-            </p>
+          {(ipo.companyName || ipo.issueSize) && (
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
+              {ipo.companyName && <p className="truncate">{ipo.companyName}</p>}
+              {ipo.issueSize && ipo.issueSize > 0 && (
+                <span className="shrink-0 font-mono text-[11px] tabular-nums">
+                  {ipo.companyName ? "· " : ""}₹{ipo.issueSize} Cr issue
+                </span>
+              )}
+            </div>
           )}
         </div>
 
@@ -164,6 +188,25 @@ export function IpoCard({
             </span>
           </div>
         </div>
+
+        {/* Your Deployment Summary for this IPO */}
+        {summary && summary.applicationsCount > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/70 bg-muted/20 px-3 py-2 text-xs">
+            <span className="font-mono text-muted-foreground tabular-nums">
+              {summary.totalLotsApplied}L bid ·{" "}
+              {summary.allottedCount + summary.soldCount > 0
+                ? `${summary.allottedCount + summary.soldCount} allotted`
+                : `${summary.pendingCount} pending`}
+            </span>
+            <span className="font-mono font-semibold text-foreground tabular-nums">
+              {summary.blockedAmount > 0
+                ? `${formatCurrency(summary.blockedAmount)} blocked`
+                : summary.investedAmount > 0
+                  ? `${formatCurrency(summary.investedAmount)} allotted`
+                  : `${formatCurrency(summary.totalApplied)} applied`}
+            </span>
+          </div>
+        )}
 
         {/* Market / Listing Gain Strip (color-blind-safe) */}
         {hasCmp && (
@@ -206,12 +249,10 @@ export function IpoCard({
         )}
 
         {/* Footer Dates & Workspace CTA */}
-        <div className="flex items-center justify-between border-t border-border/60 pt-3 text-xs">
-          <div className="flex items-center gap-1.5 text-muted-foreground">
+        <div className="flex items-center justify-between gap-2 border-t border-border/60 pt-3 text-xs">
+          <div className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
             <Calendar className="size-3.5 shrink-0" aria-hidden="true" />
-            <span>
-              {formatDate(ipo.openDate)} – {formatDate(ipo.closeDate)}
-            </span>
+            <span className="truncate">{milestoneText}</span>
           </div>
 
           <Button

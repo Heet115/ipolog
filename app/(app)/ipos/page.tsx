@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, Suspense } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
-import { FileText, Download, RefreshCw, AlertTriangle } from "lucide-react"
+import { FileText, DownloadCloud, RefreshCw, AlertTriangle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { toast } from "@/components/ui/toast"
@@ -218,7 +218,7 @@ export default function IposPage() {
             onClick={() => setImportOpen(true)}
             className="rounded-lg text-xs"
           >
-            <Download data-icon="inline-start" />
+            <DownloadCloud data-icon="inline-start" />
             Import from Upstox
           </Button>
         </div>
@@ -335,7 +335,7 @@ export default function IposPage() {
               className="rounded-lg"
               onClick={() => setImportOpen(true)}
             >
-              <Download data-icon="inline-start" />
+              <DownloadCloud data-icon="inline-start" />
               Import from Upstox
             </Button>
           </EmptyContent>

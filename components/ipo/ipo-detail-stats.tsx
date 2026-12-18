@@ -51,6 +51,9 @@ export function IpoDetailStats({
             <span className="truncate text-xs text-muted-foreground tabular-nums">
               {moneySummary.applicationsCount} Applications (
               {moneySummary.totalLotsApplied} Lots)
+              {moneySummary.refundExpected > 0
+                ? ` · ${formatCurrency(moneySummary.refundExpected)} unblocked`
+                : ""}
             </span>
           </CardContent>
         </Card>
@@ -104,56 +107,106 @@ export function IpoDetailStats({
 
       {/* Profit & Return Summary */}
       {profitSummary && profitSummary.hasAnyProfit && (
-        <Card className="rounded-xl border border-border/80 bg-card shadow-xs">
+        <Card className="min-w-0 rounded-xl border border-border/80 bg-card shadow-xs">
           <CardHeader className="border-b border-border/60 p-4 pb-3 sm:px-5">
             <CardTitle className="flex items-center gap-2 font-heading text-sm font-semibold">
               <TrendingUp className="size-4 text-success" aria-hidden="true" />
               Profit &amp; Return Realization
             </CardTitle>
             <CardDescription className="text-xs">
-              Realized profits and partner distributions for this IPO
+              Realized exits, open mark-to-market holdings, and partner splits
+              for this IPO
             </CardDescription>
           </CardHeader>
-          <CardContent className="p-4 sm:p-5">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="flex flex-col gap-1 rounded-xl bg-muted/35 p-3.5">
-                <span className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
-                  Your Net Profit
-                </span>
-                <GainText
-                  value={profitSummary.totalRealizedYourProfit}
-                  showSign
-                  className="text-xl font-bold"
-                />
-                <span className="text-xs text-muted-foreground">
-                  After partner share deductions
-                </span>
-              </div>
+          <CardContent className="flex flex-col gap-3 p-4 sm:p-5">
+            {(profitSummary.totalRealizedGrossProfit !== 0 ||
+              profitSummary.totalRealizedYourProfit !== 0 ||
+              profitSummary.totalUnrealizedYourProfit === 0) && (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="flex flex-col gap-1 rounded-xl bg-muted/35 p-3.5">
+                  <span className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+                    Your Realized Profit
+                  </span>
+                  <GainText
+                    value={profitSummary.totalRealizedYourProfit}
+                    showSign
+                    className="text-xl font-bold"
+                  />
+                  <span className="text-xs text-muted-foreground">
+                    After partner share deductions
+                  </span>
+                </div>
 
-              <div className="flex flex-col gap-1 rounded-xl bg-muted/35 p-3.5">
-                <span className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
-                  Partner Profit Share
-                </span>
-                <span className="font-mono text-xl font-bold text-warning-foreground tabular-nums">
-                  {formatCurrency(profitSummary.totalRealizedProfitShared)}
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  Shared with account owners
-                </span>
-              </div>
+                <div className="flex flex-col gap-1 rounded-xl bg-muted/35 p-3.5">
+                  <span className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+                    Partner Realized Share
+                  </span>
+                  <span className="font-mono text-xl font-bold text-warning-foreground tabular-nums">
+                    {formatCurrency(profitSummary.totalRealizedProfitShared)}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    Shared with account owners
+                  </span>
+                </div>
 
-              <div className="flex flex-col gap-1 rounded-xl bg-muted/35 p-3.5">
-                <span className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
-                  Total Gross Profit
-                </span>
-                <span className="font-mono text-xl font-bold text-foreground tabular-nums">
-                  {formatCurrency(profitSummary.totalRealizedGrossProfit)}
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  Total realized return
-                </span>
+                <div className="flex flex-col gap-1 rounded-xl bg-muted/35 p-3.5">
+                  <span className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+                    Gross Realized Profit
+                  </span>
+                  <span className="font-mono text-xl font-bold text-foreground tabular-nums">
+                    {formatCurrency(profitSummary.totalRealizedGrossProfit)}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    Total realized return
+                  </span>
+                </div>
               </div>
-            </div>
+            )}
+
+            {(profitSummary.totalUnrealizedGrossProfit !== 0 ||
+              profitSummary.totalUnrealizedYourProfit !== 0) && (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="flex flex-col gap-1 rounded-xl border border-primary/20 bg-primary/5 p-3.5">
+                  <span className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+                    Open MTM Profit (Yours)
+                  </span>
+                  <GainText
+                    value={profitSummary.totalUnrealizedYourProfit}
+                    showSign
+                    className="text-xl font-bold"
+                  />
+                  <span className="text-xs text-muted-foreground">
+                    Unrealized net on held shares
+                  </span>
+                </div>
+
+                <div className="flex flex-col gap-1 rounded-xl border border-border/70 bg-muted/25 p-3.5">
+                  <span className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+                    Est. Partner MTM Share
+                  </span>
+                  <span className="font-mono text-xl font-bold text-warning-foreground tabular-nums">
+                    {formatCurrency(profitSummary.totalUnrealizedProfitShared)}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    Projected share if sold now
+                  </span>
+                </div>
+
+                <div className="flex flex-col gap-1 rounded-xl border border-border/70 bg-muted/25 p-3.5">
+                  <span className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+                    Combined Net P&amp;L
+                  </span>
+                  <GainText
+                    value={profitSummary.totalNetYourProfit}
+                    showSign
+                    className="text-xl font-bold"
+                  />
+                  <span className="text-xs text-muted-foreground">
+                    Realized + Open MTM
+                  </span>
+                </div>
+              </div>
+            )}
           </CardContent>
         </Card>
       )}

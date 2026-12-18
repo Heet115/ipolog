@@ -174,14 +174,14 @@ export function DashboardCharts({ metrics }: DashboardChartsProps) {
         </CardHeader>
 
         <CardContent className="p-4 sm:p-5">
-          <Tabs defaultValue="profit" className="gap-4">
+          <Tabs defaultValue="profit" className="gap-3">
             <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="profit">Profit Mix</TabsTrigger>
               <TabsTrigger value="capital">Capital</TabsTrigger>
               <TabsTrigger value="outcomes">Hit Rate</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="profit" className="flex flex-col gap-4">
+            <TabsContent value="profit" className="flex flex-col gap-3">
               {profitSlices.length === 0 ? (
                 <div className="flex h-48 items-center justify-center rounded-xl border border-dashed border-border/80 bg-muted/20 p-4 text-center text-xs text-muted-foreground">
                   Profit slices appear once allotted positions gain value or are
@@ -191,7 +191,8 @@ export function DashboardCharts({ metrics }: DashboardChartsProps) {
                 <>
                   <ChartContainer
                     config={profitConfig}
-                    className="mx-auto aspect-square max-h-[210px] w-full"
+                    initialDimension={{ width: 320, height: 180 }}
+                    className="aspect-auto h-[180px] w-full"
                   >
                     <PieChart>
                       <ChartTooltip
@@ -206,8 +207,10 @@ export function DashboardCharts({ metrics }: DashboardChartsProps) {
                         data={profitSlices}
                         dataKey="value"
                         nameKey="name"
-                        innerRadius={52}
-                        outerRadius={82}
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={48}
+                        outerRadius={76}
                         paddingAngle={3}
                         strokeWidth={0}
                       >
@@ -245,7 +248,7 @@ export function DashboardCharts({ metrics }: DashboardChartsProps) {
             <TabsContent value="capital" className="flex flex-col gap-3">
               <ChartContainer
                 config={capitalConfig}
-                className="h-[210px] w-full"
+                className="aspect-auto h-[210px] w-full"
               >
                 <BarChart
                   data={capitalData}
@@ -301,7 +304,7 @@ export function DashboardCharts({ metrics }: DashboardChartsProps) {
 
               <ChartContainer
                 config={outcomeConfig}
-                className="h-[190px] w-full"
+                className="aspect-auto h-[190px] w-full"
               >
                 <BarChart
                   data={outcomeData}

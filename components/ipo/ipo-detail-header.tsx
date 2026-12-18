@@ -164,6 +164,14 @@ export function IpoDetailHeader({
                   {ipo.type}
                 </Badge>
                 <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
+                {ipo.symbol && (
+                  <Badge
+                    variant="outline"
+                    className="font-mono text-[10px] uppercase"
+                  >
+                    {ipo.symbol}
+                  </Badge>
+                )}
                 {ipo.provider && (
                   <Badge
                     variant="outline"
@@ -268,7 +276,7 @@ export function IpoDetailHeader({
           </div>
 
           {/* Quick Specs Grid */}
-          <div className="grid grid-cols-2 gap-3 rounded-xl bg-muted/40 p-4 text-xs sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 rounded-xl bg-muted/40 p-4 text-xs sm:grid-cols-4 lg:grid-cols-6">
             <div>
               <span className="block text-[11px] text-muted-foreground">
                 Lot Size
@@ -306,6 +314,28 @@ export function IpoDetailHeader({
                 {ipo.type === "mainboard" ? "Mainboard Issue" : "SME Issue"}
               </span>
             </div>
+
+            {ipo.issueSize && ipo.issueSize > 0 && (
+              <div>
+                <span className="block text-[11px] text-muted-foreground">
+                  Issue Size
+                </span>
+                <span className="font-mono text-sm font-semibold text-foreground tabular-nums">
+                  ₹{ipo.issueSize} Cr
+                </span>
+              </div>
+            )}
+
+            {ipo.isin && (
+              <div>
+                <span className="block text-[11px] text-muted-foreground">
+                  ISIN
+                </span>
+                <span className="block truncate font-mono text-xs font-semibold text-foreground">
+                  {ipo.isin}
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Timeline Milestones */}

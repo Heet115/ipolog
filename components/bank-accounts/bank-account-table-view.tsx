@@ -160,7 +160,13 @@ export function BankAccountTableView({
           const blocked = summary?.blockedAmount || 0
           if (!bank.asbaLimit) {
             return (
-              <span className="font-mono text-xs text-muted-foreground">—</span>
+              <button
+                type="button"
+                onClick={() => onEdit(bank)}
+                className="font-mono text-[11px] font-medium text-primary hover:underline"
+              >
+                Set limit
+              </button>
             )
           }
 
@@ -198,7 +204,7 @@ export function BankAccountTableView({
       },
       {
         id: "apps",
-        header: "Applications",
+        header: "Mandates / IPOs",
         align: "center",
         sortable: true,
         sortFn: (a, b) => {
@@ -208,10 +214,23 @@ export function BankAccountTableView({
         },
         cell: (bank) => {
           const summary = bankSummaryMap.get(bank.id)
+          const ipoNames =
+            summary?.relatedIpos.map((i) => i.name).join(", ") || ""
           return (
-            <span className="font-mono text-xs text-muted-foreground">
-              {summary?.totalApplicationsCount || 0}
-            </span>
+            <div className="flex flex-col items-center gap-0.5 font-mono tabular-nums">
+              <span className="text-xs font-medium text-foreground">
+                {summary?.activeApplicationsCount || 0} active /{" "}
+                {summary?.totalApplicationsCount || 0} total
+              </span>
+              {summary && summary.relatedIpos.length > 0 && (
+                <span
+                  className="max-w-[150px] truncate font-sans text-[10px] text-muted-foreground"
+                  title={ipoNames}
+                >
+                  {ipoNames}
+                </span>
+              )}
+            </div>
           )
         },
       },

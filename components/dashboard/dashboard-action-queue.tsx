@@ -11,7 +11,7 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { formatCurrency } from "@/lib/utils/ipo"
+import { formatCurrency, formatDate } from "@/lib/utils/ipo"
 import type { Ipo, Application } from "@/types"
 import type {
   BankAsbaWarning,
@@ -33,18 +33,21 @@ export function DashboardActionQueue({
   applications,
   receivables,
 }: DashboardActionQueueProps) {
-  const pendingCountByIpo = new Map<string, number>()
+  const pendingByIpo = new Map<string, { count: number; blocked: number }>()
+  const totalBidsByIpo = new Map<string, number>()
+
   for (const app of applications) {
+    totalBidsByIpo.set(app.ipoId, (totalBidsByIpo.get(app.ipoId) || 0) + 1)
     if (app.status === "pending") {
-      pendingCountByIpo.set(
-        app.ipoId,
-        (pendingCountByIpo.get(app.ipoId) || 0) + 1
-      )
+      const current = pendingByIpo.get(app.ipoId) || { count: 0, blocked: 0 }
+      current.count += 1
+      current.blocked += app.amountApplied || 0
+      pendingByIpo.set(app.ipoId, current)
     }
   }
 
   const actionableAllotmentIpos = allotmentIpos.filter(
-    (ipo) => (pendingCountByIpo.get(ipo.id) || 0) > 0
+    (ipo) => (pendingByIpo.get(ipo.id)?.count || 0) > 0
   )
 
   const hasUrgent =
@@ -177,20 +180,24 @@ export function DashboardActionQueue({
                     Record allotment outcomes for pending bids:
                   </p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
-                    {actionableAllotmentIpos.slice(0, 3).map((ipo) => (
-                      <Link
-                        key={ipo.id}
-                        href={`/ipos/${ipo.id}`}
-                        className="inline-flex items-center gap-1 rounded-full border border-warning/35 bg-background/90 px-2.5 py-0.5 text-xs font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
-                      >
-                        <span className="max-w-[130px] truncate">
-                          {ipo.companyName || ipo.name}
-                        </span>
-                        <span className="font-mono text-[11px] text-muted-foreground">
-                          ({pendingCountByIpo.get(ipo.id)})
-                        </span>
-                      </Link>
-                    ))}
+                    {actionableAllotmentIpos.slice(0, 3).map((ipo) => {
+                      const info = pendingByIpo.get(ipo.id)
+                      return (
+                        <Link
+                          key={ipo.id}
+                          href={`/ipos/${ipo.id}`}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-warning/35 bg-background/90 px-2.5 py-0.5 text-xs font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
+                        >
+                          <span className="max-w-[120px] truncate">
+                            {ipo.companyName || ipo.name}
+                          </span>
+                          <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                            {info?.count || 0} ·{" "}
+                            {formatCurrency(info?.blocked || 0)}
+                          </span>
+                        </Link>
+                      )
+                    })}
                   </div>
                 </div>
               </div>
@@ -225,18 +232,38 @@ export function DashboardActionQueue({
                     Active IPO subscription window
                     {openIpos.length > 1 ? "s" : ""}:
                   </p>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {openIpos.slice(0, 3).map((ipo) => (
-                      <Link
-                        key={ipo.id}
-                        href={`/ipos/${ipo.id}`}
-                        className="inline-flex items-center gap-1 rounded-full border border-primary/25 bg-background/90 px-2.5 py-0.5 text-xs font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
-                      >
-                        <span className="max-w-[140px] truncate">
-                          {ipo.companyName || ipo.name}
-                        </span>
-                      </Link>
-                    ))}
+                  <div className="mt-2 flex flex-col gap-1.5">
+                    {openIpos.slice(0, 3).map((ipo) => {
+                      const bidsCount = totalBidsByIpo.get(ipo.id) || 0
+                      const lotCost = ipo.lotSize * ipo.issuePrice
+                      return (
+                        <Link
+                          key={ipo.id}
+                          href={`/ipos/${ipo.id}`}
+                          className="flex items-center justify-between gap-2 rounded-lg border border-primary/25 bg-background/90 px-2.5 py-1.5 text-xs transition-colors hover:border-primary hover:text-primary"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <span className="block truncate font-medium text-foreground">
+                              {ipo.companyName || ipo.name}
+                            </span>
+                            <span className="block truncate font-mono text-[10px] text-muted-foreground tabular-nums">
+                              1L: {formatCurrency(lotCost)}
+                              {ipo.closeDate
+                                ? ` · Closes ${formatDate(ipo.closeDate)}`
+                                : ""}
+                            </span>
+                          </div>
+                          <Badge
+                            variant={bidsCount > 0 ? "secondary" : "outline"}
+                            className="shrink-0 font-mono text-[10px]"
+                          >
+                            {bidsCount > 0
+                              ? `${bidsCount} bid${bidsCount === 1 ? "" : "s"}`
+                              : "No bids"}
+                          </Badge>
+                        </Link>
+                      )
+                    })}
                   </div>
                 </div>
               </div>
