@@ -7,7 +7,7 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group"
-import { cn } from "@/lib/utils"
+import { AnimatedPillTabs } from "@/components/ui/animated-pills"
 import type { SettlementFilterTab } from "@/hooks/use-settlement-center"
 
 interface SettlementControlsBarProps {
@@ -51,50 +51,12 @@ export function SettlementControlsBar({
   return (
     <div className="flex flex-col gap-3.5">
       {/* Status Filter Pills */}
-      <div
-        role="group"
-        aria-label="Filter partners by settlement status"
-        className="flex items-center gap-1.5 overflow-x-auto pb-1"
-      >
-        {tabs.map((tab) => {
-          const active = statusTab === tab.id
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setStatusTab(tab.id)}
-              className={cn(
-                "inline-flex min-h-9 shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40",
-                active
-                  ? "border-primary bg-primary text-primary-foreground shadow-xs"
-                  : "border-border bg-card text-muted-foreground hover:bg-muted/60 hover:text-foreground"
-              )}
-            >
-              {tab.dotClass && (
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "size-2 shrink-0 rounded-full",
-                    active ? "bg-primary-foreground" : tab.dotClass
-                  )}
-                />
-              )}
-              <span>{tab.label}</span>
-              <span
-                className={cn(
-                  "rounded-full px-1.5 py-0.5 font-mono text-[11px] leading-none tabular-nums",
-                  active
-                    ? "bg-primary-foreground/20 font-semibold text-primary-foreground"
-                    : "bg-muted text-muted-foreground"
-                )}
-              >
-                {tab.count}
-              </span>
-            </button>
-          )
-        })}
-      </div>
+      <AnimatedPillTabs
+        items={tabs}
+        value={statusTab}
+        onValueChange={setStatusTab}
+        ariaLabel="Filter partners by settlement status"
+      />
 
       {/* Search Input & Count */}
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">

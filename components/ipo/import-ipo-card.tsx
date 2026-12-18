@@ -94,7 +94,7 @@ export function ImportIpoCard({
   return (
     <div
       className={cn(
-        "group relative flex flex-col justify-between gap-3.5 rounded-xl border p-4 transition-[border-color,box-shadow]",
+        "group relative flex flex-col justify-between gap-3.5 rounded-xl border p-4 transition-[border-color,box-shadow] motion-reduce:transition-none",
         isImported
           ? "border-primary/35 bg-primary/4 hover:border-primary/55"
           : "border-border/80 bg-card hover:border-primary/45 hover:shadow-xs"

@@ -37,7 +37,7 @@ export function DashboardSecondaryMetrics({
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {/* Pending Receivables */}
-      <Card className="rounded-xl border border-border/80 shadow-xs transition-[border-color,box-shadow] hover:border-border hover:shadow-sm">
+      <Card className="rounded-xl border border-border/80 shadow-xs transition-[border-color,box-shadow] hover:border-border hover:shadow-sm motion-reduce:transition-none">
         <CardContent className="flex flex-col justify-between gap-3 p-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
@@ -81,7 +81,7 @@ export function DashboardSecondaryMetrics({
       </Card>
 
       {/* Profit Distributed */}
-      <Card className="rounded-xl border border-border/80 shadow-xs transition-[border-color,box-shadow] hover:border-border hover:shadow-sm">
+      <Card className="rounded-xl border border-border/80 shadow-xs transition-[border-color,box-shadow] hover:border-border hover:shadow-sm motion-reduce:transition-none">
         <CardContent className="flex flex-col justify-between gap-3 p-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
@@ -104,7 +104,7 @@ export function DashboardSecondaryMetrics({
       </Card>
 
       {/* Total Capital Deployed */}
-      <Card className="rounded-xl border border-border/80 shadow-xs transition-[border-color,box-shadow] hover:border-border hover:shadow-sm">
+      <Card className="rounded-xl border border-border/80 shadow-xs transition-[border-color,box-shadow] hover:border-border hover:shadow-sm motion-reduce:transition-none">
         <CardContent className="flex flex-col justify-between gap-3 p-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
@@ -127,7 +127,7 @@ export function DashboardSecondaryMetrics({
       </Card>
 
       {/* ASBA Capacity */}
-      <Card className="rounded-xl border border-border/80 shadow-xs transition-[border-color,box-shadow] hover:border-border hover:shadow-sm">
+      <Card className="rounded-xl border border-border/80 shadow-xs transition-[border-color,box-shadow] hover:border-border hover:shadow-sm motion-reduce:transition-none">
         <CardContent className="flex flex-col justify-between gap-3 p-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">

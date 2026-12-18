@@ -84,7 +84,7 @@ export function getLedgerColumns({
                 <span className="max-w-[140px] truncate text-xs sm:max-w-[200px]">
                   {ipo.name}
                 </span>
-                <ExternalLink className="size-3 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                <ExternalLink className="size-3 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 motion-reduce:transition-none" />
               </Link>
               <Badge
                 variant={ipo.type === "sme" ? "secondary" : "outline"}

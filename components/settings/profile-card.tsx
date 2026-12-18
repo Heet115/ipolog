@@ -1,7 +1,8 @@
 "use client"
 
 import * as React from "react"
-import { Check, Loader2, Mail } from "lucide-react"
+import { Check, Mail } from "lucide-react"
+import { Spinner } from "@/components/ui/spinner"
 import {
   Card,
   CardContent,
@@ -151,10 +152,7 @@ export function ProfileCard({ user, updateDisplayName }: ProfileCardProps) {
           >
             {isSavingProfile ? (
               <>
-                <Loader2
-                  data-icon="inline-start"
-                  className="size-3.5 animate-spin"
-                />
+                <Spinner data-icon="inline-start" className="size-3.5" />
                 Saving...
               </>
             ) : (

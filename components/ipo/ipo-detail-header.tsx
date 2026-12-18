@@ -90,7 +90,10 @@ export function IpoDetailHeader({
               className="h-8 rounded-lg text-xs"
             >
               <RefreshCw
-                className={cn("size-3.5", syncing && "animate-spin")}
+                className={cn(
+                  "size-3.5",
+                  syncing && "animate-spin motion-reduce:animate-none"
+                )}
                 data-icon="inline-start"
                 aria-hidden="true"
               />

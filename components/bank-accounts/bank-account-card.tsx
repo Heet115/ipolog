@@ -52,7 +52,7 @@ export function BankAccountCard({
   return (
     <Card
       className={cn(
-        "flex flex-col justify-between rounded-xl border border-border/80 shadow-xs transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-sm",
+        "flex flex-col justify-between rounded-xl border border-border/80 shadow-xs transition-[border-color,box-shadow] hover:border-primary/45 hover:shadow-sm motion-reduce:transition-none",
         bank.archived
           ? "bg-muted/20 opacity-65"
           : isExceeded
@@ -60,19 +60,19 @@ export function BankAccountCard({
             : "bg-card"
       )}
     >
-      <CardContent className="flex flex-col gap-3.5 p-4">
+      <CardContent className="flex flex-col gap-3.5 p-4.5">
         {/* Header: Bank Name + Nickname + Dropdown */}
         <div className="flex items-start justify-between gap-2">
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <div className="flex min-w-0 items-center gap-1.5">
-              <Landmark className="size-3.5 shrink-0 text-muted-foreground" />
+          <div className="flex min-w-0 flex-col gap-1">
+            <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+              <Landmark className="size-3.5 shrink-0 text-primary" />
               <h3 className="truncate font-heading text-sm font-bold text-foreground">
                 {bank.bankName}
               </h3>
               {bank.archived && (
                 <Badge
                   variant="outline"
-                  className="shrink-0 px-1 py-0 font-mono text-[9px]"
+                  className="h-5 shrink-0 px-2 font-mono text-[10px]"
                 >
                   Archived
                 </Badge>

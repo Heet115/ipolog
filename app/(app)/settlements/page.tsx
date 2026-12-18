@@ -103,7 +103,7 @@ export default function SettlementsPage() {
             className="h-9 rounded-lg text-xs"
           >
             <RefreshCw
-              className={`size-3.5 ${refreshing ? "animate-spin" : ""}`}
+              className={`size-3.5 ${refreshing ? "animate-spin motion-reduce:animate-none" : ""}`}
               data-icon="inline-start"
               aria-hidden="true"
             />

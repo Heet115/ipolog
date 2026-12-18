@@ -95,7 +95,7 @@ export default function ApplicationsPage() {
             className="h-9 gap-1.5 rounded-lg text-xs font-medium"
           >
             <RefreshCw
-              className={`size-3.5 ${refreshing ? "animate-spin" : ""}`}
+              className={`size-3.5 ${refreshing ? "animate-spin motion-reduce:animate-none" : ""}`}
               aria-hidden="true"
             />
             <span>Refresh</span>

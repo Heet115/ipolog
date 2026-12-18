@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { motion } from "motion/react"
 import {
   ArrowUpDown,
   ArrowUp,
@@ -15,6 +16,11 @@ import {
   Rows3,
 } from "lucide-react"
 import {
+  motionTokens,
+  useShouldReduceMotion,
+  useTempoTransition,
+} from "@animate-ui/react/utils/motion"
+import {
   Table,
   TableBody,
   TableCell,
@@ -25,6 +31,8 @@ import {
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
+import { Skeleton } from "@/components/ui/skeleton"
+import { AnimatedSegmentedControl } from "@/components/ui/animated-pills"
 import {
   Select,
   SelectContent,
@@ -140,6 +148,8 @@ export function DataTable<TData>({
     "comfortable"
   )
   const showDensityToggle = densityToggle ?? Boolean(searchable || pageSize)
+  const reduceMotion = useShouldReduceMotion()
+  const pressTransition = useTempoTransition(motionTokens.spring.press)
 
   // Filtering
   const filteredData = React.useMemo(() => {
@@ -321,13 +331,18 @@ export function DataTable<TData>({
                 aria-label="Table filters"
               >
                 {filterPills.map((pill) => (
-                  <button
+                  <motion.button
                     key={pill.id}
                     type="button"
                     aria-pressed={pill.active}
                     onClick={pill.onToggle}
+                    initial={reduceMotion ? undefined : { transform: "scale(1)" }}
+                    whileTap={
+                      reduceMotion ? undefined : { transform: "scale(0.96)" }
+                    }
+                    transition={pressTransition}
                     className={cn(
-                      "inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40",
+                      "inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40 motion-reduce:transition-none",
                       pill.active
                         ? "border-primary bg-primary text-primary-foreground shadow-xs"
                         : "border-border bg-card text-muted-foreground hover:bg-muted/60 hover:text-foreground"
@@ -346,7 +361,7 @@ export function DataTable<TData>({
                         ({pill.count})
                       </span>
                     )}
-                  </button>
+                  </motion.button>
                 ))}
               </div>
             )}
@@ -371,42 +386,29 @@ export function DataTable<TData>({
             ) : (
               <>
                 {showDensityToggle && (
-                  <div
-                    role="group"
-                    aria-label="Row density"
-                    className="hidden items-center rounded-lg border border-border/80 bg-muted/40 p-0.5 md:inline-flex"
-                  >
-                    <button
-                      type="button"
-                      aria-pressed={density === "comfortable"}
-                      aria-label="Comfortable row density"
-                      title="Comfortable rows"
-                      onClick={() => setDensity("comfortable")}
-                      className={cn(
-                        "inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40",
-                        density === "comfortable"
-                          ? "bg-card text-foreground shadow-xs"
-                          : "text-muted-foreground hover:text-foreground"
-                      )}
-                    >
-                      <AlignJustify className="size-3.5" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={density === "compact"}
-                      aria-label="Compact row density"
-                      title="Compact rows"
-                      onClick={() => setDensity("compact")}
-                      className={cn(
-                        "inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40",
-                        density === "compact"
-                          ? "bg-card text-foreground shadow-xs"
-                          : "text-muted-foreground hover:text-foreground"
-                      )}
-                    >
-                      <Rows3 className="size-3.5" aria-hidden="true" />
-                    </button>
-                  </div>
+                  <AnimatedSegmentedControl
+                    value={density}
+                    onValueChange={setDensity}
+                    ariaLabel="Row density"
+                    className="hidden h-8 md:inline-flex"
+                    itemClassName="px-2"
+                    options={[
+                      {
+                        value: "comfortable",
+                        ariaLabel: "Comfortable row density",
+                        title: "Comfortable rows",
+                        label: (
+                          <AlignJustify className="size-3.5" aria-hidden="true" />
+                        ),
+                      },
+                      {
+                        value: "compact",
+                        ariaLabel: "Compact row density",
+                        title: "Compact rows",
+                        label: <Rows3 className="size-3.5" aria-hidden="true" />,
+                      },
+                    ]}
+                  />
                 )}
                 {toolbarRight}
               </>
@@ -441,13 +443,13 @@ export function DataTable<TData>({
             Array.from({ length: 3 }).map((_, i) => (
               <div
                 key={i}
-                className="flex animate-pulse flex-col gap-3 rounded-xl border border-border/80 bg-card p-4"
+                className="flex flex-col gap-3 rounded-xl border border-border/80 bg-card p-4"
               >
-                <div className="h-4 w-2/5 rounded-md bg-muted/60" />
-                <div className="h-3 w-4/5 rounded-md bg-muted/50" />
+                <Skeleton className="h-4 w-2/5" />
+                <Skeleton className="h-3 w-4/5" />
                 <div className="grid grid-cols-2 gap-2 pt-1">
-                  <div className="h-8 rounded-md bg-muted/40" />
-                  <div className="h-8 rounded-md bg-muted/40" />
+                  <Skeleton className="h-8" />
+                  <Skeleton className="h-8" />
                 </div>
               </div>
             ))
@@ -588,15 +590,15 @@ export function DataTable<TData>({
           <TableBody>
             {loading ? (
               Array.from({ length: 4 }).map((_, i) => (
-                <TableRow key={i} className="animate-pulse">
+                <TableRow key={i}>
                   {selectable && (
                     <TableCell className="p-3 text-center">
-                      <div className="mx-auto size-4 bg-muted/60" />
+                      <Skeleton className="mx-auto size-4 rounded-sm" />
                     </TableCell>
                   )}
                   {columns.map((col) => (
                     <TableCell key={col.id} className="p-3">
-                      <div className="h-4 w-3/4 bg-muted/60" />
+                      <Skeleton className="h-4 w-3/4 rounded-md" />
                     </TableCell>
                   ))}
                 </TableRow>

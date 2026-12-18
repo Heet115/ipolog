@@ -1,5 +1,11 @@
 "use client"
 
+import { motion } from "motion/react"
+import {
+  motionTokens,
+  useShouldReduceMotion,
+  useTempoTransition,
+} from "@animate-ui/react/utils/motion"
 import {
   Landmark,
   CheckCircle2,
@@ -139,11 +145,20 @@ export function LedgerBulkDialogs({
   onAppToSettleChange,
   onRefresh,
 }: LedgerBulkDialogsProps) {
+  const reduceMotion = useShouldReduceMotion()
+  const popTransition = useTempoTransition(motionTokens.spring.pop)
+
   return (
     <>
       {/* Sticky Floating Bulk Actions Bar */}
       {selectedIds.length > 0 && (
-        <div className="fixed bottom-24 left-1/2 z-40 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-3 rounded-2xl border border-border/90 bg-card/95 px-4 py-2.5 shadow-xl backdrop-blur-md sm:gap-4 md:bottom-6">
+        <div className="pointer-events-none fixed inset-x-4 bottom-24 z-40 flex justify-center md:bottom-6">
+          <motion.div
+            initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={reduceMotion ? { duration: 0 } : popTransition}
+            className="pointer-events-auto flex max-w-full items-center gap-3 rounded-2xl border border-border/90 bg-card/95 px-4 py-2.5 shadow-xl backdrop-blur-md sm:gap-4"
+          >
           <div className="flex items-center gap-2.5">
             <Badge
               variant="default"
@@ -241,6 +256,7 @@ export function LedgerBulkDialogs({
           >
             <X className="size-3.5" aria-hidden="true" />
           </Button>
+          </motion.div>
         </div>
       )}
 

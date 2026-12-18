@@ -254,7 +254,7 @@ export function getApplicationTableColumns({
                 >
                   <Badge
                     variant={isSettled ? "success" : "warning"}
-                    className="px-2 py-0 text-[10px] font-medium transition-opacity hover:opacity-80"
+                    className="px-2 py-0 text-[10px] font-medium transition-opacity hover:opacity-80 motion-reduce:transition-none"
                   >
                     {isSettled ? "Settled" : "Unsettled"}
                   </Badge>

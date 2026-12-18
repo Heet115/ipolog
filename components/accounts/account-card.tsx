@@ -48,22 +48,22 @@ export function AccountCard({
 
   return (
     <Card
-      className={`flex flex-col justify-between rounded-xl border border-border/80 shadow-xs transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-sm ${
+      className={`flex flex-col justify-between rounded-xl border border-border/80 shadow-xs transition-[border-color,box-shadow] hover:border-primary/45 hover:shadow-sm motion-reduce:transition-none ${
         account.archived ? "bg-muted/20 opacity-65" : "bg-card"
       }`}
     >
-      <CardContent className="flex flex-col gap-3.5 p-4">
+      <CardContent className="flex flex-col gap-3.5 p-4.5">
         {/* Header: Name + Badges + Dropdown */}
         <div className="flex items-start justify-between gap-2">
-          <div className="flex min-w-0 flex-col gap-1">
-            <div className="flex items-center gap-2">
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               <h3 className="truncate font-heading text-sm font-bold text-foreground">
                 {account.name}
               </h3>
               {account.sortIndex !== undefined && (
                 <Badge
                   variant="outline"
-                  className="px-1 py-0 font-mono text-[9px] text-muted-foreground"
+                  className="h-5 px-1.5 font-mono text-[10px] text-muted-foreground"
                   title={`Priority #${account.sortIndex + 1}`}
                 >
                   #{account.sortIndex + 1}
@@ -72,21 +72,21 @@ export function AccountCard({
               {account.archived && (
                 <Badge
                   variant="outline"
-                  className="px-1 py-0 font-mono text-[9px]"
+                  className="h-5 px-2 font-mono text-[10px]"
                 >
                   Archived
                 </Badge>
               )}
             </div>
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-2">
               <Badge
                 variant={isMy ? "secondary" : "default"}
-                className="px-1 py-0 text-[9px] font-normal"
+                className="h-5 px-2 text-[11px] font-medium"
               >
-                {isMy ? "My Account" : `Other (${account.profitSharePercent}%)`}
+                {isMy ? "My Account" : `Partner (${account.profitSharePercent}%)`}
               </Badge>
               {summary.totalApplications > 0 && (
-                <span className="font-mono text-[10px] text-muted-foreground">
+                <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
                   {summary.totalApplications} apps (
                   {summary.allottedCount + summary.soldCount} allotted)
                 </span>

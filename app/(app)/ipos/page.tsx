@@ -207,7 +207,7 @@ export default function IposPage() {
               className="rounded-lg text-xs"
             >
               <RefreshCw
-                className={`size-3.5 ${syncingAll ? "animate-spin" : ""}`}
+                className={`size-3.5 ${syncingAll ? "animate-spin motion-reduce:animate-none" : ""}`}
                 data-icon="inline-start"
               />
               {syncingAll

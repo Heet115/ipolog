@@ -2,22 +2,18 @@
 
 import * as React from "react"
 import { useRouter } from "next/navigation"
-import { useTheme } from "next-themes"
-import {
-  LayoutDashboard,
-  Briefcase,
-  FileSpreadsheet,
-  Users,
-  Landmark,
-  HandCoins,
-  Settings,
-  DownloadCloud,
-  Plus,
-  Moon,
-  Sun,
-  ArrowUpRight,
-  Loader2,
-} from "lucide-react"
+import { DownloadCloud, ArrowUpRight } from "lucide-react"
+import { LayoutDashboard } from "@/components/animate-ui/icons/layout-dashboard"
+import { Briefcase } from "@/components/animate-ui/icons/briefcase"
+import { Layers } from "@/components/animate-ui/icons/layers"
+import { Users } from "@/components/animate-ui/icons/users"
+import { Landmark } from "@/components/animate-ui/icons/landmark"
+import { HandCoins } from "@/components/animate-ui/icons/hand-coins"
+import { Settings } from "@/components/animate-ui/icons/settings"
+import { Plus } from "@/components/animate-ui/icons/plus"
+import { Sun } from "@/components/animate-ui/icons/sun"
+import { Moon } from "@/components/animate-ui/icons/moon"
+import { Spinner } from "@/components/ui/spinner"
 import {
   Command,
   CommandDialog,
@@ -30,6 +26,7 @@ import {
   CommandShortcut,
 } from "@/components/ui/command"
 import { Badge } from "@/components/ui/badge"
+import { useAnimatedTheme } from "@/components/theme-provider"
 import { useAuth } from "@/lib/firebase/auth-context"
 import { getIpos } from "@/lib/firebase/ipos"
 import { getApplicationAccounts } from "@/lib/firebase/accounts"
@@ -99,7 +96,7 @@ export function useCommandPalette() {
 const NAVIGATION_ITEMS = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, keywords: "home overview kpi" },
   { label: "IPOs & Issues", href: "/ipos", icon: Briefcase, keywords: "mainboard sme gmp" },
-  { label: "All Applications", href: "/applications", icon: FileSpreadsheet, keywords: "ledger bids" },
+  { label: "All Applications", href: "/applications", icon: Layers, keywords: "ledger bids" },
   { label: "Demat Accounts", href: "/accounts", icon: Users, keywords: "pan demat partners" },
   { label: "Bank Accounts", href: "/bank-accounts", icon: Landmark, keywords: "asba upi limit" },
   { label: "Settlements", href: "/settlements", icon: HandCoins, keywords: "payouts partners" },
@@ -110,7 +107,7 @@ export function CommandPalette() {
   const { open, setOpen } = useCommandPalette()
   const { user } = useAuth()
   const router = useRouter()
-  const { resolvedTheme, setTheme } = useTheme()
+  const { resolved: resolvedTheme, toggleTheme } = useAnimatedTheme()
 
   const [loading, setLoading] = React.useState(false)
   const [ipos, setIpos] = React.useState<Ipo[]>([])
@@ -160,9 +157,9 @@ export function CommandPalette() {
 
   const handleToggleTheme = React.useCallback(() => {
     const next = resolvedTheme === "dark" ? "light" : "dark"
-    setTheme(next)
     setOpen(false)
-  }, [resolvedTheme, setTheme, setOpen])
+    toggleTheme(next)
+  }, [resolvedTheme, toggleTheme, setOpen])
 
   return (
     <CommandDialog
@@ -177,7 +174,7 @@ export function CommandPalette() {
           <CommandEmpty>
             {loading ? (
               <span className="inline-flex items-center gap-2 text-muted-foreground">
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                <Spinner className="size-4" aria-hidden="true" />
                 Loading your portfolio…
               </span>
             ) : (

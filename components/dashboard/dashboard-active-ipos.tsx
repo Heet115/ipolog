@@ -26,7 +26,7 @@ import {
   calculateIpoProfitSummary,
 } from "@/lib/calculations/financials"
 import { formatCurrency, formatDate, getIpoStatus } from "@/lib/utils/ipo"
-import { cn } from "@/lib/utils"
+import { AnimatedSegmentedControl } from "@/components/ui/animated-pills"
 import type { Application, ApplicationAccount, Ipo } from "@/types"
 
 interface DashboardActiveIposProps {
@@ -76,34 +76,17 @@ export function DashboardActiveIpos({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div
-            role="group"
-            aria-label="Filter active IPOs"
-            className="inline-flex items-center rounded-lg border border-border/80 bg-muted/40 p-0.5"
-          >
-            {(
-              [
-                { id: "all", label: `All (${activeIpos.length})` },
-                { id: "open", label: "Open / Upcoming" },
-                { id: "allotment", label: "Allotment / Listed" },
-              ] as const
-            ).map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                aria-pressed={filter === opt.id}
-                onClick={() => setFilter(opt.id)}
-                className={cn(
-                  "rounded-md px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40",
-                  filter === opt.id
-                    ? "bg-card text-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
+          <AnimatedSegmentedControl
+            value={filter}
+            onValueChange={setFilter}
+            ariaLabel="Filter active IPOs"
+            className="h-8"
+            options={[
+              { value: "all", label: `All (${activeIpos.length})` },
+              { value: "open", label: "Open / Upcoming" },
+              { value: "allotment", label: "Allotment / Listed" },
+            ]}
+          />
 
           <Button
             variant="ghost"

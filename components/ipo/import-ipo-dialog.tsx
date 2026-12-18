@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/empty"
 import { useImportIpo, type StatusTab } from "@/hooks/use-import-ipo"
 import { ImportIpoCard } from "@/components/ipo/import-ipo-card"
+import { AnimatedPillTabs } from "@/components/ui/animated-pills"
 import { cn } from "@/lib/utils"
 import type { Ipo } from "@/types"
 
@@ -154,31 +155,17 @@ export function ImportIpoDialog({
           </InputGroup>
 
           <div className="flex items-center justify-between gap-2 sm:justify-end">
-            <div
-              role="group"
-              aria-label="Filter feed by IPO type"
-              className="flex items-center gap-1"
-            >
-              {(
-                [
-                  { id: "all", label: "All" },
-                  { id: "regular", label: "Mainboard" },
-                  { id: "sme", label: "SME" },
-                ] as const
-              ).map((t) => (
-                <Button
-                  key={t.id}
-                  type="button"
-                  variant={issueType === t.id ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setIssueType(t.id)}
-                  aria-pressed={issueType === t.id}
-                  className="h-8 rounded-full px-3 text-xs"
-                >
-                  {t.label}
-                </Button>
-              ))}
-            </div>
+            <AnimatedPillTabs
+              ariaLabel="Filter feed by IPO type"
+              value={issueType}
+              onValueChange={setIssueType}
+              className="pb-0"
+              items={[
+                { id: "all", label: "All" },
+                { id: "regular", label: "Mainboard" },
+                { id: "sme", label: "SME" },
+              ]}
+            />
 
             <Button
               type="button"
@@ -190,7 +177,10 @@ export function ImportIpoDialog({
               title="Refresh exchange feed"
             >
               <RefreshCw
-                className={cn("size-3.5", loading && "animate-spin")}
+                className={cn(
+                  "size-3.5",
+                  loading && "animate-spin motion-reduce:animate-none"
+                )}
                 aria-hidden="true"
               />
               <span className="hidden sm:inline">Refresh</span>
@@ -199,33 +189,13 @@ export function ImportIpoDialog({
         </div>
 
         {/* Pipeline Status Tabs */}
-        <div
-          role="group"
-          aria-label="IPO market status tabs"
-          className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pt-1"
-        >
-          {STATUS_TABS.map((tab) => {
-            const Icon = tab.icon
-            const isActive = status === tab.id
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                aria-pressed={isActive}
-                onClick={() => setStatus(tab.id)}
-                className={cn(
-                  "flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40",
-                  isActive
-                    ? "border-primary bg-primary/10 font-semibold text-primary"
-                    : "border-transparent text-muted-foreground hover:bg-background/80 hover:text-foreground"
-                )}
-              >
-                <Icon className="size-3.5" aria-hidden="true" />
-                <span>{tab.label}</span>
-              </button>
-            )
-          })}
-        </div>
+        <AnimatedPillTabs
+          ariaLabel="IPO market status tabs"
+          value={status}
+          onValueChange={setStatus}
+          variant="soft"
+          items={STATUS_TABS}
+        />
       </div>
 
       {error && (

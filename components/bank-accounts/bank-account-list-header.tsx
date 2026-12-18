@@ -17,6 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { BANK_SORT_LABELS, type BankSortOption } from "@/types/bank-account"
+import { AnimatedSegmentedControl } from "@/components/ui/animated-pills"
 
 interface BankAccountListHeaderProps {
   search: string
@@ -97,40 +98,25 @@ export function BankAccountListHeader({
         </div>
 
         {/* View Mode Toggle */}
-        <div
-          role="group"
-          aria-label="Bank view mode"
-          className="flex h-9 items-center rounded-lg border border-border bg-muted/40 p-0.5"
-        >
-          <button
-            type="button"
-            onClick={() => onViewModeChange("grid")}
-            aria-label="Grid view"
-            aria-pressed={viewMode === "grid"}
-            className={`flex h-full items-center gap-1 rounded-md px-2.5 text-xs font-medium transition-colors ${
-              viewMode === "grid"
-                ? "bg-card text-foreground shadow-xs"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-            title="Grid View"
-          >
-            <LayoutGrid className="size-3.5" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            onClick={() => onViewModeChange("table")}
-            aria-label="Table view"
-            aria-pressed={viewMode === "table"}
-            className={`flex h-full items-center gap-1 rounded-md px-2.5 text-xs font-medium transition-colors ${
-              viewMode === "table"
-                ? "bg-card text-foreground shadow-xs"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-            title="Table View"
-          >
-            <TableIcon className="size-3.5" aria-hidden="true" />
-          </button>
-        </div>
+        <AnimatedSegmentedControl
+          value={viewMode}
+          onValueChange={onViewModeChange}
+          ariaLabel="Bank view mode"
+          options={[
+            {
+              value: "grid",
+              ariaLabel: "Grid view",
+              title: "Grid View",
+              label: <LayoutGrid className="size-3.5" aria-hidden="true" />,
+            },
+            {
+              value: "table",
+              ariaLabel: "Table view",
+              title: "Table View",
+              label: <TableIcon className="size-3.5" aria-hidden="true" />,
+            },
+          ]}
+        />
       </div>
     </div>
   )

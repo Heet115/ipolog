@@ -65,7 +65,7 @@ export function SettlementPartnerCard({
   return (
     <Card
       className={cn(
-        "relative flex flex-col rounded-xl border shadow-xs transition-[border-color,box-shadow]",
+        "relative flex flex-col rounded-xl border shadow-xs transition-[border-color,box-shadow] motion-reduce:transition-none",
         isFullySettled
           ? "border-border/80 bg-card/80"
           : "border-warning/40 bg-card hover:border-warning/65"

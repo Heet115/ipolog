@@ -5,13 +5,13 @@ import { Toast as ToastPrimitive } from "@animate-ui/react/primitives/base-ui/to
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import { Spinner } from "@/components/ui/spinner"
 import {
   XIcon,
   CircleCheckIcon,
   InfoIcon,
   TriangleAlertIcon,
   OctagonXIcon,
-  Loader2Icon,
 } from "lucide-react"
 
 const toast = ToastPrimitive.createToastManager()
@@ -29,7 +29,7 @@ function ToastViewport({ className, ...props }: ToastPrimitive.Viewport.Props) {
     <ToastPrimitive.Viewport
       data-slot="toast-viewport"
       className={cn(
-        "pointer-events-none fixed top-4 right-4 z-50 mx-auto flex w-auto max-w-sm flex-col outline-none sm:right-4 sm:left-auto sm:mx-0 sm:w-full",
+        "pointer-events-none fixed inset-x-4 top-[max(1rem,env(safe-area-inset-top))] z-50 mx-auto flex w-auto max-w-sm flex-col outline-none sm:inset-x-auto sm:top-4 sm:right-4 sm:mx-0 sm:w-full",
         className
       )}
       {...props}
@@ -178,7 +178,7 @@ function ToastIcon({ type }: { type: string | undefined }) {
   }
 
   if (type === "loading") {
-    icon = <Loader2Icon className="size-4 animate-spin" aria-hidden="true" />
+    icon = <Spinner className="size-4" aria-hidden="true" />
   }
 
   if (!icon) {

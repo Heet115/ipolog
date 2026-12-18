@@ -22,7 +22,10 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group"
-import { cn } from "@/lib/utils"
+import {
+  AnimatedPillTabs,
+  AnimatedSegmentedControl,
+} from "@/components/ui/animated-pills"
 import {
   IPO_SORT_LABELS,
   type StatusFilter,
@@ -105,50 +108,13 @@ export function IpoListFilters({
   return (
     <div className="flex flex-col gap-3.5">
       {/* Status Filter Pills */}
-      <div
-        role="group"
-        aria-label="Filter IPOs by status"
-        className="-mx-4 no-scrollbar flex items-center gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0"
-      >
-        {statusTabs.map((tab) => {
-          const active = statusFilter === tab.id
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              aria-pressed={active}
-              onClick={() => onStatusFilterChange(tab.id)}
-              className={cn(
-                "inline-flex min-h-9 shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40",
-                active
-                  ? "border-primary bg-primary text-primary-foreground shadow-xs"
-                  : "border-border bg-card text-muted-foreground hover:bg-muted/60 hover:text-foreground"
-              )}
-            >
-              {tab.dotClass && (
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "size-2 shrink-0 rounded-full",
-                    active ? "bg-primary-foreground" : tab.dotClass
-                  )}
-                />
-              )}
-              <span>{tab.label}</span>
-              <span
-                className={cn(
-                  "rounded-full px-1.5 py-0.5 font-mono text-[11px] leading-none tabular-nums",
-                  active
-                    ? "bg-primary-foreground/20 font-semibold text-primary-foreground"
-                    : "bg-muted text-muted-foreground"
-                )}
-              >
-                {tab.count}
-              </span>
-            </button>
-          )
-        })}
-      </div>
+      <AnimatedPillTabs
+        items={statusTabs}
+        value={statusFilter}
+        onValueChange={onStatusFilterChange}
+        ariaLabel="Filter IPOs by status"
+        className="-mx-4 px-4 sm:mx-0 sm:px-0"
+      />
 
       {/* Search, Type, Sort & View Toggle */}
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
@@ -262,42 +228,25 @@ export function IpoListFilters({
             </SelectContent>
           </Select>
 
-          <div
-            role="group"
-            aria-label="View layout"
-            className="flex h-9 items-center rounded-lg border border-border bg-muted/40 p-0.5"
-          >
-            <button
-              type="button"
-              onClick={() => onViewModeChange("grid")}
-              aria-label="Grid view"
-              aria-pressed={viewMode === "grid"}
-              title="Grid View"
-              className={cn(
-                "flex h-full items-center justify-center rounded-md px-2.5 text-xs font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40",
-                viewMode === "grid"
-                  ? "bg-card text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <LayoutGrid className="size-3.5" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => onViewModeChange("table")}
-              aria-label="Table view"
-              aria-pressed={viewMode === "table"}
-              title="Table View"
-              className={cn(
-                "flex h-full items-center justify-center rounded-md px-2.5 text-xs font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40",
-                viewMode === "table"
-                  ? "bg-card text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <TableIcon className="size-3.5" aria-hidden="true" />
-            </button>
-          </div>
+          <AnimatedSegmentedControl
+            value={viewMode}
+            onValueChange={onViewModeChange}
+            ariaLabel="View layout"
+            options={[
+              {
+                value: "grid",
+                ariaLabel: "Grid view",
+                title: "Grid View",
+                label: <LayoutGrid className="size-3.5" aria-hidden="true" />,
+              },
+              {
+                value: "table",
+                ariaLabel: "Table view",
+                title: "Table View",
+                label: <TableIcon className="size-3.5" aria-hidden="true" />,
+              },
+            ]}
+          />
         </div>
       </div>
     </div>

@@ -1,7 +1,8 @@
 "use client"
 
 import * as React from "react"
-import { KeyRound, ShieldCheck, Eye, EyeOff, Loader2 } from "lucide-react"
+import { KeyRound, ShieldCheck, Eye, EyeOff } from "lucide-react"
+import { Spinner } from "@/components/ui/spinner"
 import {
   Card,
   CardContent,
@@ -281,10 +282,7 @@ export function PasswordCard({ user, changePassword }: PasswordCardProps) {
             >
               {isChangingPassword ? (
                 <>
-                  <Loader2
-                    data-icon="inline-start"
-                    className="size-3.5 animate-spin"
-                  />
+                  <Spinner data-icon="inline-start" className="size-3.5" />
                   Updating...
                 </>
               ) : (

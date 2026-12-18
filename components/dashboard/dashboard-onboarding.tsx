@@ -63,7 +63,7 @@ export function DashboardOnboarding() {
 
       {/* 3-Step Setup Guide */}
       <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-        <Card className="flex flex-col justify-between rounded-xl border border-border/80 p-6 shadow-xs transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-md">
+        <Card className="flex flex-col justify-between rounded-xl border border-border/80 p-6 shadow-xs transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-md motion-reduce:transition-none">
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between">
               <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -93,7 +93,7 @@ export function DashboardOnboarding() {
           </Button>
         </Card>
 
-        <Card className="flex flex-col justify-between rounded-xl border border-border/80 p-6 shadow-xs transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-md">
+        <Card className="flex flex-col justify-between rounded-xl border border-border/80 p-6 shadow-xs transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-md motion-reduce:transition-none">
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between">
               <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -124,7 +124,7 @@ export function DashboardOnboarding() {
           </Button>
         </Card>
 
-        <Card className="flex flex-col justify-between rounded-xl border border-border/80 p-6 shadow-xs transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-md">
+        <Card className="flex flex-col justify-between rounded-xl border border-border/80 p-6 shadow-xs transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-md motion-reduce:transition-none">
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between">
               <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">

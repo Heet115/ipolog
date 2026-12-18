@@ -3,7 +3,9 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { DownloadCloud, Search } from "lucide-react"
+import { DownloadCloud } from "lucide-react"
+import { AnimateIcon } from "@animate-ui/react/icons"
+import { Search } from "@/components/animate-ui/icons/search"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { Separator } from "@/components/ui/separator"
 import { Button } from "@/components/ui/button"
@@ -50,11 +52,9 @@ export function Header() {
   })
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border/70 bg-background/85 px-3 backdrop-blur-md transition-[width,height] ease-linear sm:px-6">
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 rounded-t-2xl border-b border-border/70 bg-background/85 px-3 backdrop-blur-md transition-[width,height] ease-linear motion-reduce:transition-none sm:px-6">
       <div className="flex min-w-0 items-center gap-2">
         <SidebarTrigger className="size-8 rounded-lg" />
-        <Separator orientation="vertical" className="mr-1 h-4" />
-
         <Breadcrumb className="min-w-0">
           <BreadcrumbList>
             {breadcrumbs.length === 0 ? (
@@ -89,29 +89,33 @@ export function Header() {
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={openCommandPalette}
-          aria-label="Open quick search"
-          className="hidden h-9 gap-2 rounded-lg border-border/80 px-2.5 text-muted-foreground hover:text-foreground sm:inline-flex"
-        >
-          <Search className="size-3.5" aria-hidden="true" />
-          <span className="text-xs font-medium">Search</span>
-          <Kbd>⌘K</Kbd>
-        </Button>
+        <AnimateIcon animateOnHover asChild>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={openCommandPalette}
+            aria-label="Open quick search"
+            className="hidden h-9 gap-2 rounded-lg border-border/80 px-2.5 text-muted-foreground hover:text-foreground sm:inline-flex"
+          >
+            <Search className="size-3.5" aria-hidden="true" />
+            <span className="text-xs font-medium">Search</span>
+            <Kbd>⌘K</Kbd>
+          </Button>
+        </AnimateIcon>
 
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          onClick={openCommandPalette}
-          aria-label="Open quick search"
-          className="size-9 rounded-lg border-border/80 text-muted-foreground hover:text-foreground sm:hidden"
-        >
-          <Search className="size-4" aria-hidden="true" />
-        </Button>
+        <AnimateIcon animateOnHover asChild>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={openCommandPalette}
+            aria-label="Open quick search"
+            className="size-9 rounded-lg border-border/80 text-muted-foreground hover:text-foreground sm:hidden"
+          >
+            <Search className="size-4" aria-hidden="true" />
+          </Button>
+        </AnimateIcon>
 
         <Button
           variant="outline"
@@ -120,7 +124,11 @@ export function Header() {
           render={<Link href="/ipos?import=true" />}
           nativeButton={false}
         >
-          <DownloadCloud className="size-3.5 text-primary" data-icon="inline-start" aria-hidden="true" />
+          <DownloadCloud
+            className="size-3.5 text-primary"
+            data-icon="inline-start"
+            aria-hidden="true"
+          />
           <span className="hidden sm:inline">Import IPO</span>
         </Button>
 

@@ -24,7 +24,7 @@ import { GainText } from "@/components/ui/gain-badge"
 import { ApplicationStatusBadge } from "@/components/applications/application-status-badge"
 import { calculateApplicationProfit } from "@/lib/calculations/financials"
 import { formatCurrency } from "@/lib/utils/ipo"
-import { cn } from "@/lib/utils"
+import { AnimatedSegmentedControl } from "@/components/ui/animated-pills"
 import type { Ipo, Application, ApplicationAccount } from "@/types"
 
 interface DashboardRecentAppsProps {
@@ -56,38 +56,16 @@ export function DashboardRecentApps({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div
-            role="group"
-            aria-label="Application activity view"
-            className="inline-flex items-center rounded-lg border border-border/80 bg-muted/40 p-0.5"
-          >
-            <button
-              type="button"
-              aria-pressed={appTab === "recent"}
-              onClick={() => setAppTab("recent")}
-              className={cn(
-                "rounded-md px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40",
-                appTab === "recent"
-                  ? "bg-card text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              Recent ({recentApps.length})
-            </button>
-            <button
-              type="button"
-              aria-pressed={appTab === "sold"}
-              onClick={() => setAppTab("sold")}
-              className={cn(
-                "rounded-md px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40",
-                appTab === "sold"
-                  ? "bg-card text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              Realized Sales ({soldApps.length})
-            </button>
-          </div>
+          <AnimatedSegmentedControl
+            value={appTab}
+            onValueChange={setAppTab}
+            ariaLabel="Application activity view"
+            className="h-8"
+            options={[
+              { value: "recent", label: `Recent (${recentApps.length})` },
+              { value: "sold", label: `Realized Sales (${soldApps.length})` },
+            ]}
+          />
 
           <Button
             variant="ghost"

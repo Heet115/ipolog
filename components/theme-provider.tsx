@@ -3,6 +3,70 @@
 import * as React from "react"
 import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes"
 import { AnimateUIProvider } from "@animate-ui/react/provider"
+import {
+  ThemeToggler,
+  type ThemeSelection,
+  type Resolved,
+} from "@animate-ui/react/primitives/effects/theme-toggler"
+
+interface AnimatedThemeContextValue {
+  effective: ThemeSelection
+  resolved: Resolved
+  toggleTheme: (theme: ThemeSelection) => void
+}
+
+const AnimatedThemeContext =
+  React.createContext<AnimatedThemeContextValue | null>(null)
+
+export function useAnimatedTheme() {
+  const ctx = React.useContext(AnimatedThemeContext)
+  if (!ctx) {
+    throw new Error("useAnimatedTheme must be used within ThemeProvider")
+  }
+  return ctx
+}
+
+function ThemeBridge({ children }: { children: React.ReactNode }) {
+  const { theme, resolvedTheme, setTheme } = useTheme()
+
+  return (
+    <ThemeToggler
+      theme={(theme as ThemeSelection) ?? "system"}
+      resolvedTheme={(resolvedTheme as Resolved) ?? "light"}
+      setTheme={setTheme}
+      direction="ltr"
+    >
+      {({ effective, resolved, toggleTheme }) => (
+        <AnimatedThemeScope
+          effective={effective}
+          resolved={resolved}
+          toggleTheme={toggleTheme}
+        >
+          {children}
+        </AnimatedThemeScope>
+      )}
+    </ThemeToggler>
+  )
+}
+
+function AnimatedThemeScope({
+  effective,
+  resolved,
+  toggleTheme,
+  children,
+}: AnimatedThemeContextValue & { children: React.ReactNode }) {
+  const value = React.useMemo(
+    () => ({ effective, resolved, toggleTheme }),
+    [effective, resolved, toggleTheme]
+  )
+
+  return (
+    <AnimatedThemeContext.Provider value={value}>
+      <ThemeHotkey />
+      {children}
+    </AnimatedThemeContext.Provider>
+  )
+}
 
 function ThemeProvider({
   children,
@@ -17,8 +81,7 @@ function ThemeProvider({
       {...props}
     >
       <AnimateUIProvider reducedMotion="user">
-        <ThemeHotkey />
-        {children}
+        <ThemeBridge>{children}</ThemeBridge>
       </AnimateUIProvider>
     </NextThemesProvider>
   )
@@ -38,7 +101,7 @@ function isTypingTarget(target: EventTarget | null) {
 }
 
 function ThemeHotkey() {
-  const { resolvedTheme, setTheme } = useTheme()
+  const { resolved, toggleTheme } = useAnimatedTheme()
 
   React.useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -58,7 +121,7 @@ function ThemeHotkey() {
         return
       }
 
-      setTheme(resolvedTheme === "dark" ? "light" : "dark")
+      toggleTheme(resolved === "dark" ? "light" : "dark")
     }
 
     window.addEventListener("keydown", onKeyDown)
@@ -66,7 +129,7 @@ function ThemeHotkey() {
     return () => {
       window.removeEventListener("keydown", onKeyDown)
     }
-  }, [resolvedTheme, setTheme])
+  }, [resolved, toggleTheme])
 
   return null
 }

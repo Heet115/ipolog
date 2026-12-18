@@ -57,7 +57,7 @@ export function IpoCard({
   return (
     <Card
       className={cn(
-        "relative flex flex-col justify-between rounded-xl border border-border/80 shadow-xs transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-sm",
+        "relative flex flex-col justify-between rounded-xl border border-border/80 shadow-xs transition-[border-color,box-shadow] hover:border-primary/45 hover:shadow-sm motion-reduce:transition-none",
         ipo.archived ? "bg-muted/20 opacity-65" : "bg-card"
       )}
     >
